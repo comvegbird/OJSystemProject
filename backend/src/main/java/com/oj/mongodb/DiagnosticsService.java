@@ -19,6 +19,15 @@ public class DiagnosticsService {
         this.mongoTemplate = mongoTemplate;
     }
 
+    public JudgeDiagnostics findBySubmissionId(Long submissionId) {
+        try {
+            Query query = new Query(Criteria.where("submissionId").is(submissionId));
+            return mongoTemplate.findOne(query, JudgeDiagnostics.class);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     @SuppressWarnings("unchecked")
     public void save(Long submissionId, Long jobId, String language, String result,
                      Object testCases, Map<String, Object> diagnostics) {

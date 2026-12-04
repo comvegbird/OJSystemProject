@@ -25,8 +25,19 @@ public interface TeachingMapper {
     @Select("SELECT * FROM chapter WHERE course_id = #{courseId} ORDER BY sort_order, id")
     List<Chapter> listChapters(@Param("courseId") Long courseId);
 
+    @Select("SELECT * FROM chapter WHERE id = #{id}")
+    Chapter findChapter(@Param("id") Long id);
+
+    @Insert("INSERT INTO chapter(course_id, title, sort_order, created_at) VALUES(#{courseId}, #{title}, #{sortOrder}, #{createdAt})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertChapter(Chapter chapter);
+
     @Select("SELECT * FROM knowledge_point WHERE chapter_id = #{chapterId} ORDER BY id")
     List<KnowledgePoint> listKnowledgePoints(@Param("chapterId") Long chapterId);
+
+    @Insert("INSERT INTO knowledge_point(chapter_id, title, description, created_at) VALUES(#{chapterId}, #{title}, #{description}, #{createdAt})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertKnowledgePoint(KnowledgePoint knowledgePoint);
 
     @Select("<script>" +
             "SELECT * FROM class_group WHERE 1=1 " +
@@ -38,6 +49,10 @@ public interface TeachingMapper {
 
     @Select("SELECT * FROM class_group WHERE id = #{id}")
     ClassGroup findClass(@Param("id") Long id);
+
+    @Insert("INSERT INTO class_group(course_id, name, teacher_id, created_at) VALUES(#{courseId}, #{name}, #{teacherId}, #{createdAt})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertClass(ClassGroup classGroup);
 
     @Select("SELECT u.* FROM app_user u JOIN class_student cs ON cs.student_id = u.id WHERE cs.class_id = #{classId} ORDER BY u.id")
     List<com.oj.entity.User> listStudents(@Param("classId") Long classId);
@@ -79,4 +94,13 @@ public interface TeachingMapper {
 
     @Select("SELECT COUNT(*) FROM assignment_problem WHERE assignment_id = #{assignmentId}")
     int countAssignmentProblems(@Param("assignmentId") Long assignmentId);
+
+    @Select("SELECT COUNT(*) FROM class_student WHERE class_id = #{classId}")
+    long countStudents(@Param("classId") Long classId);
+
+    @Select("SELECT COUNT(*) FROM submission WHERE assignment_id = #{assignmentId}")
+    long countSubmissions(@Param("assignmentId") Long assignmentId);
+
+    @Select("SELECT COUNT(DISTINCT user_id) FROM submission WHERE assignment_id = #{assignmentId} AND status = 'AC'")
+    long countAcceptedStudents(@Param("assignmentId") Long assignmentId);
 }

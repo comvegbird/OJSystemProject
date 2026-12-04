@@ -23,19 +23,22 @@ public class SubmissionService {
     private final OutboxEventMapper outboxMapper;
     private final RedisService redisService;
     private final ObjectMapper objectMapper;
+    private final TeachingService teachingService;
 
     @Value("${app.submission-rate-limit}")
     int rateLimit;
 
     public SubmissionService(SubmissionMapper submissionMapper, ProblemMapper problemMapper,
                              JudgeJobMapper judgeJobMapper, OutboxEventMapper outboxMapper,
-                             RedisService redisService, ObjectMapper objectMapper) {
+                             RedisService redisService, ObjectMapper objectMapper,
+                             TeachingService teachingService) {
         this.submissionMapper = submissionMapper;
         this.problemMapper = problemMapper;
         this.judgeJobMapper = judgeJobMapper;
         this.outboxMapper = outboxMapper;
         this.redisService = redisService;
         this.objectMapper = objectMapper;
+        this.teachingService = teachingService;
     }
 
     @Transactional
@@ -47,6 +50,11 @@ public class SubmissionService {
         }
         String language = request.language() == null ? "python" : request.language().toLowerCase();
         if (!"python".equals(language)) throw new AuthService.ApiException(400, "当前仅支持 python 语言");
+
+        if (request.assignmentId() != null) {
+            var assignment = requireAssignment(request.assignmentId(), userId);
+            teachingService.requireProblemInAssignment(assignment.getId(), problem.getId());
+        }
 
         long count;
         try {
@@ -107,7 +115,16 @@ public class SubmissionService {
         if ("STUDENT".equals(role) && !submission.getUserId().equals(userId)) {
             throw new AuthService.ApiException(403, "无权访问该提交");
         }
+        var cached = redisService.getStatus(id);
+        if (cached != null && ("PENDING".equals(submission.getStatus()) || "RUNNING".equals(submission.getStatus()))) {
+            Object cachedStatus = cached.get("status");
+            if (cachedStatus != null) submission.setStatus(cachedStatus.toString());
+        }
         return toDto(submission);
+    }
+
+    private com.oj.entity.Assignment requireAssignment(Long assignmentId, Long userId) {
+        return teachingService.requirePublishedAssignment(assignmentId, userId);
     }
 
     private SubmissionDto toDto(Submission submission) {

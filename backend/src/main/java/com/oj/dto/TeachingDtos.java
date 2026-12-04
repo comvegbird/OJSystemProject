@@ -1,0 +1,49 @@
+package com.oj.dto;
+
+import com.oj.dto.ApiDtos.ProblemDto;
+import jakarta.validation.constraints.*;
+import java.time.LocalDateTime;
+import java.util.List;
+
+public final class TeachingDtos {
+    private TeachingDtos() {}
+
+    public record CourseDto(Long id, String code, String title, String description, Long teacherId, LocalDateTime createdAt) {}
+    public record ChapterDto(Long id, Long courseId, String title, Integer sortOrder, LocalDateTime createdAt) {}
+    public record KnowledgePointDto(Long id, Long chapterId, String title, String description, LocalDateTime createdAt) {}
+    public record ClassDto(Long id, Long courseId, String name, Long teacherId, LocalDateTime createdAt) {}
+    public record StudentDto(Long id, String username, String displayName) {}
+    public record AssignmentDto(Long id, Long classId, Long chapterId, String title, String description,
+                                String status, LocalDateTime deadline, Long createdBy,
+                                LocalDateTime createdAt, List<ProblemDto> problems) {}
+    public record AssignmentStatisticsDto(Long assignmentId, long studentCount, long submissionCount,
+                                           long acceptedStudents, double acceptanceRate) {}
+
+    public record CreateChapterRequest(
+            @NotNull Long courseId,
+            @NotBlank @Size(max = 200) String title,
+            Integer sortOrder
+    ) {}
+
+    public record CreateKnowledgePointRequest(
+            @NotNull Long chapterId,
+            @NotBlank @Size(max = 200) String title,
+            @Size(max = 2000) String description
+    ) {}
+
+    public record CreateClassRequest(
+            @NotNull Long courseId,
+            @NotBlank @Size(max = 128) String name
+    ) {}
+
+    public record AddStudentRequest(@NotNull @Positive Long studentId) {}
+
+    public record CreateAssignmentRequest(
+            @NotNull Long classId,
+            Long chapterId,
+            @NotBlank @Size(max = 200) String title,
+            @Size(max = 5000) String description,
+            LocalDateTime deadline,
+            @NotEmpty List<@Positive Long> problemIds
+    ) {}
+}

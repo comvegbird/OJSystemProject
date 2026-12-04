@@ -4,6 +4,7 @@ import com.oj.dto.ApiDtos.*;
 import com.oj.service.AuthService;
 import com.oj.service.ProblemService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,6 +18,7 @@ public class ProblemController {
     }
 
     @PostMapping
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
     public ApiResponse<ProblemDto> create(@Valid @RequestBody ProblemCreateRequest request) {
         return ApiResponse.ok(problemService.create(request, userId(), role()));
     }

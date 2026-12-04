@@ -14,6 +14,11 @@ public class GlobalExceptionHandler {
                 .body(new ApiResponse<>(e.getStatus(), e.getMessage(), null));
     }
 
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(Exception e) {
+        return ResponseEntity.status(403).body(new ApiResponse<>(403, "无权执行该操作", null));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponse<Void>> handleValidation(MethodArgumentNotValidException e) {
         String message = e.getBindingResult().getFieldErrors().stream()

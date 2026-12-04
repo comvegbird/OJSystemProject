@@ -1,6 +1,7 @@
 package com.oj.controller;
 
 import com.oj.dto.ApiDtos.*;
+import com.oj.mongodb.DiagnosticsService;
 import com.oj.service.SubmissionService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -10,9 +11,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api")
 public class SubmissionController {
     private final SubmissionService submissionService;
+    private final DiagnosticsService diagnosticsService;
 
-    public SubmissionController(SubmissionService submissionService) {
+    public SubmissionController(SubmissionService submissionService, DiagnosticsService diagnosticsService) {
         this.submissionService = submissionService;
+        this.diagnosticsService = diagnosticsService;
     }
 
     @PostMapping("/submissions")
@@ -23,6 +26,12 @@ public class SubmissionController {
     @GetMapping("/submissions/{id}")
     public ApiResponse<SubmissionDto> detail(@PathVariable Long id) {
         return ApiResponse.ok(submissionService.detail(id, userId(), role()));
+    }
+
+    @GetMapping("/submissions/{id}/diagnostics")
+    public ApiResponse<com.oj.mongodb.JudgeDiagnostics> diagnostics(@PathVariable Long id) {
+        submissionService.detail(id, userId(), role());
+        return ApiResponse.ok(diagnosticsService.findBySubmissionId(id));
     }
 
     @GetMapping("/me/submissions")
