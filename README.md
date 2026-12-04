@@ -20,13 +20,14 @@ W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，�
 ## 一键启动
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
 启动后：
 
 - 学生端：<http://localhost:8080/ui/>
 - 健康检查：<http://localhost:8080/api/health>
+- 部署就绪检查：<http://localhost:8080/api/health/ready>
 - RabbitMQ 管理台：<http://localhost:15672/>（`oj` / `ojpass`）
 
 开发账号（密码均为 `123456`）：
@@ -58,6 +59,8 @@ cd backend
 ```
 
 Maven 使用阿里云镜像，避免 Maven Central 限流。
+
+配置示例在 [.env.example](.env.example)。真实服务集成、部署重启和测试报告的复现方式见 [W2 部署指南](docs/W2/deployment-guide.md)。
 
 ## 停止
 

@@ -1,0 +1,85 @@
+Maven and real Docker integration
+Stage 6 isolated project ojw2stage6-real (UTC) 2026-12-04T16:27:37Z
+29.9.2-2 linux
+Docker Compose version v5.6.1
+tester-1  | [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.476 s -- in com.oj.controller.AuthControllerTest
+tester-1  | [INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.456 s -- in com.oj.service.AuthServiceTest
+tester-1  | [INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0
+tester-1  | PASS Redis 10 atomic concurrent increments, TTL, real HTTP 429 and expired-window reset
+tester-1  | PASS teaching chain chapter=3 point=4 class=2 assignment=2 student=6 WA=1 AC=2 WA=3 progress=AC stats={"assignmentId":2,"studentCount":1,"submissionCount":3,"acceptedStudents":1,"acceptanceRate":100.0}
+tester-1  | PASS MySQL Flyway V1→V3 retained data; rollback removed submission/job/outbox id=4
+tester-1  | PASS RabbitMQ route/confirm/ACK=3→5 duplicate converged; Redis refill; Mongo document unique, public=1/3 submission=5 job=5
+tester-1  | PASS W1 regression practice submission=6 status=WA; login, roles, hidden cases and history
+tester-1  | [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 48.90 s -- in com.oj.integration.RealStackIT
+tester-1  | [INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+tester-1  | [INFO] Loading execution data file /build/target/jacoco.exec
+tester-1  | [INFO] Analyzed bundle 'OJ System W2' with 64 classes
+tester-1  | [INFO] BUILD SUCCESS
+
+Packaged deployment smoke after fixing shell invocation
+Stage 6 isolated project ojw2stage6-real (UTC) 2026-12-04T16:30:56Z
+29.9.2-2 linux
+Docker Compose version v5.6.1
+SERVICE        IMAGE                                                                     STATUS
+backend        sha256:c49ffba31a9759cb4a4b90af5621362ab22ea0dd9393c927cb7cf405c424f1d3   Up 11 seconds (healthy)
+judge-worker   sha256:4f1c69e1d9c3119dfebf29c1ad05f6efe57caf5bbf2c461dacde6f41f5b3b358   Up About a minute
+judge-worker   ojw2stage6-real-judge-worker                                              Up 12 seconds
+mongodb        mongo:7.0.48                                                              Up 3 minutes (healthy)
+mysql          mysql:8.0.46                                                              Up 3 minutes (healthy)
+rabbitmq       rabbitmq:3.13.7-management                                                Up 3 minutes (healthy)
+redis          redis:7.4.12-alpine                                                       Up 3 minutes (healthy)
+PASS after backend restart: MySQL submission=1 MongoDB diagnostic=WA
+PASS after backend restart: MySQL submission=2 MongoDB diagnostic=AC
+PASS after backend restart: teacher assignment=2 statistics={'assignmentId': 2, 'studentCount': 1, 'submissionCount': 3, 'acceptedStudents': 1, 'acceptanceRate': 100.0}
+PASS packaged backend readiness: {'status': 'UP', 'database': 'UP', 'redis': 'UP', 'mongodb': 'UP', 'rabbitmq': 'UP'}
+PASS isolated Docker workers observed two simultaneous RUNNING submissions [7, 8]; final {7: 'AC', 8: 'AC'}
+PASS packaged readiness HTTP 503 with Redis down; MySQL fallback AC submission=2
+Stage 6 verification PASS. Reports: /root/oj-stage6-reports
+
+CNB runtime snapshot | ojw2stage6-real | 2026-12-04T16:32:27Z
+{"code":0,"message":"ok","data":{"status":"UP","database":"UP","redis":"UP","mongodb":"UP","rabbitmq":"UP"}}
+
+--- MySQL / official submission ---
+VERSION()
+8.0.46
+id	assignment_id	status
+2	2	AC
+
+--- Redis / official status cache ---
+redis_version:7.4.12
+
+TTL seconds: -2
+
+--- MongoDB / real Worker diagnostic ---
+{
+  version: '7.0.48',
+  submissionId: Long('2'),
+  jobId: Long('2'),
+  judgeResult: 'AC',
+  testCases: [
+    {
+      caseId: 1,
+      status: 'AC'
+    },
+    {
+      caseId: 2,
+      status: 'AC'
+    }
+  ]
+}
+
+--- RabbitMQ / queue consumers and bindings ---
+3.13.7
+name	messages_ready	messages_unacknowledged	consumers
+oj.judge.queue	0	0	2
+oj.judge.dlq	0	0	0
+source_name	destination_name	routing_key
+	oj.judge.queue	oj.judge.queue
+	oj.judge.dlq	oj.judge.dlq
+oj.judge.dlx	oj.judge.dlq	judge.failed
+oj.judge.exchange	oj.judge.queue	judge.execute
+
+Redis exact key readback after restart (key, value, TTL in seconds)
+oj:submission:2:status
+{"status":"AC","version":2,"updatedAt":"2026-12-04T16:32:28.032369117Z"}
+503

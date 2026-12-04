@@ -36,6 +36,15 @@ public interface TeachingMapper {
     @Select("SELECT * FROM knowledge_point WHERE chapter_id = #{chapterId} ORDER BY id")
     List<KnowledgePoint> listKnowledgePoints(@Param("chapterId") Long chapterId);
 
+    @Select("SELECT * FROM knowledge_point WHERE id = #{id}")
+    KnowledgePoint findKnowledgePoint(@Param("id") Long id);
+
+    @Delete("DELETE FROM problem_knowledge_point WHERE problem_id = #{problemId}")
+    void removeProblemKnowledgePoints(@Param("problemId") Long problemId);
+
+    @Insert("INSERT INTO problem_knowledge_point(problem_id, knowledge_point_id) VALUES(#{problemId}, #{pointId})")
+    void addProblemKnowledgePoint(@Param("problemId") Long problemId, @Param("pointId") Long pointId);
+
     @Insert("INSERT INTO knowledge_point(chapter_id, title, description, created_at) VALUES(#{chapterId}, #{title}, #{description}, #{createdAt})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertKnowledgePoint(KnowledgePoint knowledgePoint);

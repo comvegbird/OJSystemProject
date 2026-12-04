@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.12.12-slim-bookworm
 
 RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
 

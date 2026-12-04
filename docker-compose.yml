@@ -1,23 +1,24 @@
 services:
   mysql:
-    image: mysql:8.0
+    image: mysql:8.0.46
     environment:
-      MYSQL_DATABASE: oj
-      MYSQL_USER: oj
-      MYSQL_PASSWORD: ojpass
-      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: ${OJ_DB_NAME:-oj}
+      MYSQL_USER: ${OJ_DB_USER:-oj}
+      MYSQL_PASSWORD: ${OJ_DB_PASSWORD:-ojpass}
+      MYSQL_ROOT_PASSWORD: ${OJ_MYSQL_ROOT_PASSWORD:-rootpass}
     ports:
       - "127.0.0.1:3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=tcp -h 127.0.0.1 -u \"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1' >/dev/null"]
       interval: 5s
       timeout: 5s
       retries: 20
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
     ports:
       - "127.0.0.1:6379:6379"
     healthcheck:
@@ -27,22 +28,22 @@ services:
       retries: 10
 
   mongodb:
-    image: mongo:7
+    image: mongo:7.0.48
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      test: ["CMD", "mongosh", "--quiet", "--eval", "quit(db.adminCommand('ping').ok === 1 ? 0 : 1)"]
       interval: 5s
       timeout: 5s
       retries: 15
 
   rabbitmq:
-    image: rabbitmq:3.13-management
+    image: rabbitmq:3.13.7-management
     environment:
-      RABBITMQ_DEFAULT_USER: oj
-      RABBITMQ_DEFAULT_PASS: ojpass
+      RABBITMQ_DEFAULT_USER: ${OJ_RABBITMQ_ADMIN_USER:-oj}
+      RABBITMQ_DEFAULT_PASS: ${OJ_RABBITMQ_ADMIN_PASSWORD:-ojpass}
     ports:
       - "127.0.0.1:5672:5672"
       - "127.0.0.1:15672:15672"
@@ -61,19 +62,20 @@ services:
     ports:
       - "127.0.0.1:8080:8080"
     environment:
-      DB_URL: jdbc:mysql://mysql:3306/oj?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
-      DB_USERNAME: oj
-      DB_PASSWORD: ojpass
+      DB_URL: jdbc:mysql://mysql:3306/${OJ_DB_NAME:-oj}?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+      DB_USERNAME: ${OJ_DB_USER:-oj}
+      DB_PASSWORD: ${OJ_DB_PASSWORD:-ojpass}
       REDIS_HOST: redis
-      MONGODB_URI: mongodb://mongodb:27017/oj?serverSelectionTimeoutMS=3000
+      MONGODB_URI: ${OJ_MONGODB_URI:-mongodb://mongodb:27017/oj?serverSelectionTimeoutMS=3000}
       RABBITMQ_HOST: rabbitmq
-      RABBITMQ_USERNAME: oj
-      RABBITMQ_PASSWORD: ojpass
-      JUDGE_SERVICE_TOKEN: oj-dev-judge-token
+      RABBITMQ_USERNAME: ${OJ_RABBITMQ_USER:-oj}
+      RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:-ojpass}
+      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:-oj-dev-judge-token}
+      JWT_SECRET: ${JWT_SECRET:-oj-w2-development-secret-key-please-change-in-production}
       JUDGE_LEASE_SECONDS: ${JUDGE_LEASE_SECONDS:-300}
       JUDGE_RECOVERY_POLL_MS: ${JUDGE_RECOVERY_POLL_MS:-5000}
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health/ready"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -90,11 +92,11 @@ services:
   judge-worker:
     build: ./judge-worker
     environment:
-      BACKEND_URL: http://backend:8080/api
+      BACKEND_URL: ${OJ_WORKER_BACKEND_URL:-http://backend:8080/api}
       RABBITMQ_HOST: rabbitmq
-      RABBITMQ_USERNAME: oj
-      RABBITMQ_PASSWORD: ojpass
-      JUDGE_SERVICE_TOKEN: oj-dev-judge-token
+      RABBITMQ_USERNAME: ${OJ_RABBITMQ_USER:-oj}
+      RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:-ojpass}
+      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:-oj-dev-judge-token}
       JUDGE_IMAGE: ${JUDGE_IMAGE:-python:3.12.12-slim-bookworm}
       JUDGE_SANDBOX_SCOPE: ${COMPOSE_PROJECT_NAME:-oj}
     volumes:

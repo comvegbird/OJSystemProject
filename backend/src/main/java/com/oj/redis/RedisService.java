@@ -8,12 +8,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class RedisService {
+    private static final Duration STATUS_TTL = Duration.ofMinutes(10);
     private static final DefaultRedisScript<List> RATE_LIMIT_SCRIPT = new DefaultRedisScript<>(
             "local n = redis.call('INCR', KEYS[1]); " +
             "if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]); end; " +
@@ -67,18 +69,31 @@ public class RedisService {
         });
     }
 
+    public void fillStatusIfAbsent(Long submissionId, String status, long version) {
+        try {
+            redis.opsForValue().setIfAbsent(statusKey(submissionId), statusJson(status, version, Map.of()), STATUS_TTL);
+        } catch (Exception ignored) {
+            // A cache outage must leave the MySQL result readable.
+        }
+    }
+
     private void putStatus(Long submissionId, String status, long version, Map<String, Integer> counts) {
         try {
-            Map<String, Object> payload = new LinkedHashMap<>();
-            payload.put("status", status);
-            payload.put("version", version);
-            payload.put("updatedAt", java.time.Instant.now().toString());
-            payload.putAll(counts);
             redis.execute(STATUS_SCRIPT, List.of(statusKey(submissionId)),
-                    String.valueOf(version), objectMapper.writeValueAsString(payload), "600");
+                    String.valueOf(version), statusJson(status, version, counts), String.valueOf(STATUS_TTL.toSeconds()));
         } catch (Exception ignored) {
             // Redis is a cache; MySQL remains authoritative.
         }
+    }
+
+    private String statusJson(String status, long version, Map<String, Integer> counts)
+            throws com.fasterxml.jackson.core.JsonProcessingException {
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("status", status);
+        payload.put("version", version);
+        payload.put("updatedAt", java.time.Instant.now().toString());
+        payload.putAll(counts);
+        return objectMapper.writeValueAsString(payload);
     }
 
     private String statusKey(Long submissionId) {

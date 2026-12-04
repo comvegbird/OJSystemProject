@@ -104,8 +104,17 @@ public class SubmissionService {
         if ("STUDENT".equals(role) && !submission.getUserId().equals(userId)) {
             throw new AuthService.ApiException(403, "无权访问该提交");
         }
-        var cached = "RUNNING".equals(submission.getStatus()) ? redisService.getStatus(id) : null;
-        var progress = cached != null && "RUNNING".equals(cached.get("status")) ? cached : Map.<String, Object>of();
+        if ("TEACHER".equals(role)) teachingService.requireTeacherSubmissionAccess(submission.getAssignmentId(), userId);
+        var cached = redisService.getStatus(id);
+        Map<String, Object> progress = Map.of();
+        if (cached == null) {
+            JudgeJob job = judgeJobMapper.findBySubmissionId(id);
+            if (job != null) redisService.fillStatusIfAbsent(id, job.getStatus(), job.getVersion());
+        } else if ("RUNNING".equals(submission.getStatus()) && "RUNNING".equals(cached.get("status"))
+                && cached.get("version") instanceof Number version && cached.containsKey("totalCases")) {
+            JudgeJob job = judgeJobMapper.findBySubmissionId(id);
+            if (job != null && "RUNNING".equals(job.getStatus()) && job.getVersion() == version.longValue()) progress = cached;
+        }
         return toDto(submission, progress);
     }
 

@@ -5,8 +5,11 @@ import com.oj.service.AuthService;
 import com.oj.service.SubmissionService.SubmissionRateLimitException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -30,6 +33,16 @@ public class GlobalExceptionHandler {
                 .map(err -> err.getField() + ": " + err.getDefaultMessage())
                 .findFirst().orElse("参数错误");
         return ResponseEntity.badRequest().body(new ApiResponse<>(400, message, null));
+    }
+
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class, HttpMessageNotReadableException.class})
+    public ResponseEntity<ApiResponse<Void>> handleInvalidInput(Exception e) {
+        return ResponseEntity.badRequest().body(new ApiResponse<>(400, "请求参数格式无效", null));
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiResponse<Void>> handleMissingResource(NoResourceFoundException e) {
+        return ResponseEntity.status(404).body(new ApiResponse<>(404, "请求资源不存在", null));
     }
 
     @ExceptionHandler(Exception.class)

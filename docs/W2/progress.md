@@ -10,7 +10,7 @@
 | 3 补全后端业务 | #5 | `0b1e594` 已提交课程、班级、作业、统计及权限逻辑。接手时未找到 W1 接口回归与教学业务测试记录。 |
 | 4 加固判题 | #3 | 已实现并通过真实集成测试。覆盖完整状态、结果幂等、租约恢复、重试与死信、Docker 隔离和诊断补偿。 |
 | 5 补全学生端 | #4 | P0 已实现并通过真实 Chromium 联调。包括课程、作业、题库、提交记录、判题诊断、限流和草稿。优秀题解、AI 入口属于 P1。 |
-| 6 测试与部署收口 | #2 | 待做。已有 Compose 基线。 |
+| 6 测试与部署收口 | #2 | 已完成 Maven 回归、真实中间件集成、覆盖率和 Compose 部署冒烟。 |
 | 7 按清单验收 | #7 | 待做。按 P0 项逐条保留实测证据。 |
 
 ## 接手与遗留事项
@@ -18,8 +18,8 @@
 - 当前工作树位于 `OJsystem-rcf_w2`，原目录仍处于 `main`，保有未跟踪的 `deploy/apply_api_alias.py`。
 - 已核对 CNB Issue #1 至 #7 的分工、#3 判题 P0 细项及 #7 的判题验收条目，并与 CodeBuddy 会话内的八阶段计划和 `docs/W2` 契约对应。
 - 阶段 4 修复了 Outbox 提前确认、租约到期无人恢复、重复回调冲突及 MongoDB 写失败无补偿的问题，补齐 CE、TLE、MLE 和进程级资源限制。
-- 阶段 3 的提交历史筛选已在阶段 5 补齐，包含 `status`、`problemId` 和 `assignmentId`。教师读取提交详情的班级授权仍需核对。
-- 本轮停在阶段 5。下一轮从阶段 6 的回归测试与部署收口继续，阶段 7 按 Issue #7 逐项验收。
+- 阶段 3 的提交历史筛选已在阶段 5 补齐。阶段 6 补齐教师按作业班级查询提交与诊断的权限、知识点关联及相应回归测试。
+- 本轮停在阶段 6。下一轮从阶段 7 开始，按 Issue #7 逐项验收。
 
 ## 测试环境
 
@@ -37,3 +37,11 @@
 - Redis 实测 HTTP 429，`Retry-After` 为 59 秒。Redis 停机时实测 HTTP 503，两次都验证了草稿在刷新后恢复。首次切换到 MongoDB 场景时 Redis 刚启动，提交仍收到 503。等待 Redis 健康后仅复验 MongoDB 停机，确认提交 #3 显示正式 AC 与诊断暂缺提示。最终四个中间件健康检查均为 UP。
 - CNB 的 Docker 目录挂载未向后端提供前端文件，已改为在 Compose 镜像内打包静态文件。登录恢复同时兼容契约的 `/api/me` 和原有 `/api/auth/me`。
 - [实测日志](evidence/stage5-chromium-2026-12-05.log) · [课程截图](evidence/stage5-courses.png) · [作业截图](evidence/stage5-assignment.png) · [判题截图](evidence/stage5-judgment.png) · [限流截图](evidence/stage5-rate-limit.png) · [学生端说明与复现](student-ui.md)
+
+## 阶段 6 测试与部署
+
+- 2026-12-05 在 CNB 独立项目 `ojw2stage6-real` 实测。Surefire 6 项、Failsafe 5 项全部通过，共 11 项，失败、错误和跳过均为 0。JaCoCo 行覆盖率 87.4%（774 / 886）。
+- 本轮覆盖 W1 核心回归、作业 WA → AC → WA、班级授权、Flyway V1 → V3 升级、MySQL 三表事务回滚、真实 Redis TTL 与并发限流、RabbitMQ Confirm 和消费 ACK、MongoDB 诊断与唯一索引。
+- 打包后端重启后，作业 #2 的正式结果、诊断和统计保持。两个 Docker Worker 同时运行提交 #7、#8，两条均得到 AC。Redis 停机时就绪检查返回 503，正式 AC 仍从 MySQL 返回；Redis 恢复后的精确键查询读到回填状态和 TTL。
+- Compose 固定了中间件及运行基础镜像的版本，添加了环境变量示例和独立测试覆盖文件。阶段 4、5 的故障、资源限制及浏览器证据沿用原始记录。CNB 的宿主 cgroup 配额仍待其他部署环境验证。
+- [部署与一键复现](deployment-guide.md) · [测试计划](test-plan.md) · [用例](test-cases.md) · [测试报告](test-report.md) · [实测日志](evidence/stage6-cnb-2026-12-05.log)

@@ -34,7 +34,7 @@ public class SecurityConfig {
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/auth/login", "/api/health", "/", "/ui/**", "/assets/**").permitAll()
+                        .requestMatchers("/api/auth/login", "/api/health", "/api/health/ready", "/", "/ui/**", "/assets/**").permitAll()
                         .requestMatchers("/api/internal/**").permitAll()
                         .anyRequest().authenticated())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);

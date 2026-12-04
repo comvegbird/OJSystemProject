@@ -4,6 +4,7 @@ import com.oj.dto.ApiDtos.*;
 import com.oj.mongodb.DiagnosticsService;
 import com.oj.service.SubmissionService;
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,6 +22,7 @@ public class SubmissionController {
     }
 
     @PostMapping("/submissions")
+    @PreAuthorize("hasRole('STUDENT')")
     public ApiResponse<SubmissionCreated> create(@Valid @RequestBody SubmissionCreateRequest request) {
         return ApiResponse.ok(submissionService.create(request, userId()));
     }

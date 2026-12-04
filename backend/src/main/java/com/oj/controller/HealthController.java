@@ -4,6 +4,8 @@ import com.oj.dto.ApiDtos.*;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,7 +29,23 @@ public class HealthController {
 
     @GetMapping
     public ApiResponse<HealthDto> health() {
-        return ApiResponse.ok(new HealthDto("UP", db(), redis(), mongo(), rabbit()));
+        return ApiResponse.ok(checkServices());
+    }
+
+    @GetMapping("/ready")
+    public ResponseEntity<ApiResponse<HealthDto>> readiness() {
+        HealthDto health = checkServices();
+        HttpStatus status = "UP".equals(health.status()) ? HttpStatus.OK : HttpStatus.SERVICE_UNAVAILABLE;
+        return ResponseEntity.status(status).body(ApiResponse.ok(health));
+    }
+
+    private HealthDto checkServices() {
+        String sql = db();
+        String cache = redis();
+        String documents = mongo();
+        String broker = rabbit();
+        boolean ready = "UP".equals(sql) && "UP".equals(cache) && "UP".equals(documents) && "UP".equals(broker);
+        return new HealthDto(ready ? "UP" : "DOWN", sql, cache, documents, broker);
     }
 
     private String db() {
@@ -36,7 +54,7 @@ public class HealthController {
     }
 
     private String redis() {
-        try { redis.getConnectionFactory().getConnection().ping(); return "UP"; }
+        try (var connection = redis.getConnectionFactory().getConnection()) { connection.ping(); return "UP"; }
         catch (Exception e) { return "DOWN"; }
     }
 

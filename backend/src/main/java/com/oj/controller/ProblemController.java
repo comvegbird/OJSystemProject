@@ -44,6 +44,14 @@ public class ProblemController {
         return ApiResponse.ok(problemService.detail(id, userId(), role()));
     }
 
+    @PutMapping("/{id}/knowledge-points")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<Void> setKnowledgePoints(@PathVariable Long id,
+                                               @Valid @RequestBody com.oj.dto.TeachingDtos.ProblemKnowledgePointsRequest request) {
+        teachingService.setProblemKnowledgePoints(id, request.knowledgePointIds(), userId(), role());
+        return ApiResponse.ok(null);
+    }
+
     private Long userId() {
         return Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
     }

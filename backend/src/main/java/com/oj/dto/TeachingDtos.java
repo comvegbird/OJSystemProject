@@ -40,6 +40,10 @@ public final class TeachingDtos {
 
     public record AddStudentRequest(@NotNull @Positive Long studentId) {}
 
+    public record ProblemKnowledgePointsRequest(
+            @NotNull @Size(max = 100) List<@NotNull @Positive Long> knowledgePointIds
+    ) {}
+
     public record CreateAssignmentRequest(
             @NotNull Long classId,
             Long chapterId,

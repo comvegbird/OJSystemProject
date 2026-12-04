@@ -1,0 +1,19 @@
+spring:
+  datasource:
+    url: ${OJ_IT_DATABASE}
+    username: ${OJ_IT_DB_USER}
+    password: ${OJ_IT_DB_PASSWORD}
+  data:
+    redis:
+      host: ${OJ_IT_REDIS}
+    mongodb:
+      uri: ${OJ_IT_MONGO}
+  rabbitmq:
+    host: ${OJ_IT_RABBIT}
+    username: ${OJ_IT_RABBIT_USER}
+    password: ${OJ_IT_RABBIT_PASSWORD}
+
+app:
+  outbox-poll-ms: 350
+  judge-recovery-poll-ms: 1000
+  submission-rate-window-seconds: 30

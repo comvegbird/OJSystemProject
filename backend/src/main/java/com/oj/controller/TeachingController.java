@@ -110,6 +110,7 @@ public class TeachingController {
     }
 
     @GetMapping("/assignments/{id}/statistics")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
     public ApiResponse<AssignmentStatisticsDto> statistics(@PathVariable Long id) {
         return ApiResponse.ok(teachingService.statistics(id, userId(), role()));
     }

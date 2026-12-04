@@ -13,6 +13,7 @@
 - `GET /api/problems?page=1&pageSize=20&keyword=&difficulty=&tag=`
 - `GET /api/problems/{id}`，班级题目通过 `assignmentId` 指定授权作业
 - `POST /api/problems`（教师/管理员）
+- `PUT /api/problems/{id}/knowledge-points`（有管理权限的教师/管理员），传入 `knowledgePointIds` 设置关联
 - `PATCH /api/problems/{id}`（出题教师/管理员）
 
 ## 提交
@@ -40,7 +41,7 @@
 - `POST /api/assignments`
 - `POST /api/assignments/{id}/publish`
 - `GET /api/assignments/{id}`，学生视角附带按题号索引的个人 `problemProgress`
-- `GET /api/assignments/{id}/statistics`
+- `GET /api/assignments/{id}/statistics`（班级教师/管理员）
 
 ## 内部判题（Worker 凭证）
 

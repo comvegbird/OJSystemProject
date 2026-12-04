@@ -1,0 +1,28 @@
+services:
+  mysql:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  mongodb:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  backend:
+    ports: !reset []
+  tester:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: test-runner
+    environment:
+      OJ_IT_DATABASE: jdbc:mysql://mysql:3306/oj_w2_test?serverTimezone=UTC
+      OJ_IT_MIGRATION_DATABASE: jdbc:mysql://mysql:3306/oj_w2_migration_test?serverTimezone=UTC
+      OJ_IT_DB_USER: oj_w2_test
+      OJ_IT_DB_PASSWORD: oj-w2-disposable-db
+      OJ_IT_REDIS: redis
+      OJ_IT_MONGO: mongodb://mongodb:27017/oj_w2_test?serverSelectionTimeoutMS=3000
+      OJ_IT_RABBIT: rabbitmq
+      OJ_IT_RABBIT_USER: oj-test
+      OJ_IT_RABBIT_PASSWORD: oj-w2-disposable-queue
+      JUDGE_SERVICE_TOKEN: oj-w2-disposable-judge-token

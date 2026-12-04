@@ -7,6 +7,7 @@ import com.oj.entity.*;
 import com.oj.mapper.ProblemMapper;
 import com.oj.mapper.TeachingMapper;
 import com.oj.mapper.UserMapper;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -79,6 +80,22 @@ public class TeachingService {
     }
 
     @Transactional
+    public void setProblemKnowledgePoints(Long problemId, List<Long> ids, Long userId, String role) {
+        Problem problem = problemMapper.findById(problemId);
+        if (problem == null) throw new AuthService.ApiException(404, "题目不存在");
+        if (!"ADMIN".equals(role) && !userId.equals(problem.getCreatedBy())) {
+            throw new AuthService.ApiException(403, "无权管理该题目");
+        }
+        for (Long id : ids) {
+            KnowledgePoint point = teachingMapper.findKnowledgePoint(id);
+            if (point == null) throw new AuthService.ApiException(400, "知识点不存在");
+            requireChapterManage(point.getChapterId(), userId, role);
+        }
+        teachingMapper.removeProblemKnowledgePoints(problemId);
+        ids.stream().distinct().forEach(pointId -> teachingMapper.addProblemKnowledgePoint(problemId, pointId));
+    }
+
+    @Transactional
     public ClassDto createClass(CreateClassRequest request, Long userId, String role) {
         requireCourseManage(request.courseId(), userId, role);
         ClassGroup group = new ClassGroup();
@@ -105,7 +122,7 @@ public class TeachingService {
         }
         try {
             teachingMapper.addStudent(classId, student.getId());
-        } catch (Exception e) {
+        } catch (DuplicateKeyException e) {
             throw new AuthService.ApiException(409, "学生已在班级中");
         }
     }
@@ -123,6 +140,15 @@ public class TeachingService {
     @Transactional
     public AssignmentDto createAssignment(CreateAssignmentRequest request, Long userId, String role) {
         requireClassManage(request.classId(), userId, role);
+        if (request.chapterId() != null) {
+            Chapter chapter = teachingMapper.findChapter(request.chapterId());
+            if (chapter == null || !chapter.getCourseId().equals(teachingMapper.findClass(request.classId()).getCourseId())) {
+                throw new AuthService.ApiException(400, "章节不属于作业班级的课程");
+            }
+        }
+        if (request.problemIds().stream().distinct().count() != request.problemIds().size()) {
+            throw new AuthService.ApiException(400, "作业题目不能重复");
+        }
         for (Long problemId : request.problemIds()) {
             if (problemMapper.findById(problemId) == null) throw new AuthService.ApiException(400, "题目不存在");
         }
@@ -159,6 +185,12 @@ public class TeachingService {
 
     public AssignmentDto assignmentDetail(Long id, Long userId, String role) {
         return toAssignmentDto(requireAssignmentAccess(id, userId, role), userId, role);
+    }
+
+    void requireTeacherSubmissionAccess(Long assignmentId, Long teacherId) {
+        Assignment assignment = assignmentId == null ? null : teachingMapper.findAssignment(assignmentId);
+        if (assignment == null) throw new AuthService.ApiException(403, "无权访问该提交");
+        requireClassAccess(assignment.getClassId(), teacherId, "TEACHER");
     }
 
     public ProblemDto assignmentProblem(Long assignmentId, Long problemId, Long userId, String role) {

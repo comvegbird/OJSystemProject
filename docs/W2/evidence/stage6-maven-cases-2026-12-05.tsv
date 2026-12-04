@@ -1,0 +1,12 @@
+runner	class	test	seconds	result
+surefire	com.oj.controller.AuthControllerTest	blankCredentialsAreRejectedBeforeServiceInvocation	2.193	PASS
+surefire	com.oj.controller.AuthControllerTest	loginReturnsStandardEnvelope	0.08	PASS
+surefire	com.oj.controller.AuthControllerTest	malformedJsonUsesBadRequestEnvelope	0.023	PASS
+surefire	com.oj.service.AuthServiceTest	disabledAccountDoesNotAuthenticate	0.089	PASS
+surefire	com.oj.service.AuthServiceTest	incorrectPasswordDoesNotAuthenticate	0.007	PASS
+surefire	com.oj.service.AuthServiceTest	correctPasswordIssuesSignedToken	0.19	PASS
+failsafe	com.oj.integration.RealStackIT	realRedisCounterIsAtomicAndHttpLimitExpires	3.196	PASS
+failsafe	com.oj.integration.RealStackIT	completeTeachingSmokePreservesAcceptedProgress	25.651	PASS
+failsafe	com.oj.integration.RealStackIT	mysqlMigrationUpgradeAndTransactionalRollback	1.063	PASS
+failsafe	com.oj.integration.RealStackIT	realWorkerRabbitAckRedisRefillAndMongoIdempotency	7.615	PASS
+failsafe	com.oj.integration.RealStackIT	weekOneAuthenticationProblemVisibilityAndSubmissionHistory	2.429	PASS
