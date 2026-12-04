@@ -23,7 +23,9 @@ public class OutboxPublisher {
 
     @Scheduled(fixedDelayString = "${app.outbox-poll-ms:3000}")
     public void publishPending() {
-        for (OutboxEvent event : outboxMapper.findPending()) {
+        outboxMapper.resetExpired();
+        outboxMapper.claimPending();
+        for (OutboxEvent event : outboxMapper.findClaimed()) {
             try {
                 Map<String, Object> payload = objectMapper.readValue(event.getPayload(), Map.class);
                 rabbitTemplate.convertAndSend("oj.judge.exchange", "judge.execute", payload);

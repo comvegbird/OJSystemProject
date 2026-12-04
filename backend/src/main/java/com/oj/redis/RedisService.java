@@ -3,14 +3,27 @@ package com.oj.redis;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
 public class RedisService {
+    private static final DefaultRedisScript<Long> RATE_LIMIT_SCRIPT = new DefaultRedisScript<>(
+            "local n = redis.call('INCR', KEYS[1]); " +
+            "if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]); end; " +
+            "return n", Long.class);
+
+    private static final DefaultRedisScript<Long> STATUS_SCRIPT = new DefaultRedisScript<>(
+            "local current = redis.call('GET', KEYS[1]); " +
+            "if current then local ok, value = pcall(cjson.decode, current); " +
+            "if ok and value['version'] and tonumber(value['version']) > tonumber(ARGV[1]) then return 0; end end; " +
+            "redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3]); return 1", Long.class);
+
     private final StringRedisTemplate redis;
     private final ObjectMapper objectMapper;
 
@@ -21,10 +34,7 @@ public class RedisService {
 
     public long incrementRateLimit(Long studentId, int windowSeconds) {
         String key = "oj:rate:submission:" + studentId;
-        Long value = redis.opsForValue().increment(key);
-        if (value != null && value == 1L) {
-            redis.expire(key, Duration.ofSeconds(windowSeconds));
-        }
+        Long value = redis.execute(RATE_LIMIT_SCRIPT, List.of(key), String.valueOf(windowSeconds));
         return value == null ? Long.MAX_VALUE : value;
     }
 
@@ -46,8 +56,8 @@ public class RedisService {
             payload.put("status", status);
             payload.put("version", version);
             payload.put("updatedAt", java.time.Instant.now().toString());
-            redis.opsForValue().set(statusKey(submissionId), objectMapper.writeValueAsString(payload),
-                    Duration.ofMinutes(10));
+            redis.execute(STATUS_SCRIPT, List.of(statusKey(submissionId)),
+                    String.valueOf(version), objectMapper.writeValueAsString(payload), "600");
         } catch (Exception ignored) {
             // Redis is a cache; MySQL remains authoritative.
         }
