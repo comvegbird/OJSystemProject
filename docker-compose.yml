@@ -1,0 +1,109 @@
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: oj
+      MYSQL_USER: oj
+      MYSQL_PASSWORD: ojpass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-prootpass"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_USER: oj
+      RABBITMQ_DEFAULT_PASS: ojpass
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbit-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/oj?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+      DB_USERNAME: oj
+      DB_PASSWORD: ojpass
+      REDIS_HOST: redis
+      MONGODB_URI: mongodb://mongodb:27017/oj
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: oj
+      RABBITMQ_PASSWORD: ojpass
+      JUDGE_SERVICE_TOKEN: oj-dev-judge-token
+    volumes:
+      - ./frontend/student:/app/frontend/student:ro
+      - ./frontend/shared:/app/frontend/shared:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  judge-worker:
+    build: ./judge-worker
+    environment:
+      BACKEND_URL: http://backend:8080/api
+      RABBITMQ_HOST: rabbitmq
+      RABBITMQ_USERNAME: oj
+      RABBITMQ_PASSWORD: ojpass
+      JUDGE_SERVICE_TOKEN: oj-dev-judge-token
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      backend:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  mysql-data:
+  mongo-data:
+  rabbit-data:

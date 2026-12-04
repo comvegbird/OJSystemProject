@@ -1,0 +1,53 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: oj-system
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/oj?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
+    username: ${DB_USERNAME:oj}
+    password: ${DB_PASSWORD:ojpass}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 2s
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/oj}
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USERNAME:oj}
+    password: ${RABBITMQ_PASSWORD:ojpass}
+    listener:
+      simple:
+        prefetch: 1
+        default-requeue-rejected: false
+  jackson:
+    time-zone: UTC
+    default-property-inclusion: non_null
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+  mapper-locations: classpath:mapper/*.xml
+
+app:
+  jwt-secret: ${JWT_SECRET:oj-w2-development-secret-key-please-change-in-production}
+  jwt-expire-minutes: 480
+  judge-token: ${JUDGE_SERVICE_TOKEN:oj-dev-judge-token}
+  cors-origins: ${CORS_ORIGINS:*}
+  submission-rate-limit: 10
+  submission-rate-window-seconds: 60
+  outbox-poll-ms: 3000
+
+logging:
+  level:
+    com.oj: INFO

@@ -2,11 +2,19 @@
 __pycache__/
 *.pyc
 .venv/
-backend/*.db
-backend/*.sqlite3
+legacy/week1-backend/*.db
+legacy/week1-backend/*.sqlite3
+
+# Java / Maven
+backend/target/
+*.class
+*.jar
 
 # 本地数据库
 .db-data/
+
+# 本地环境
+.env
 
 # 编辑器
 .vscode/

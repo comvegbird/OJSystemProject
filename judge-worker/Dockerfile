@@ -1,0 +1,8 @@
+FROM python:3.12-slim
+
+RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
+
+WORKDIR /app
+COPY worker.py /app/worker.py
+
+CMD ["python", "/app/worker.py"]
