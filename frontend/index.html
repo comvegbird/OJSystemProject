@@ -1,0 +1,1607 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OJ 教学评测系统</title>
+<style>
+  :root{
+    --ink:#111827; --sub:#4b5563; --mute:#6b7280; --line:#e5e7eb; --bg:#f5f6f8;
+    --card:#fff; --brand:#2563eb; --brand-weak:#eff4ff;
+    --ac:#15803d; --ac-bg:#e8f7ee;
+    --wa:#b91c1c; --wa-bg:#fdeeee;
+    --tle:#b45309; --tle-bg:#fef4e6;
+    --mle:#6d28d9; --mle-bg:#f2ecfd;
+    --se:#475569; --se-bg:#eef1f5;
+    --run:#1d4ed8; --run-bg:#eaf0ff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); font-size:14px; line-height:1.65;
+    font-family:"Segoe UI","Microsoft YaHei",-apple-system,system-ui,sans-serif;
+  }
+  a{color:var(--brand);text-decoration:none}
+  button{font-family:inherit}
+  .hide{display:none !important}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{position:sticky;top:0;z-index:40;background:#fff;border-bottom:1px solid var(--line)}
+  .topbar-in{max-width:1240px;margin:0 auto;height:56px;padding:0 20px;display:flex;align-items:center;gap:22px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:15.5px;letter-spacing:.2px;white-space:nowrap}
+  .mark{width:26px;height:26px;border-radius:7px;background:linear-gradient(135deg,#2563eb,#7c3aed);
+        display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800}
+  nav.tabs{display:flex;gap:4px}
+  nav.tabs button{
+    border:none;background:none;padding:7px 13px;border-radius:7px;cursor:pointer;
+    font-size:13.5px;color:var(--sub);
+  }
+  nav.tabs button:hover{background:#f2f4f7;color:var(--ink)}
+  nav.tabs button.on{background:var(--brand-weak);color:var(--brand);font-weight:600}
+  .spacer{flex:1}
+  .userbox{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--sub)}
+  .avatar{width:26px;height:26px;border-radius:50%;background:#e8ebf0;display:flex;align-items:center;
+          justify-content:center;font-size:12px;font-weight:700;color:#374151}
+  .role{font-size:11px;padding:1px 7px;border-radius:4px;background:#eef2f7;color:#4b5563}
+  .role.teacher{background:#fff4e5;color:#a15c00}
+  .role.admin{background:#f3e8ff;color:#6b21a8}
+  .btn-quiet{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 11px;
+             font-size:12.5px;color:var(--sub);cursor:pointer}
+  .btn-quiet:hover{border-color:#cfd6e0;color:var(--ink)}
+
+  .wrap{max-width:1240px;margin:0 auto;padding:22px 20px 60px}
+
+  @media (max-width:720px){
+    .topbar-in{height:auto;flex-wrap:wrap;padding:10px 14px;gap:10px}
+    nav.tabs{order:3;width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    nav.tabs button{white-space:nowrap}
+    .wrap{padding:16px 12px 50px}
+    .brand{font-size:14px}
+    .userbox{font-size:12px}
+  }
+
+  /* ---------- 登录 ---------- */
+  .login-wrap{min-height:calc(100vh - 56px);display:flex;align-items:center;justify-content:center;padding:30px 20px}
+  .login-card{width:100%;max-width:400px;background:#fff;border:1px solid var(--line);border-radius:14px;
+              padding:30px 28px;box-shadow:0 8px 30px rgba(17,24,39,.06)}
+  .login-card h1{margin:0 0 4px;font-size:20px}
+  .login-card p.tip{margin:0 0 20px;color:var(--mute);font-size:12.5px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:5px;font-weight:600}
+  input[type=text],input[type=password],select,textarea{
+    width:100%;border:1px solid #d5dae2;border-radius:8px;padding:9px 11px;font-size:13.5px;
+    font-family:inherit;color:var(--ink);background:#fff;outline:none;transition:.15s}
+  input:focus,select:focus,textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;
+       padding:9px 16px;font-size:13.5px;font-weight:600;cursor:pointer}
+  .btn:hover{background:#fafbfc}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:#1d4fd8;border-color:#1d4fd8}
+  .btn.block{width:100%;padding:11px}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .demo-accounts{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}
+  .demo-accounts button{font-size:12px;border:1px dashed #ccd4e0;background:#fafbfd;border-radius:6px;
+                        padding:4px 9px;cursor:pointer;color:var(--sub)}
+  .demo-accounts button:hover{border-color:var(--brand);color:var(--brand)}
+  .alert{border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:14px;display:none}
+  .alert.on{display:block}
+  .alert.err{background:#fdeeee;border:1px solid #f3c8c8;color:#9b1c1c}
+  .alert.ok{background:#e8f7ee;border:1px solid #c3e6d1;color:#146c37}
+
+  /* ---------- 通用卡片 ---------- */
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px}
+  .card-hd{display:flex;align-items:center;gap:10px;padding:15px 18px;border-bottom:1px solid var(--line)}
+  .card-hd h2{margin:0;font-size:15px}
+  .card-hd .sub{font-size:12.5px;color:var(--mute)}
+  .card-bd{padding:18px}
+
+  /* ---------- 题库列表 ---------- */
+  .toolbar{display:flex;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .toolbar input[type=text]{width:240px}
+  .toolbar select{width:auto}
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse}
+  .table-wrap table{min-width:660px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);font-size:13.5px}
+  th{font-size:12px;color:var(--mute);font-weight:600;background:#fafbfc}
+  tbody tr{cursor:pointer}
+  tbody tr:hover{background:#fafcff}
+  tbody tr:last-child td{border-bottom:none}
+  .pid{font-family:Consolas,monospace;color:var(--mute);font-size:12.5px}
+  .pv-title-link{font-weight:600;color:var(--ink)}
+  .tag{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:4px;background:#f1f3f7;
+       color:#4b5563;margin-right:5px}
+  .diff{font-size:11.5px;padding:1px 8px;border-radius:4px;white-space:nowrap}
+  .diff.d1{background:#e8f7ee;color:#15803d}
+  .diff.d2{background:#eaf0ff;color:#1d4ed8}
+  .diff.d3{background:#fef4e6;color:#b45309}
+  .diff.d4{background:#fdeaea;color:#b91c1c}
+  .stat-row{display:flex;gap:18px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);
+            font-size:13px;color:var(--sub);background:#fafbfc}
+  .stat-row b{color:var(--ink);font-size:15px;font-family:Consolas,monospace}
+  .pager{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding:12px 18px;
+         border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
+  .pager button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;
+                cursor:pointer;font-size:12.5px;color:var(--sub)}
+  .pager button:disabled{opacity:.45;cursor:not-allowed}
+  .pager button:not(:disabled):hover{border-color:var(--brand);color:var(--brand)}
+  .pill-hidden{font-size:11.5px;padding:1px 7px;border-radius:4px;background:#eef1f5;color:#6b7280}
+  .empty{padding:40px 18px;text-align:center;color:var(--mute);font-size:13px}
+  .mark-ac{color:#15803d;font-weight:800;font-size:15px}
+  .mark-bad{color:#c2410c;font-weight:700;font-size:14px}
+  .mark-none{color:#d1d5db}
+  .copy-btn{margin-left:auto;border:1px solid var(--line);background:#fff;border-radius:5px;
+            font-size:11.5px;padding:1px 8px;cursor:pointer;color:var(--sub)}
+  .copy-btn:hover{border-color:var(--brand);color:var(--brand)}
+  .result-note{margin-top:10px;font-size:12.5px;color:#9a3412;background:#fff7ed;
+               border:1px solid #fed7aa;border-radius:7px;padding:8px 10px;line-height:1.6}
+  .prose p:last-child{margin-bottom:0}
+
+  /* ---------- 题目页 ---------- */
+  .prob-head{display:flex;align-items:flex-start;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+  .prob-head h1{margin:0;font-size:20px;line-height:1.4}
+  .prob-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin-top:6px}
+  .prob-meta b{color:var(--sub);font-weight:600}
+  .backlink{border:none;background:none;color:var(--sub);cursor:pointer;font-size:13px;padding:0;margin-bottom:10px}
+  .backlink:hover{color:var(--brand)}
+  .prob-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:18px;align-items:start}
+  @media (max-width:980px){.prob-grid{grid-template-columns:1fr}}
+  .statement{padding:20px 22px}
+  .sec-title{font-size:12px;color:var(--mute);font-weight:700;letter-spacing:.4px;margin:20px 0 7px;text-transform:uppercase}
+  .sec-title:first-child{margin-top:0}
+  .prose{white-space:pre-wrap;font-size:14px;color:#1f2937}
+  .sample{border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-bottom:12px}
+  .sample-hd{background:#fafbfc;border-bottom:1px solid var(--line);padding:6px 12px;font-size:12px;color:var(--mute);
+             display:flex;align-items:center;gap:8px}
+  .sample-grid{display:grid;grid-template-columns:1fr 1fr}
+  .sample-grid > div{padding:10px 12px}
+  .sample-grid > div:first-child{border-right:1px solid var(--line)}
+  .sample-grid .k{font-size:11px;color:var(--mute);display:block;margin-bottom:3px}
+  pre{margin:0;font-family:Consolas,"Courier New",monospace;font-size:12.8px;white-space:pre-wrap;word-break:break-all}
+
+  /* ---------- 提交面板 ---------- */
+  .panel-sticky{position:sticky;top:74px}
+  .editor-bar{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .lang-badge{font-size:12px;background:#eef2f7;color:#374151;border-radius:5px;padding:2px 8px;
+              font-family:Consolas,monospace}
+  .editor-wrap{display:flex;background:#fbfcfe;border-bottom:1px solid var(--line)}
+  .gutter{padding:10px 6px 10px 8px;font-family:Consolas,monospace;font-size:12px;line-height:1.6;
+          color:#c2c8d2;text-align:right;user-select:none;background:#f7f9fb;border-right:1px solid var(--line);
+          overflow:hidden;min-width:30px;max-width:56px;white-space:pre}
+  textarea.code{flex:1;border:none;outline:none;resize:vertical;min-height:300px;padding:10px 12px;
+                font-family:Consolas,"Courier New",monospace;font-size:12.8px;line-height:1.6;
+                background:transparent;color:#111827;white-space:pre;overflow:auto}
+  .submit-bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .submit-bar .hint{font-size:12px;color:var(--mute);margin-left:auto}
+
+  /* ---------- 结果 ---------- */
+  .result{padding:16px 18px}
+  .verdict{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .vpill{font-size:13px;font-weight:700;padding:4px 12px;border-radius:999px;white-space:nowrap}
+  .v-ac{background:var(--ac-bg);color:var(--ac)}
+  .v-wa{background:var(--wa-bg);color:var(--wa)}
+  .v-tle{background:var(--tle-bg);color:var(--tle)}
+  .v-mle{background:var(--mle-bg);color:var(--mle)}
+  .v-se{background:var(--se-bg);color:var(--se)}
+  .v-re{background:#fdeaf0;color:#9d174d}
+  .v-run{background:var(--run-bg);color:var(--run)}
+  .v-idle{background:#f1f3f7;color:var(--mute)}
+  .spin{width:13px;height:13px;border:2px solid #c7d2fe;border-top-color:#2563eb;border-radius:50%;
+        animation:sp .7s linear infinite;display:inline-block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .kv{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .kv div{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+  .kv .k{display:block;font-size:11.5px;color:var(--mute);margin-bottom:2px}
+  .kv .v{font-size:14px;font-weight:600;font-family:Consolas,monospace}
+  .cases{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .case{font-size:11.5px;padding:2px 8px;border-radius:5px;background:#f1f3f7;color:#4b5563}
+  .case.ok{background:var(--ac-bg);color:var(--ac)}
+  .case.no{background:var(--wa-bg);color:var(--wa)}
+
+  /* ---------- 提交列表 / 抽屉 ---------- */
+  .sub-row-id{font-family:Consolas,monospace;color:var(--mute)}
+  .drawer-mask{position:fixed;inset:0;background:rgba(17,24,39,.35);z-index:60;display:flex;justify-content:flex-end}
+  .drawer{width:min(560px,92vw);background:#fff;height:100%;overflow:auto;box-shadow:-8px 0 30px rgba(0,0,0,.12)}
+  .drawer-hd{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);
+             position:sticky;top:0;background:#fff}
+  .drawer-hd h3{margin:0;font-size:15px}
+  .drawer-bd{padding:18px 20px}
+  .code-box{background:#0f172a;color:#e5e7eb;border-radius:9px;padding:14px 16px;overflow:auto;
+            font-family:Consolas,monospace;font-size:12.6px;line-height:1.6;white-space:pre-wrap}
+
+  /* ---------- 录题表单 ---------- */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:760px){.form-grid{grid-template-columns:1fr}}
+  .form-grid .full{grid-column:1 / -1}
+  .case-row{border:1px solid var(--line);border-radius:9px;padding:11px 12px;margin-bottom:10px;background:#fcfdfe}
+  .case-row .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:12.5px;color:var(--mute)}
+  .case-row .hd b{color:var(--ink);font-weight:600}
+  .del-link{border:none;background:none;color:var(--mute);cursor:pointer;font-size:12.5px;margin-left:auto}
+  .del-link:hover{color:var(--wa)}
+  .add-dash{width:100%;border:1px dashed #c9d2df;background:#fff;border-radius:8px;padding:8px;
+            color:var(--mute);cursor:pointer;font-size:13px}
+  .add-dash:hover{border-color:var(--brand);color:var(--brand)}
+  .chipsel{display:flex;gap:7px;flex-wrap:wrap}
+  .chipsel button{font-size:12.5px;border:1px solid #d5dae2;background:#fff;border-radius:999px;
+                  padding:4px 11px;cursor:pointer;color:#374151}
+  .chipsel button.on{background:var(--brand-weak);border-color:#c7d7fe;color:var(--brand);font-weight:600}
+
+  .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,14px);background:#111827;color:#fff;
+         padding:10px 18px;border-radius:9px;font-size:13.5px;opacity:0;pointer-events:none;
+         transition:.2s;z-index:80;max-width:82vw}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .toast.bad{background:#8f1d1d}
+  .toast.ok{background:#14532d}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="brand"><span class="mark">OJ</span> 教学评测系统</div>
+    <nav class="tabs" id="tabs">
+      <button data-view="problems" class="on">题库</button>
+      <button data-view="submissions">我的提交</button>
+      <button data-view="rank">排行榜</button>
+      <button data-view="newproblem" id="tabNew" class="hide">新建题目</button>
+      <button data-view="users" id="tabUsers" class="hide">用户管理</button>
+    </nav>
+    <div class="spacer"></div>
+    <div class="userbox hide" id="userbox">
+      <span class="avatar" id="avatar">—</span>
+      <span id="uname">—</span>
+      <span class="role" id="urole">—</span>
+      <button class="btn-quiet" id="logout">退出</button>
+    </div>
+  </div>
+</header>
+
+<!-- 登录 -->
+<div class="login-wrap" id="view-login">
+  <div class="login-card">
+    <h1>登录</h1>
+    <p class="tip">第 1 周演示环境 · 账号由种子数据生成，密码均为 123456</p>
+    <div class="alert err" id="loginErr"></div>
+    <div class="field">
+      <label for="lgName">用户名</label>
+      <input type="text" id="lgName" autocomplete="username" placeholder="student1">
+    </div>
+    <div class="field">
+      <label for="lgPass">密码</label>
+      <input type="password" id="lgPass" autocomplete="current-password" placeholder="123456">
+    </div>
+    <button class="btn primary block" id="lgBtn">登录</button>
+    <div class="demo-accounts">
+      <button data-u="student1">学生 小林</button>
+      <button data-u="student2">学生 小周</button>
+      <button data-u="teacher1">教师 李老师</button>
+      <button data-u="admin">管理员</button>
+    </div>
+  </div>
+</div>
+
+<!-- 题库 -->
+<div class="wrap hide" id="view-problems">
+  <div class="card">
+    <div class="card-hd">
+      <h2>题库</h2>
+      <span class="sub" id="probCount"></span>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="kw" placeholder="搜索题目标题…">
+      <select id="diffSel">
+        <option value="">全部难度</option>
+        <option value="1">入门</option>
+        <option value="2">简单</option>
+        <option value="3">中等</option>
+        <option value="4">困难</option>
+      </select>
+      <select id="tagSel"><option value="">全部标签</option></select>
+      <input type="text" id="authorKw" placeholder="出题人…" style="width:130px">
+      <button class="btn-quiet" id="refreshProblems">刷新</button>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead id="probHead">
+        <tr><th style="width:64px">状态</th><th style="width:78px">编号</th><th>标题</th><th style="width:100px">难度</th><th style="width:210px">标签</th><th style="width:86px">可见性</th></tr>
+      </thead>
+      <tbody id="probBody"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody>
+    </table>
+    </div>
+    <div class="pager" id="probPager"></div>
+  </div>
+</div>
+
+<!-- 题目详情 -->
+<div class="wrap hide" id="view-problem">
+  <button class="backlink" id="backToList">← 返回题库</button>
+  <div class="prob-head">
+    <div style="flex:1;min-width:280px">
+      <h1 id="pTitle">—</h1>
+      <div class="prob-meta">
+        <span>编号 <b id="pId">—</b></span>
+        <span>时间限制 <b id="pTime">—</b></span>
+        <span>内存限制 <b id="pMem">—</b></span>
+        <span>出题人 <b id="pAuthor">—</b></span>
+        <span id="pDiff"></span>
+      </div>
+    </div>
+    <button class="btn-quiet" id="btnSpeed" style="margin-right:8px">本题速度榜</button>
+    <button class="btn-quiet" id="btnVis" style="display:none"></button>
+  </div>
+
+  <div class="prob-grid">
+    <div class="card statement" id="statementCard">
+      <div class="sec-title">题目描述</div>
+      <div class="prose" id="pStatement">—</div>
+      <div class="sec-title">样例</div>
+      <div id="pSamples"></div>
+      <div class="sec-title">说明</div>
+      <div style="font-size:12.5px;color:var(--mute)" id="pHiddenNote">—</div>
+    </div>
+
+    <div class="panel-sticky">
+      <div class="card">
+        <div class="editor-bar">
+          <span style="font-size:13px;font-weight:600">提交代码</span>
+          <span class="lang-badge">Python 3</span>
+          <span style="font-size:12px;color:var(--mute)">本周仅支持一门语言</span>
+        </div>
+        <div class="editor-wrap">
+          <div class="gutter" id="gutter">1</div>
+          <textarea class="code" id="code" spellcheck="false" placeholder="在这里写 Python 代码…"></textarea>
+        </div>
+        <div class="submit-bar">
+          <button class="btn primary" id="btnSubmit">提交</button>
+          <button class="btn-quiet" id="btnClear">清空</button>
+          <span class="hint" id="submitHint"></span>
+        </div>
+        <div class="result" id="resultBox">
+          <div class="verdict"><span class="vpill v-idle" id="vPill">尚未提交</span></div>
+          <div style="font-size:12.5px;color:var(--mute)">提交后这里会显示评测结果，刷新页面结果仍在。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 我的提交 -->
+<div class="wrap hide" id="view-submissions">
+  <div class="card">
+    <div class="card-hd"><h2>我的提交</h2></div>
+    <div class="stat-row" id="subStats"></div>
+    <div class="toolbar">
+      <input type="text" id="subKw" placeholder="按题目名或题号筛选…">
+      <select id="subStatus">
+        <option value="">全部状态</option>
+        <option value="AC">通过</option>
+        <option value="WA">答案错误</option>
+        <option value="TLE">运行超时</option>
+        <option value="MLE">内存超限</option>
+        <option value="RE">运行错误</option>
+        <option value="SYSTEM_ERROR">评测异常</option>
+        <option value="QUEUED">排队中</option>
+        <option value="RUNNING">运行中</option>
+      </select>
+      <button class="btn-quiet" id="refreshSubs">刷新</button>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead id="subHead">
+        <tr><th style="width:90px">编号</th><th>题目</th><th style="width:120px">状态</th><th style="width:100px">耗时</th><th style="width:100px">内存</th><th style="width:170px">提交时间</th></tr>
+      </thead>
+      <tbody id="subBody"><tr><td colspan="6" class="empty">加载中…</td></tr></tbody>
+    </table>
+    </div>
+    <div id="subNote" style="padding:0 18px 14px;font-size:12.5px;color:#9a3412;line-height:1.7"></div>
+  </div>
+</div>
+
+<!-- 排行榜 -->
+<div class="wrap hide" id="view-rank">
+  <div class="card">
+    <div class="card-hd"><h2>排行榜</h2></div>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th style="width:70px">名次</th><th>用户</th><th style="width:110px">通过题数</th><th style="width:110px">提交次数</th><th style="width:110px">AC 次数</th></tr>
+      </thead>
+      <tbody id="rankBody"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+<!-- 用户管理（管理员） -->
+<div class="wrap hide" id="view-users">
+  <div class="card">
+    <div class="card-hd"><h2>用户管理</h2></div>
+    <div class="toolbar">
+      <input type="text" id="newUName" placeholder="用户名（≥3 位）" style="width:150px">
+      <input type="text" id="newUDisplay" placeholder="姓名" style="width:120px">
+      <select id="newURole">
+        <option value="student">学生</option>
+        <option value="teacher">教师</option>
+        <option value="admin">管理员</option>
+      </select>
+      <button class="btn primary" id="createUser" style="padding:7px 14px">新建成员</button>
+    </div>
+    <div class="toolbar">
+      <input type="text" id="userKw" placeholder="搜索用户名或姓名…">
+      <select id="userRoleSel">
+        <option value="">全部角色</option>
+        <option value="student">学生</option>
+        <option value="teacher">教师</option>
+        <option value="admin">管理员</option>
+      </select>
+      <select id="userStatusSel">
+        <option value="">全部状态</option>
+        <option value="active">正常</option>
+        <option value="disabled">已停用</option>
+      </select>
+      <button class="btn-quiet" id="refreshUsers">刷新</button>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th style="width:60px">ID</th><th>用户名</th><th style="width:110px">姓名</th><th style="width:120px">角色</th><th style="width:100px">状态</th><th style="width:100px">提交数</th><th style="width:260px">操作</th></tr>
+      </thead>
+      <tbody id="userBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+    </table>
+    </div>
+  </div>
+</div>
+
+
+<div class="wrap hide" id="view-newproblem">
+  <div class="card">
+    <div class="card-hd"><h2>新建题目</h2></div>
+    <div class="card-bd">
+      <div class="alert err" id="npErr"></div>
+      <div class="alert ok" id="npOk"></div>
+      <div class="form-grid">
+        <div class="field full">
+          <label>题目标题</label>
+          <input type="text" id="npTitle" maxlength="80" placeholder="例如：A+B Problem">
+        </div>
+        <div class="field">
+          <label>难度</label>
+          <select id="npDiff"><option value="1">入门</option><option value="2">简单</option><option value="3">中等</option><option value="4">困难</option></select>
+        </div>
+        <div class="field">
+          <label>可见性</label>
+          <select id="npVis"><option value="public">公开（全班可见）</option><option value="class">班级题（第 2 周启用）</option></select>
+        </div>
+        <div class="field full">
+          <label>知识点标签</label>
+          <div class="chipsel" id="npTags"></div>
+        </div>
+        <div class="field full">
+          <label>题目描述</label>
+          <textarea id="npStatement" rows="4" placeholder="输入两个整数 a 和 b，输出 a + b。"></textarea>
+        </div>
+        <div class="field full">
+          <label>样例（学生可见）</label>
+          <div id="npSamples"></div>
+          <button class="add-dash" id="npAddSample">＋ 添加一组样例</button>
+        </div>
+        <div class="field full">
+          <label>隐藏测试点（学生不可见，接口不下发内容）</label>
+          <div id="npHidden"></div>
+          <button class="add-dash" id="npAddHidden">＋ 添加一组隐藏测试点</button>
+        </div>
+      </div>
+      <div class="field full">
+        <label>批量与导入</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button class="btn" id="npAddQueue" type="button">＋ 把当前这道加入列表</button>
+          <label class="btn" style="cursor:pointer;display:inline-block;font-weight:600">
+            从文档导入（.docx / .md / .txt）
+            <input type="file" id="npFile" accept=".docx,.md,.txt" style="display:none">
+          </label>
+        </div>
+        <div id="npQueue" style="margin-top:10px"></div>
+      </div>
+
+      <div style="display:flex;gap:10px;margin-top:18px">
+        <button class="btn primary" id="npSubmit">发布</button>
+        <button class="btn" id="npFill">填入示例</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="drawerRoot"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+  const STATUS = {
+    QUEUED:{t:"排队中", c:"v-run", spin:true},
+    RUNNING:{t:"运行中", c:"v-run", spin:true},
+    AC:{t:"通过", c:"v-ac"},
+    WA:{t:"答案错误", c:"v-wa"},
+    TLE:{t:"运行超时", c:"v-tle"},
+    MLE:{t:"内存超限", c:"v-mle"},
+    RE:{t:"运行错误", c:"v-re"},
+    SYSTEM_ERROR:{t:"评测服务异常", c:"v-se"}
+  };
+  const DIFF = {1:{t:"入门", c:"d1"}, 2:{t:"简单", c:"d2"}, 3:{t:"中等", c:"d3"}, 4:{t:"困难", c:"d4"}};
+  const TAG_POOL = ["入门","输入输出","循环","数组","字符串","排序","数学","模拟"];
+  const TERMINAL = new Set(["AC","WA","TLE","MLE","RE","SYSTEM_ERROR"]);
+
+  const state = { token: localStorage.getItem("oj_token") || "", user: null, problem: null, pollTimer: null, pollCount: 0 };
+
+  /* ---------------- 基础 ---------------- */
+  function toast(msg, kind){
+    const el = $("toast");
+    el.textContent = msg;
+    el.className = "toast on" + (kind ? " " + kind : "");
+    clearTimeout(el._t);
+    el._t = setTimeout(()=>{ el.className = "toast"; }, 2800);
+  }
+
+  async function api(path, opts){
+    opts = opts || {};
+    const headers = {"Content-Type":"application/json"};
+    if (opts.auth !== false && state.token) headers.Authorization = "Bearer " + state.token;
+    const res = await fetch(path, {
+      method: opts.method || "GET",
+      headers,
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+    let payload = null;
+    try { payload = await res.json(); } catch(e){}
+    if (!res.ok){
+      const err = new Error((payload && payload.message) || ("HTTP " + res.status));
+      err.status = res.status;
+      err.code = payload && payload.code;
+      if (res.status === 401){ logout(false); }
+      throw err;
+    }
+    return payload ? payload.data : null;
+  }
+
+  function show(view){
+    ["login","problems","problem","submissions","rank","users","newproblem"].forEach(v=>{
+      $("view-" + v).classList.toggle("hide", v !== view);
+    });
+    document.querySelectorAll("#tabs button").forEach(b=>{
+      b.classList.toggle("on", b.dataset.view === view);
+    });
+    window.scrollTo({top:0, behavior:"instant"});
+  }
+
+  function setUser(user){
+    state.user = user;
+    if (!user){
+      $("userbox").classList.add("hide");
+      $("tabNew").classList.add("hide");
+      show("login");
+      return;
+    }
+    $("userbox").classList.remove("hide");
+    $("uname").textContent = user.displayName || user.username;
+    $("avatar").textContent = (user.displayName || user.username || "?").slice(0,1);
+    const roleName = {student:"学生", teacher:"教师", admin:"管理员"}[user.role] || user.role;
+    const el = $("urole");
+    el.textContent = roleName;
+    el.className = "role " + user.role;
+    $("tabNew").classList.toggle("hide", !(user.role === "teacher" || user.role === "admin"));
+    $("tabUsers").classList.toggle("hide", !(user.role === "admin" || user.role === "teacher"));
+
+    // 教师/管理员的「我的提交」改成「提交记录」（看全站）
+    const isStaffRole = user.role === "teacher" || user.role === "admin";
+    document.querySelector('#tabs button[data-view="submissions"]').textContent =
+      isStaffRole ? "提交记录" : "我的提交";
+
+    // 教师不能在界面上设置角色（建人是学生、列表也只到学生），角色相关控件只给管理员
+    const isAdmin = user.role === "admin";
+    Array.from($("newURole").options).forEach(o=>{ o.disabled = !isAdmin && o.value !== "student"; });
+    $("newURole").value = "student";
+    $("newURole").style.display = isAdmin ? "" : "none";
+    $("userRoleSel").style.display = isAdmin ? "" : "none";
+  }
+
+  function logout(notify){
+    state.token = "";
+    localStorage.removeItem("oj_token");
+    localStorage.removeItem("oj_user");
+    setUser(null);
+    if (notify !== false) toast("已退出登录");
+  }
+
+  /* ---------------- 登录 ---------------- */
+  async function doLogin(){
+    const username = $("lgName").value.trim();
+    const password = $("lgPass").value;
+    const errBox = $("loginErr");
+    errBox.classList.remove("on");
+    if (!username || !password){ errBox.textContent = "请输入用户名和密码"; errBox.classList.add("on"); return; }
+    $("lgBtn").disabled = true;
+    try{
+      const data = await api("/auth/login", {method:"POST", auth:false, body:{username, password}});
+      state.token = data.token;
+      localStorage.setItem("oj_token", data.token);
+      localStorage.setItem("oj_user", JSON.stringify(data.user));
+      setUser(data.user);
+      toast("欢迎，" + (data.user.displayName || data.user.username), "ok");
+      loadProblems();
+      show("problems");
+    } catch(e){
+      errBox.textContent = e.message || "登录失败";
+      errBox.classList.add("on");
+    } finally {
+      $("lgBtn").disabled = false;
+    }
+  }
+
+  /* ---------------- 题库 ---------------- */
+  async function loadMyStatus(){
+    // 用「我的提交」聚合出每道题的状态：有 AC 就是通过，否则是尝试过
+    const map = {};
+    try{
+      const data = await api("/me/submissions?page=1&pageSize=100");
+      (data.items || []).forEach(s=>{
+        if (map[s.problemId] === "AC") return;
+        map[s.problemId] = s.status === "AC" ? "AC" : "TRY";
+      });
+    } catch(e){ /* 拿不到就不显示状态，不影响题库本身 */ }
+    return map;
+  }
+
+  // 标签用后端预置的知识点分类（9 组），题库里出现的自定义标签会被并进「其他」
+  async function loadTaxonomy(){
+    try{
+      const data = await api("/problems/tag-taxonomy");
+      state.taxonomyGroups = data.groups || [];
+      state.taxonomy = state.taxonomyGroups.flatMap(g => g.tags);
+      const cur = $("tagSel").value;
+      $("tagSel").innerHTML = '<option value="">全部标签</option>'
+        + state.taxonomyGroups.map(g =>
+            '<optgroup label="' + esc(g.name) + '">'
+            + g.tags.map(t => '<option value="' + esc(t) + '">' + esc(t) + "</option>").join("")
+            + '</optgroup>').join("");
+      $("tagSel").value = cur;
+      renderNpTags();
+    } catch(e){ /* 拿不到就沿用内置的少量标签 */ }
+  }
+
+  async function loadProblems(){
+    const body = $("probBody");
+    // 教师/管理员多一列「操作」，直接在列表里上下架
+    const staff = state.user && (state.user.role === "teacher" || state.user.role === "admin");
+    const cols = staff ? 7 : 6;
+    const head = $("probHead");
+    if (staff && head.dataset.staff !== "1"){
+      head.innerHTML = '<tr><th style="width:64px">状态</th><th style="width:78px">编号</th><th>标题</th>'
+        + '<th style="width:100px">难度</th><th style="width:200px">标签</th><th style="width:86px">可见性</th>'
+        + '<th style="width:95px">操作</th></tr>';
+      head.dataset.staff = "1";
+    } else if (!staff && head.dataset.staff === "1"){
+      head.innerHTML = '<tr><th style="width:64px">状态</th><th style="width:78px">编号</th><th>标题</th>'
+        + '<th style="width:100px">难度</th><th style="width:210px">标签</th><th style="width:86px">可见性</th></tr>';
+      head.dataset.staff = "";
+    }
+
+    body.innerHTML = '<tr><td colspan="' + cols + '" class="empty">加载中…</td></tr>';
+    const PAGE = 20;
+    const page = state.probPage || 1;
+    const params = new URLSearchParams({page: String(page), pageSize: String(PAGE)});
+    const kw = $("kw").value.trim();
+    const diff = $("diffSel").value;
+    const tag = $("tagSel").value;
+    const author = $("authorKw").value.trim();
+    if (kw) params.set("keyword", kw);
+    if (diff) params.set("difficulty", diff);
+    if (tag) params.set("tag", tag);
+    if (author) params.set("author", author);
+    try{
+      const [data, mine] = await Promise.all([
+        api("/problems?" + params.toString()),
+        loadMyStatus()
+      ]);
+      loadTaxonomy();
+      const items = data.items || [];
+      $("probCount").textContent = "共 " + data.total + " 道";
+      if (!items.length){
+        body.innerHTML = '<tr><td colspan="' + cols + '" class="empty">没有题目' + (kw || diff ? "，换个条件试试" : "") + "</td></tr>";
+        $("probPager").innerHTML = "";
+        return;
+      }
+      body.innerHTML = items.map(p=>{
+        const d = DIFF[p.difficulty] || DIFF[1];
+        const tags = (p.tags || []).map(t=>'<span class="tag">' + esc(t) + "</span>").join("");
+        const st = mine[p.id];
+        const mark = st === "AC"
+          ? '<span class="mark-ac" title="已通过">✓</span>'
+          : st ? '<span class="mark-bad" title="尝试过，未通过">✕</span>'
+               : '<span class="mark-none">—</span>';
+        const hidden = p.visibility === "hidden";
+        const vis = hidden
+          ? '<span class="pill-hidden">已下架</span>'
+          : (p.visibility === "public" ? "公开" : "班级");
+        const ops = (staff && p.canManage)
+          ? '<button class="btn-quiet" data-vis="' + p.id + '" data-to="' + (hidden ? "public" : "hidden") + '">'
+            + (hidden ? "上架" : "下架") + '</button>'
+          : "";
+        return '<tr data-id="' + p.id + '">'
+          + '<td style="text-align:center">' + mark + '</td>'
+          + '<td class="pid">#' + p.id + '</td>'
+          + '<td><span class="pv-title-link">' + esc(p.title) + '</span></td>'
+          + '<td><span class="diff ' + d.c + '">' + d.t + '</span></td>'
+          + '<td>' + (tags || '<span style="color:#c3c8d1">—</span>') + '</td>'
+          + '<td>' + vis + '</td>'
+          + (staff ? '<td>' + ops + '</td>' : "")
+          + '</tr>';
+      }).join("");
+      body.querySelectorAll("tr[data-id]").forEach(tr=>{
+        tr.onclick = ()=> openProblem(Number(tr.dataset.id));
+      });
+      body.querySelectorAll("[data-vis]").forEach(b=>{
+        b.onclick = async ev=>{
+          ev.stopPropagation();
+          const pid = Number(b.dataset.vis);
+          const to = b.dataset.to;
+          b.disabled = true;
+          try{
+            await api("/problems/" + pid, {method:"PATCH", body:{visibility: to}});
+            toast(to === "hidden" ? "已下架 #" + pid : "已上架 #" + pid, "ok");
+            loadProblems();
+          } catch(e){
+            toast(e.message, "bad");
+            b.disabled = false;
+          }
+        };
+      });
+
+      const totalPages = Math.max(1, Math.ceil(data.total / PAGE));
+      $("probPager").innerHTML =
+        '<button data-p="prev"' + (page <= 1 ? " disabled" : "") + '>上一页</button>'
+        + '<span>' + page + ' / ' + totalPages + '</span>'
+        + '<button data-p="next"' + (page >= totalPages ? " disabled" : "") + '>下一页</button>';
+      $("probPager").querySelectorAll("button").forEach(b=>{
+        b.onclick = ()=>{
+          state.probPage = b.dataset.p === "prev" ? page - 1 : page + 1;
+          loadProblems();
+        };
+      });
+    } catch(e){
+      body.innerHTML = '<tr><td colspan="6" class="empty">加载失败：' + esc(e.message) + "</td></tr>";
+    }
+  }
+
+  /* ---------------- 题目详情 ---------------- */
+  async function openProblem(id){
+    try{
+      const p = await api("/problems/" + id);
+      state.problem = p;
+      show("problem");
+      $("pTitle").textContent = p.title;
+      $("pId").textContent = "#" + p.id;
+      $("pTime").textContent = (p.timeLimitMs ? p.timeLimitMs + " ms" : "—");
+      $("pMem").textContent = (p.memoryLimitKb ? Math.round(p.memoryLimitKb/1024) + " MB" : "—");
+      $("pAuthor").textContent = p.createdBy ? p.createdBy.displayName : "—";
+      const d = DIFF[p.difficulty] || DIFF[1];
+      $("pDiff").innerHTML = '<span class="diff ' + d.c + '">' + d.t + '</span>';
+
+      $("btnSpeed").onclick = ()=> showSpeedRank(p.id);
+
+      // 出题人本人或管理员可以上下架
+      const canManage = state.user && (state.user.role === "admin"
+        || (p.createdBy && p.createdBy.id === state.user.id));
+      const visBtn = $("btnVis");
+      visBtn.style.display = canManage ? "" : "none";
+      visBtn.textContent = p.visibility === "hidden" ? "重新上架" : "下架";
+      visBtn.onclick = async ()=>{
+        const target = p.visibility === "hidden" ? "public" : "hidden";
+        visBtn.disabled = true;
+        try{
+          await api("/problems/" + p.id, {method:"PATCH", body:{visibility: target}});
+          toast(target === "hidden" ? "已下架：学生端不再可见" : "已重新上架", "ok");
+          loadProblems();
+          openProblem(p.id);
+        } catch(e){
+          toast(e.message, "bad");
+        } finally {
+          visBtn.disabled = false;
+        }
+      };
+      $("pStatement").innerHTML = renderProse(p.statement);
+
+      const samples = p.samples || [];
+      $("pSamples").innerHTML = samples.length ? samples.map((s,i)=>
+        '<div class="sample"><div class="sample-hd">样例 ' + (i+1)
+        + (s.explanation ? '<span style="color:var(--mute)">· ' + esc(s.explanation) + '</span>' : '')
+        + '</div>'
+        + '<div class="sample-grid">'
+        + '<div><span class="k">输入</span><pre>' + esc(s.input) + '</pre></div>'
+        + '<div><span class="k">输出</span><pre>' + esc(s.output) + '</pre></div>'
+        + '</div></div>').join("") : '<div style="color:var(--mute);font-size:12.5px">该题没有样例</div>';
+
+      $("pHiddenNote").textContent = (p.hiddenTestCaseCount === null || p.hiddenTestCaseCount === undefined)
+        ? "本题共 " + samples.length + " 组样例；隐藏测试点不下发，评测接口只返回通过数量。"
+        : "本题共 " + samples.length + " 组样例、" + p.hiddenTestCaseCount + " 组隐藏测试点（仅出题人与评测服务可见）。";
+
+      resetResult();
+      restoreLast(p.id);
+      const isStudent = state.user && state.user.role === "student";
+      $("btnSubmit").disabled = false;
+      $("btnSubmit").textContent = "提交";
+      $("submitHint").textContent = isStudent ? "" : "测题用，不计入排行榜";
+      loadDraft();
+    } catch(e){
+      toast("打开题目失败：" + e.message, "bad");
+    }
+  }
+
+  function updateGutter(){
+    const val = $("code").value;
+    if (!val){ $("gutter").textContent = ""; return; }
+    const n = (val.match(/\n/g) || []).length + 1;
+    let html = "";
+    for (let i = 1; i <= n; i++) html += i + "\n";
+    $("gutter").textContent = html;
+  }
+
+  // 题面按空行分段，比整段 pre-wrap 好读
+  function renderProse(text){
+    if (!text) return "（无题面）";
+    return String(text).split(/\n{2,}/).map(block=>
+      '<p style="margin:0 0 10px">' + esc(block).replace(/\n/g, "<br>") + "</p>"
+    ).join("");
+  }
+
+  /* ---------------- 草稿 ---------------- */
+  function draftKey(){ return state.problem ? "oj_draft_" + state.problem.id : null; }
+  function saveDraft(){
+    const k = draftKey();
+    if (k) localStorage.setItem(k, $("code").value);
+  }
+  function loadDraft(){
+    const k = draftKey();
+    $("code").value = k ? (localStorage.getItem(k) || "") : "";
+    updateGutter();
+  }
+  function applyEdit(ta, start, end, text){
+    ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+    ta.selectionStart = ta.selectionEnd = start + text.length;
+    updateGutter();
+    saveDraft();
+  }
+
+  function resetResult(){
+    $("resultBox").innerHTML = '<div class="verdict"><span class="vpill v-idle">尚未提交</span></div>'
+      + '<div style="font-size:12.5px;color:var(--mute)">提交后这里会显示评测结果，刷新页面结果仍在。</div>';
+  }
+
+  // 重新打开题目（含刷新页面）时，把本题最近一次提交的结果取回来显示
+  async function restoreLast(pid){
+    try{
+      const data = await api("/me/submissions?problemId=" + pid + "&pageSize=1");
+      const last = (data.items || [])[0];
+      if (!last) return;
+      const detail = await api("/submissions/" + last.id);
+      // 期间可能已经切到别的题，别把结果画错地方
+      if (!state.problem || state.problem.id !== pid) return;
+      renderResult(detail);
+      state.pollCount = 0;
+      if (detail.status === "QUEUED" || detail.status === "RUNNING") poll(detail.id);
+    } catch(e){ /* 取不到就保持“尚未提交” */ }
+  }
+
+  function renderResult(s, note){
+    const st = STATUS[s.status] || {t:s.status, c:"v-idle"};
+    const pill = '<span class="vpill ' + st.c + '">' + esc(st.t) + '</span>'
+      + (st.spin ? '<span class="spin"></span>' : "");
+    let html = '<div class="verdict">' + pill + '<span style="font-size:12.5px;color:#8b94a3">提交 #' + s.id + '</span></div>';
+
+    if (TERMINAL.has(s.status)){
+      html += '<div class="kv">'
+        + '<div><span class="k">样例通过</span><span class="v">' + (s.samplePassed ?? "—") + " / " + (s.sampleTotal ?? "—") + '</span></div>'
+        + '<div><span class="k">耗时</span><span class="v">' + (s.timeUsedMs != null ? s.timeUsedMs + " ms" : "—") + '</span></div>'
+        + '<div><span class="k">内存</span><span class="v">' + (s.memoryKb != null ? Math.round(s.memoryKb) + " KB" : "—") + '</span></div>'
+        + '</div>';
+      if (s.sampleResults && s.sampleResults.length){
+        html += '<div style="font-size:12px;color:#8b94a3;margin-top:4px">逐样例：</div><div class="cases">'
+          + s.sampleResults.map(r=>'<span class="case ' + (r.passed ? "ok" : "no") + '">#' + r.caseNo + ' ' + (r.passed ? "通过" : "未过") + '</span>').join("")
+          + '</div>';
+      }
+      if (s.status === "SYSTEM_ERROR"){
+        html += '<div style="margin-top:10px;font-size:12.5px;color:#475569">评测服务异常，本次不计错，可稍后重新提交。</div>';
+      }
+    } else {
+      html += '<div style="font-size:12.5px;color:var(--mute)">评测进行中，页面每 1 秒刷新一次…</div>';
+    }
+    if (note) html += '<div class="result-note">' + note + '</div>';
+    $("resultBox").innerHTML = html;
+  }
+
+  async function poll(id){
+    clearTimeout(state.pollTimer);
+    try{
+      const s = await api("/submissions/" + id);
+      const waiting = !TERMINAL.has(s.status);
+      const note = (waiting && state.pollCount >= 8)
+        ? "已经等了 8 秒还没出结果：判题服务大概率没启动。到 <b>backend</b> 目录另开一个窗口跑 "
+          + "<code>python scripts\\mock_judge.py</code>，然后重新提交一次。"
+        : "";
+      renderResult(s, note);
+      if (waiting && state.pollCount < 40){
+        state.pollCount++;
+        state.pollTimer = setTimeout(()=>poll(id), 1000);
+      }
+    } catch(e){
+      toast("查询结果失败：" + e.message, "bad");
+    }
+  }
+
+  async function submit(){
+    if (!state.problem) return;
+    const code = $("code").value;
+    if (!code.trim()){ toast("代码不能为空", "bad"); return; }
+    const btn = $("btnSubmit");
+    btn.disabled = true;
+    $("submitHint").textContent = "提交中…";
+    try{
+      const created = await api("/submissions", {method:"POST", body:{problemId: state.problem.id, code, language:"python"}});
+      $("submitHint").textContent = "";
+      state.pollCount = 0;
+      renderResult({id: created.id, status: created.status || "QUEUED", sampleTotal: (state.problem.samples || []).length});
+      poll(created.id);
+    } catch(e){
+      toast("提交失败：" + e.message, "bad");
+      $("submitHint").textContent = "";
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  /* ---------------- 我的提交 ---------------- */
+  async function loadSubmissions(){
+    const body = $("subBody");
+    clearTimeout(state.subTimer);
+    $("subNote").innerHTML = "";
+
+    // 学生看自己的；教师/管理员看全站（提交记录）
+    const staff = state.user && (state.user.role === "teacher" || state.user.role === "admin");
+    const cols = staff ? 7 : 6;
+    const head = $("subHead");
+    if (staff && head.dataset.staff !== "1"){
+      head.innerHTML = '<tr><th style="width:80px">编号</th><th>题目</th><th style="width:120px">提交人</th>'
+        + '<th style="width:110px">状态</th><th style="width:90px">耗时</th><th style="width:90px">内存</th>'
+        + '<th style="width:160px">提交时间</th></tr>';
+      head.dataset.staff = "1";
+    }
+
+    body.innerHTML = '<tr><td colspan="' + cols + '" class="empty">加载中…</td></tr>';
+    try{
+      const sp = new URLSearchParams({page:"1", pageSize:"100"});
+      const kw = $("subKw").value.trim();
+      const st = $("subStatus").value;
+      if (kw) sp.set("keyword", kw);
+      if (st) sp.set("status", st);
+      const data = await api((staff ? "/admin/submissions?" : "/me/submissions?") + sp.toString());
+      const items = data.items || [];
+      const acCount = items.filter(s=>s.status === "AC").length;
+
+      if (staff){
+        const people = new Set(items.map(s=>s.userId)).size;
+        $("subStats").innerHTML =
+          '<span>提交总数 <b>' + data.total + '</b></span>'
+          + '<span>涉及学生 <b>' + people + '</b></span>'
+          + '<span>AC 次数 <b>' + acCount + '</b></span>';
+      } else {
+        const solved = new Set(items.filter(s=>s.status === "AC").map(s=>s.problemId)).size;
+        $("subStats").innerHTML =
+          '<span>提交总数 <b>' + data.total + '</b></span>'
+          + '<span>已通过题目 <b>' + solved + '</b></span>'
+          + '<span>通过率 <b>' + (items.length ? Math.round(acCount * 100 / items.length) : 0) + '%</b></span>';
+      }
+
+      if (!items.length){
+        body.innerHTML = '<tr><td colspan="' + cols + '" class="empty">'
+          + (staff ? "还没有任何提交" : "还没有提交记录") + '</td></tr>';
+        return;
+      }
+
+      body.innerHTML = items.map(s=>{
+        const stt = STATUS[s.status] || {t:s.status, c:"v-idle"};
+        return '<tr data-id="' + s.id + '">'
+          + '<td class="sub-row-id">#' + s.id + '</td>'
+          + '<td>#' + s.problemId + " " + esc(s.problemTitle || "") + '</td>'
+          + (staff ? '<td>' + esc(s.displayName || s.username || "") + '</td>' : "")
+          + '<td><span class="vpill ' + stt.c + '" style="font-size:12px;padding:2px 9px">' + esc(stt.t) + '</span></td>'
+          + '<td>' + (s.timeUsedMs != null ? s.timeUsedMs + " ms" : "—") + '</td>'
+          + '<td>' + (s.memoryKb != null ? Math.round(s.memoryKb) + " KB" : "—") + '</td>'
+          + '<td style="color:var(--mute);font-size:12.5px">' + fmtTime(s.createdAt) + '</td>'
+          + '</tr>';
+      }).join("");
+      body.querySelectorAll("tr[data-id]").forEach(tr=>{
+        tr.onclick = ()=> openSubmission(Number(tr.dataset.id));
+      });
+
+      // 还有没出结果的提交就自动刷新；停在运行中的单独提示
+      const pending = items.filter(s=>s.status === "QUEUED" || s.status === "RUNNING");
+      const running = items.filter(s=>s.status === "RUNNING");
+      if (running.length){
+        $("subNote").innerHTML = "有 " + running.length + " 条停在「运行中」：多半是判题进程领走后中断了。"
+          + "到 <b>backend</b> 目录运行 <code>python scripts\\reset_stuck.py</code> 把它踢回队列，"
+          + "再让判题器处理。";
+      }
+      if (pending.length && (state.subTries || 0) < 20){
+        state.subTries = (state.subTries || 0) + 1;
+        state.subTimer = setTimeout(()=>{
+          if (!$("view-submissions").classList.contains("hide")) loadSubmissions();
+        }, 3000);
+      } else if (!pending.length){
+        state.subTries = 0;
+      }
+    } catch(e){
+      body.innerHTML = '<tr><td colspan="' + cols + '" class="empty">加载失败：' + esc(e.message) + "</td></tr>";
+    }
+  }
+
+  function fmtTime(iso){
+    if (!iso) return "—";
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth()+1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  async function openSubmission(id){
+    const staff = state.user && (state.user.role === "teacher" || state.user.role === "admin");
+    try{
+      const s = await api((staff ? "/admin/submissions/" : "/submissions/") + id);
+      const st = STATUS[s.status] || {t:s.status, c:"v-idle"};
+      const root = $("drawerRoot");
+      root.innerHTML = '<div class="drawer-mask" id="mask"><div class="drawer">'
+        + '<div class="drawer-hd"><h3>提交 #' + s.id + '</h3>'
+        + '<span class="vpill ' + st.c + '" style="font-size:12px;padding:2px 9px">' + esc(st.t) + '</span>'
+        + '<div class="spacer" style="flex:1"></div>'
+        + '<button class="btn-quiet" id="closeDrawer">关闭</button></div>'
+        + '<div class="drawer-bd">'
+        + '<div class="kv" style="grid-template-columns:repeat(2,1fr)">'
+        + '<div><span class="k">题目</span><span class="v" style="font-size:13px">#' + s.problemId + " " + esc(s.problemTitle || "") + '</span></div>'
+        + '<div><span class="k">语言</span><span class="v" style="font-size:13px">' + esc(s.language) + '</span></div>'
+        + (s.displayName ? '<div><span class="k">提交人</span><span class="v" style="font-size:13px">' + esc(s.displayName) + ' @' + esc(s.username) + '</span></div>' : "")
+        + (s.displayName ? '<div><span class="k">提交时间</span><span class="v" style="font-size:13px">' + fmtTime(s.createdAt) + '</span></div>' : "")
+        + '<div><span class="k">样例</span><span class="v">' + (s.samplePassed ?? "—") + " / " + (s.sampleTotal ?? "—") + '</span></div>'
+        + '<div><span class="k">时间 / 内存</span><span class="v">' + (s.timeUsedMs != null ? s.timeUsedMs + "ms" : "—") + " · " + (s.memoryKb != null ? Math.round(s.memoryKb) + "KB" : "—") + '</span></div>'
+        + '</div>'
+        + '<div class="sec-title">提交代码</div>'
+        + '<div class="code-box">' + esc(s.code) + '</div>'
+        + '</div></div></div>';
+      $("closeDrawer").onclick = ()=>{ root.innerHTML = ""; };
+      $("mask").onclick = e => { if (e.target.id === "mask") root.innerHTML = ""; };
+    } catch(e){
+      toast("打开提交详情失败：" + e.message, "bad");
+    }
+  }
+
+  /* ---------------- 排行榜 ---------------- */
+  async function loadRank(){
+    const body = $("rankBody");
+    body.innerHTML = '<tr><td colspan="5" class="empty">加载中…</td></tr>';
+    try{
+      const items = await api("/rank?limit=100");
+      if (!items || !items.length){
+        body.innerHTML = '<tr><td colspan="5" class="empty">还没有人提交过，先去题库做一道题</td></tr>';
+        return;
+      }
+      body.innerHTML = items.map(r=>{
+        const medal = r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : r.rank;
+        const me = state.user && r.userId === state.user.id;
+        return '<tr style="cursor:default' + (me ? ";background:#f4f7ff" : "") + '">'
+          + '<td style="font-weight:700">' + medal + '</td>'
+          + '<td>' + esc(r.displayName)
+          + ' <span style="color:#9aa3b2;font-size:12.5px">@' + esc(r.username) + '</span>'
+          + (me ? ' <span class="tag">我</span>' : "") + '</td>'
+          + '<td style="font-family:Consolas,monospace">' + r.solved + '</td>'
+          + '<td style="font-family:Consolas,monospace">' + r.submissions + '</td>'
+          + '<td style="font-family:Consolas,monospace">' + r.accepted + '</td>'
+          + '</tr>';
+      }).join("");
+    } catch(e){
+      body.innerHTML = '<tr><td colspan="5" class="empty">加载失败：' + esc(e.message) + '</td></tr>';
+    }
+  }
+
+  /* ---------------- 用户管理（管理员） ---------------- */
+  const ROLE_CN = {student:"学生", teacher:"教师", admin:"管理员"};
+
+  async function loadUsers(){
+    const body = $("userBody");
+    body.innerHTML = '<tr><td colspan="7" class="empty">加载中…</td></tr>';
+    const params = new URLSearchParams({page:"1", pageSize:"100"});
+    const kw = $("userKw").value.trim();
+    const role = $("userRoleSel").value;
+    const st = $("userStatusSel").value;
+    if (kw) params.set("keyword", kw);
+    if (role) params.set("role", role);
+    if (st) params.set("status", st);
+    try{
+      const data = await api("/admin/users?" + params.toString());
+      const items = data.items || [];
+      if (!items.length){
+        body.innerHTML = '<tr><td colspan="7" class="empty">没有匹配的用户</td></tr>';
+        return;
+      }
+      const me = state.user;
+      const iAmAdmin = me && me.role === "admin";
+      const meIsSuper = items.some(u => me && u.id === me.id && u.isSuper);
+
+      body.innerHTML = items.map(u=>{
+        const disabled = u.status === "disabled";
+        const self = me && u.id === me.id;
+        const locked = u.isSuper || self;   // 系统管理员和本人都不能被点
+
+        const roleCell = iAmAdmin
+          ? '<select data-role="' + u.id + '"' + (locked ? " disabled" : "") + '>'
+            + ["student","teacher","admin"].map(r=>
+                '<option value="' + r + '"' + (u.role === r ? " selected" : "") + '>'
+                + ROLE_CN[r] + '</option>').join("")
+            + '</select>'
+          : ROLE_CN[u.role] || u.role;
+
+        let ops = '<button class="btn-quiet" data-toggle="' + u.id + '" data-disable="'
+          + (disabled ? "0" : "1") + '"' + (locked ? " disabled" : "") + '>'
+          + (disabled ? "启用" : "停用") + '</button>'
+          + ' <button class="btn-quiet" data-del="' + u.id + '" data-name="' + esc(u.username) + '"'
+          + (locked ? " disabled" : "") + '>删除</button>';
+        if (meIsSuper && u.role === "admin" && !self && !u.isSuper){
+          ops += ' <button class="btn-quiet" data-transfer="' + u.id + '" data-name="'
+            + esc(u.username) + '">转让</button>';
+        }
+
+        return '<tr style="cursor:default">'
+          + '<td class="pid">' + u.id + '</td>'
+          + '<td>' + esc(u.username)
+          + (self ? ' <span class="tag">我</span>' : "")
+          + (u.isSuper ? ' <span class="tag" style="background:#fef4e6;color:#b45309">系统管理员</span>' : "")
+          + '</td>'
+          + '<td>' + esc(u.displayName) + '</td>'
+          + '<td>' + roleCell + '</td>'
+          + '<td>' + (disabled
+              ? '<span class="vpill v-se" style="font-size:11.5px;padding:1px 8px">已停用</span>'
+              : '<span class="vpill v-ac" style="font-size:11.5px;padding:1px 8px">正常</span>') + '</td>'
+          + '<td style="font-family:Consolas,monospace">' + u.submissionCount + '</td>'
+          + '<td style="white-space:nowrap">' + ops + '</td>'
+          + '</tr>';
+      }).join("");
+
+      body.querySelectorAll("[data-toggle]").forEach(b=>{
+        b.onclick = ()=> patchUser(Number(b.dataset.toggle),
+          {status: b.dataset.disable === "1" ? "disabled" : "active"});
+      });
+      body.querySelectorAll("[data-role]").forEach(sel=>{
+        sel.onchange = ()=> patchUser(Number(sel.dataset.role), {role: sel.value});
+      });
+      body.querySelectorAll("[data-del]").forEach(b=>{
+        b.onclick = ()=> askDelete(Number(b.dataset.del), b.dataset.name);
+      });
+      body.querySelectorAll("[data-transfer]").forEach(b=>{
+        b.onclick = ()=> askTransfer(Number(b.dataset.transfer), b.dataset.name);
+      });
+    } catch(e){
+      body.innerHTML = '<tr><td colspan="7" class="empty">加载失败：' + esc(e.message) + '</td></tr>';
+    }
+  }
+
+  async function askDelete(id, name){
+    if (!confirm("确定删除账号「" + name + "」？删除后无法恢复。")) return;
+    try{
+      await api("/admin/users/" + id, {method:"DELETE"});
+      toast("已删除 " + name, "ok");
+      loadUsers();
+    } catch(e){
+      // 有提交记录时服务端会要求二次确认
+      if (/提交记录/.test(e.message)){
+        if (confirm("该账号有提交记录。\n" + e.message + "\n\n确定连同记录一起删除吗？")){
+          try{
+            await api("/admin/users/" + id + "?force=true", {method:"DELETE"});
+            toast("已删除 " + name + " 及其提交记录", "ok");
+            loadUsers();
+          } catch(err){
+            toast(err.message, "bad");
+          }
+        }
+        return;
+      }
+      toast(e.message, "bad");
+    }
+  }
+
+  async function askTransfer(id, name){
+    if (!confirm("把系统管理员权限转让给「" + name + "」？\n转让后你会变成普通管理员，且无法再收回。")) return;
+    try{
+      await api("/admin/transfer-super", {method:"POST", body:{userId: id}});
+      toast("已转让给 " + name, "ok");
+      loadUsers();
+    } catch(e){
+      toast(e.message, "bad");
+    }
+  }
+
+  async function patchUser(id, body){
+    try{
+      await api("/admin/users/" + id, {method:"PATCH", body});
+      toast("已更新", "ok");
+    } catch(e){
+      toast(e.message, "bad");
+    }
+    loadUsers();
+  }
+
+  async function createUser(){
+    const username = $("newUName").value.trim();
+    const displayName = $("newUDisplay").value.trim();
+    const role = $("newURole").value;
+    if (!username || !displayName){ toast("用户名和姓名都要填", "bad"); return; }
+    try{
+      const u = await api("/admin/users", {method:"POST", body:{username, displayName, role}});
+      toast("已创建 " + u.username + "，初始密码 123456", "ok");
+      $("newUName").value = "";
+      $("newUDisplay").value = "";
+      loadUsers();
+    } catch(e){
+      toast(e.message, "bad");
+    }
+  }
+
+  /* ---------------- 单题速度榜 ---------------- */
+  async function showSpeedRank(pid){
+    try{
+      const rows = await api("/problems/" + pid + "/speed-rank?limit=20");
+      const list = (rows || []).length ? rows.map(r=>
+        '<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">'
+        + '<span style="width:26px;font-weight:700;color:' + (r.rank <= 3 ? "#b45309" : "#9aa3b2") + '">' + r.rank + '</span>'
+        + '<span style="flex:1">' + esc(r.displayName)
+        + ' <span style="color:#9aa3b2;font-size:12.5px">@' + esc(r.username) + '</span></span>'
+        + '<span style="font-family:Consolas,monospace;font-weight:600">' + r.timeUsedMs + ' ms</span>'
+        + '</div>').join("") : '<div class="empty">还没有人通过这道题</div>';
+
+      const root = $("drawerRoot");
+      root.innerHTML = '<div class="drawer-mask" id="mask"><div class="drawer" style="width:min(480px,92vw)">'
+        + '<div class="drawer-hd"><h3>本题速度榜</h3>'
+        + '<div style="flex:1"></div>'
+        + '<button class="btn-quiet" id="closeDrawer">关闭</button></div>'
+        + '<div class="drawer-bd">'
+        + '<div style="font-size:12.5px;color:var(--mute);margin-bottom:6px">每人只取最快的一次 AC，按用时升序排列</div>'
+        + list + '</div></div></div>';
+      $("closeDrawer").onclick = ()=>{ root.innerHTML = ""; };
+      $("mask").onclick = e => { if (e.target.id === "mask") root.innerHTML = ""; };
+    } catch(e){
+      toast("加载速度榜失败：" + e.message, "bad");
+    }
+  }
+  const np = {tags:[], samples:[{input:"1 2\n", output:"3\n"}], hidden:[{input:"0 0\n", output:"0\n"}]};
+  const npQueue = [];
+
+  function npPayload(){
+    return {
+      title: $("npTitle").value.trim(),
+      statement: $("npStatement").value.trim(),
+      difficulty: Number($("npDiff").value),
+      tags: np.tags.slice(),
+      samples: np.samples.map(c=>({input:c.input, output:c.output})),
+      hiddenTestCases: np.hidden.map(c=>({input:c.input, output:c.output})),
+      visibility: $("npVis").value
+    };
+  }
+
+  function npErrors(p){
+    const errs = [];
+    if (!p.title) errs.push("题目标题不能为空");
+    if (!p.statement) errs.push("题目描述不能为空");
+    if (!p.tags.length) errs.push("至少选择 1 个知识点标签");
+    if (!p.samples.length) errs.push("至少需要 1 组样例");
+    p.samples.forEach((c,i)=>{ if (!c.input.trim()) errs.push("第 " + (i+1) + " 组样例的输入不能为空"); });
+    return errs;
+  }
+
+  function renderQueue(){
+    const box = $("npQueue");
+    if (!npQueue.length){ box.innerHTML = ""; return; }
+    box.innerHTML = '<div style="border:1px solid var(--line);border-radius:9px;overflow:hidden">'
+      + npQueue.map((p,i)=>{
+          const d = DIFF[p.difficulty] || DIFF[1];
+          return '<div style="display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);background:'
+            + (i % 2 ? "#fafbfc" : "#fff") + '">'
+            + '<span style="color:#9aa3b2;font-family:Consolas,monospace;font-size:12.5px">' + (i+1) + '</span>'
+            + '<span style="flex:1">' + esc(p.title) + '</span>'
+            + '<span class="diff ' + d.c + '">' + d.t + '</span>'
+            + '<span style="color:#9aa3b2;font-size:12px">' + p.samples.length + ' 组样例</span>'
+            + '<button class="del-link" data-qdel="' + i + '">删除</button>'
+            + '</div>';
+        }).join("")
+      + '</div>';
+    box.querySelectorAll("[data-qdel]").forEach(b=>{
+      b.onclick = ()=>{ npQueue.splice(Number(b.dataset.qdel), 1); renderQueue(); };
+    });
+  }
+
+  function addToQueue(){
+    const p = npPayload();
+    const errs = npErrors(p);
+    if (errs.length){ toast(errs[0], "bad"); return; }
+    // 没有隐藏点时，用第一组样例兜底，保证判题至少有一组数据
+    if (!p.hiddenTestCases.length){
+      p.hiddenTestCases = [{input: p.samples[0].input, output: p.samples[0].output}];
+    }
+    npQueue.push(p);
+    renderQueue();
+    toast("已加入列表，共 " + npQueue.length + " 道");
+  }
+
+  function bufToBase64(buf){
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    const CHUNK = 0x8000;
+    for (let i = 0; i < bytes.length; i += CHUNK){
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + CHUNK));
+    }
+    return btoa(bin);
+  }
+
+  async function importDoc(file){
+    toast("正在解析 " + file.name + " …");
+    try{
+      const b64 = bufToBase64(await file.arrayBuffer());
+      const res = await api("/problems/import", {method:"POST", body:{filename:file.name, contentBase64:b64}});
+      (res.drafts || []).forEach(d=>{
+        const samples = (d.samples && d.samples.length) ? d.samples : [{input:"\n", output:"\n"}];
+        npQueue.push({
+          title: d.title,
+          statement: d.statement,
+          difficulty: d.difficulty || 1,
+          tags: d.tags || [],
+          samples: samples,
+          hiddenTestCases: [{input: samples[0].input, output: samples[0].output}],
+          visibility: "public"
+        });
+      });
+      renderQueue();
+      const warnings = res.warnings || [];
+      toast("导入 " + (res.drafts || []).length + " 道" + (warnings.length ? "，有 " + warnings.length + " 条提示（控制台可见）" : ""), "ok");
+      if (warnings.length) console.warn("[导入提示]", warnings);
+    } catch(e){
+      toast("导入失败：" + e.message, "bad");
+    }
+  }
+
+  async function publishQueue(){
+    if (!npQueue.length) return;
+    try{
+      const created = await api("/problems/batch", {method:"POST", body:{problems: npQueue}});
+      toast("已发布 " + created.length + " 道题", "ok");
+      npQueue.length = 0;
+      renderQueue();
+      loadProblems();
+    } catch(e){
+      toast("发布失败：" + e.message, "bad");
+    }
+  }
+
+  function renderNpTags(){
+    const groups = (state.taxonomyGroups && state.taxonomyGroups.length)
+      ? state.taxonomyGroups
+      : [{name:"常用", tags: TAG_POOL}];
+    const chip = t => '<button type="button" data-tag="' + esc(t) + '" class="'
+      + (np.tags.includes(t) ? "on" : "") + '">' + esc(t) + '</button>';
+    $("npTags").innerHTML = groups.map(g =>
+      '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;width:100%">'
+      + '<span style="font-size:12px;color:var(--mute);min-width:72px">' + esc(g.name) + '</span>'
+      + g.tags.map(chip).join("")
+      + '</div>').join("");
+    $("npTags").querySelectorAll("button").forEach(b=>{
+      b.onclick = ()=>{
+        const t = b.dataset.tag;
+        const i = np.tags.indexOf(t);
+        if (i >= 0) np.tags.splice(i,1); else np.tags.push(t);
+        renderNpTags();
+      };
+    });
+  }
+
+  function renderNpCases(kind){
+    const arr = kind === "sample" ? np.samples : np.hidden;
+    const box = kind === "sample" ? $("npSamples") : $("npHidden");
+    const label = kind === "sample" ? "样例" : "隐藏点";
+    box.innerHTML = arr.map((c,i)=>
+      '<div class="case-row" data-kind="' + kind + '" data-idx="' + i + '">'
+      + '<div class="hd"><b>' + label + ' ' + (i+1) + '</b><button class="del-link" data-del="' + kind + '" data-i="' + i + '">删除</button></div>'
+      + '<div class="form-grid">'
+      + '<div class="field" style="margin:0"><label>输入</label><textarea rows="2" data-f="input" data-k="' + kind + '" data-i="' + i + '">' + esc(c.input) + '</textarea></div>'
+      + '<div class="field" style="margin:0"><label>输出</label><textarea rows="2" data-f="output" data-k="' + kind + '" data-i="' + i + '">' + esc(c.output) + '</textarea></div>'
+      + '</div></div>').join("");
+    box.querySelectorAll("textarea").forEach(ta=>{
+      ta.oninput = ()=>{
+        const arr2 = ta.dataset.k === "sample" ? np.samples : np.hidden;
+        arr2[Number(ta.dataset.i)][ta.dataset.f] = ta.value;
+      };
+    });
+    box.querySelectorAll("[data-del]").forEach(b=>{
+      b.onclick = ()=>{
+        const k = b.dataset.del, i = Number(b.dataset.i);
+        const arr2 = k === "sample" ? np.samples : np.hidden;
+        if (arr2.length <= 1){ toast("至少保留一组", "bad"); return; }
+        arr2.splice(i,1);
+        renderNpCases(k);
+      };
+    });
+  }
+
+  async function submitProblem(){
+    const err = $("npErr"), ok = $("npOk");
+    err.classList.remove("on"); ok.classList.remove("on");
+    const errors = [];
+    const title = $("npTitle").value.trim();
+    const statement = $("npStatement").value.trim();
+    if (!title) errors.push("题目标题不能为空");
+    if (!statement) errors.push("题目描述不能为空");
+    if (!np.tags.length) errors.push("至少选择 1 个知识点标签");
+    if (!np.samples.length) errors.push("至少需要 1 组样例");
+    if (!np.hidden.length) errors.push("至少需要 1 组隐藏测试点");
+    np.samples.concat(np.hidden).forEach((c,i)=>{
+      if (!c.input.trim()) errors.push("第 " + (i+1) + " 组用例的输入不能为空");
+    });
+    if (errors.length){
+      err.innerHTML = errors.map(e=>"· " + esc(e)).join("<br>");
+      err.classList.add("on");
+      return;
+    }
+    const btn = $("npSubmit");
+    btn.disabled = true;
+    try{
+      const created = await api("/problems", {method:"POST", body:{
+        title, statement,
+        difficulty: Number($("npDiff").value),
+        tags: np.tags,
+        samples: np.samples.map(c=>({input:c.input, output:c.output})),
+        hiddenTestCases: np.hidden.map(c=>({input:c.input, output:c.output})),
+        visibility: $("npVis").value
+      }});
+      ok.innerHTML = "发布成功：题目 <b>#" + created.id + "</b> " + esc(created.title || title) + "，已进入题库";
+      ok.classList.add("on");
+      toast("题目已发布 #" + created.id, "ok");
+      loadProblems();
+      setTimeout(()=>openProblem(created.id), 700);
+    } catch(e){
+      err.innerHTML = "· " + esc(e.message);
+      err.classList.add("on");
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  /* ---------------- 事件绑定 ---------------- */
+  $("lgBtn").onclick = doLogin;
+  $("lgPass").onkeydown = e => { if (e.key === "Enter") doLogin(); };
+  $("lgName").onkeydown = e => { if (e.key === "Enter") doLogin(); };
+  document.querySelectorAll(".demo-accounts button").forEach(b=>{
+    b.onclick = ()=>{ $("lgName").value = b.dataset.u; $("lgPass").value = "123456"; };
+  });
+  $("logout").onclick = ()=> logout(true);
+
+  document.querySelectorAll("#tabs button").forEach(b=>{
+    b.onclick = ()=>{
+      const v = b.dataset.view;
+      show(v);
+      if (v === "problems") loadProblems();
+      if (v === "submissions") { state.subTries = 0; loadSubmissions(); }
+      if (v === "rank") loadRank();
+      if (v === "users") loadUsers();
+    };
+  });
+
+  $("refreshProblems").onclick = ()=>{ state.probPage = 1; loadProblems(); };
+  $("kw").onkeydown = e => { if (e.key === "Enter") { state.probPage = 1; loadProblems(); } };
+  $("diffSel").onchange = ()=>{ state.probPage = 1; loadProblems(); };
+  $("refreshUsers").onclick = loadUsers;
+  $("userKw").onkeydown = e => { if (e.key === "Enter") loadUsers(); };
+  $("userRoleSel").onchange = loadUsers;
+  $("userStatusSel").onchange = loadUsers;
+  $("createUser").onclick = createUser;
+
+  $("refreshSubs").onclick = loadSubmissions;
+  $("subKw").onkeydown = e => { if (e.key === "Enter") loadSubmissions(); };
+  $("subStatus").onchange = loadSubmissions;
+  $("tagSel").onchange = ()=>{ state.probPage = 1; loadProblems(); };
+  $("authorKw").onkeydown = e => { if (e.key === "Enter") { state.probPage = 1; loadProblems(); } };
+
+  $("npAddQueue").onclick = addToQueue;
+  $("npSubmit").onclick = ()=>{
+    // 有列表就发布列表，没有就发布当前这一道
+    if (npQueue.length) publishQueue();
+    else submitProblem();
+  };
+  $("npFile").onchange = e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) importDoc(f);
+    e.target.value = "";
+  };
+  $("backToList").onclick = ()=>{ show("problems"); loadProblems(); };
+
+  let draftTimer = null;
+  $("code").addEventListener("input", ()=>{
+    updateGutter();
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(saveDraft, 400);
+  });
+  $("code").addEventListener("scroll", ()=>{ $("gutter").scrollTop = $("code").scrollTop; });
+  $("code").addEventListener("keydown", e=>{
+    const ta = e.target;
+    const s = ta.selectionStart, t = ta.selectionEnd;
+
+    if (e.key === "Tab"){
+      e.preventDefault();
+      if (s === t && !e.shiftKey){          // 单点 Tab：插 4 空格
+        applyEdit(ta, s, s, "    ");
+        return;
+      }
+      // 选区跨多行：整块缩进 / 反缩进
+      const v = ta.value;
+      const lineStart = v.lastIndexOf("\n", s - 1) + 1;
+      const block = v.slice(lineStart, t);
+      const changed = e.shiftKey
+        ? block.split("\n").map(l => l.replace(/^ {1,4}/, "")).join("\n")
+        : block.split("\n").map(l => "    " + l).join("\n");
+      ta.value = v.slice(0, lineStart) + changed + v.slice(t);
+      ta.selectionStart = lineStart;
+      ta.selectionEnd = lineStart + changed.length;
+      updateGutter(); saveDraft();
+      return;
+    }
+
+    if (e.key === "Enter"){                 // 回车继承缩进，冒号后自动加 4 空格
+      const v = ta.value;
+      const lineStart = v.lastIndexOf("\n", s - 1) + 1;
+      const line = v.slice(lineStart, s);
+      const indent = (line.match(/^[ \t]*/) || [""])[0];
+      const extra = /:\s*$/.test(line) ? "    " : "";
+      e.preventDefault();
+      applyEdit(ta, s, t, "\n" + indent + extra);
+    }
+  });
+  $("btnSubmit").onclick = submit;
+  $("btnClear").onclick = ()=>{ $("code").value = ""; updateGutter(); saveDraft(); resetResult(); };
+
+  $("npAddSample").onclick = ()=>{ np.samples.push({input:"", output:""}); renderNpCases("sample"); };
+  $("npAddHidden").onclick = ()=>{ np.hidden.push({input:"", output:""}); renderNpCases("hidden"); };
+  $("npSubmit").onclick = submitProblem;
+  $("npFill").onclick = ()=>{
+    $("npTitle").value = "A+B Problem";
+    $("npDiff").value = "1";
+    $("npStatement").value = "输入两个整数 a 和 b，输出它们的和。";
+    $("npVis").value = "public";
+    np.tags = ["入门","输入输出"];
+    np.samples = [{input:"1 2\n", output:"3\n"}, {input:"10 20\n", output:"30\n"}];
+    np.hidden = [{input:"0 0\n", output:"0\n"}, {input:"-5 5\n", output:"0\n"}];
+    renderNpTags(); renderNpCases("sample"); renderNpCases("hidden");
+    toast("已填入示例，可直接发布");
+  };
+
+  /* ---------------- 启动 ---------------- */
+  (async function init(){
+    renderNpTags(); renderNpCases("sample"); renderNpCases("hidden");
+    if (!state.token){ setUser(null); return; }
+    try{
+      const me = await api("/me");
+      setUser(me);
+      loadProblems();
+      show("problems");
+    } catch(e){
+      logout(false);
+    }
+  })();
+})();
+</script>
+</body>
+</html>

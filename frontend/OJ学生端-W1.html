@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IVAT OJ · 学生工作区</title>
+<style>
+:root{color-scheme:dark;--bg:#10131b;--panel:#191e2a;--line:#30394f;--text:#edf0fa;--muted:#a9b3ca;--accent:#b9adff;--pass:#79e5bb;--fail:#ffaaa9;--wait:#f6d08a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}header{border-bottom:1px solid var(--line);background:#141825}.bar,main{max-width:1160px;margin:auto;padding:0 24px}.bar{min-height:68px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}.brand{font-weight:800;letter-spacing:.06em;white-space:nowrap}.brand span,.kicker{color:var(--accent);font-family:monospace}nav{display:flex;gap:8px}.bar .identity{margin-left:auto;color:var(--muted)}main{padding-top:34px;padding-bottom:48px}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(26px,4vw,40px);line-height:1.22}h2{font-size:20px}h3{font-size:15px}.muted,small{color:var(--muted)}.hero{margin:0 0 24px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.grid>*{min-width:0}button,input,select,textarea{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:#141925;padding:8px 12px}button{cursor:pointer}button:hover,button[aria-current=page]{border-color:var(--accent);color:var(--accent)}button:disabled{opacity:.5;cursor:not-allowed}.primary{background:var(--accent);color:#1d153a;font-weight:700}.primary:hover{color:#1d153a;background:#d0c7ff}input[type=search]{flex:1;min-width:0}textarea{width:100%;min-height:240px;resize:vertical;margin:12px 0;font:14px/1.6 Consolas,monospace;tab-size:4}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#121622;border:1px solid var(--line);padding:10px;border-radius:8px;margin:6px 0 12px}pre.code{font:14px/1.6 Consolas,monospace}.badge{font-size:12px;border:1px solid var(--line);border-radius:99px;padding:2px 9px;white-space:nowrap;color:var(--muted)}.pass{color:var(--pass)}.fail{color:var(--fail)}.wait{color:var(--wait)}.table{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th,td{padding:11px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:13px}tbody tr:last-child td{border-bottom:0}.empty{text-align:center;padding:28px 8px;color:var(--muted)}[hidden]{display:none!important}:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.error{color:var(--fail);margin-top:8px}.textblock{white-space:pre-wrap;overflow-wrap:anywhere}.sample{border-bottom:1px solid var(--line);margin-bottom:12px}.sample:last-child{border:0}@media(max-width:740px){.grid{grid-template-columns:1fr}.bar,main{padding-left:14px;padding-right:14px}.bar{gap:10px;padding-block:8px}.bar .identity{margin-left:0}.panel{padding:14px}}
+/* Saikr-inspired light theme; keep the same components across workspaces. */
+:root{color-scheme:light;--bg:#f8f9fa;--panel:#fff;--surface:#f5f7f8;--inset:#fbfcfc;--line:#e5e9e9;--text:#252a30;--muted:#5c656b;--accent:#22bfa7;--accent-text:#087363;--accent-soft:#e7f7f4;--pass:#08754b;--fail:#b42b36;--wait:#875a10}
+body{font-size:14px}header{background:var(--panel)}.bar,main{max-width:1248px}.bar{min-height:62px;gap:28px}.brand{letter-spacing:0;display:flex;align-items:center;gap:9px}.brand span{display:grid;place-items:center;width:32px;height:32px;border-radius:7px;background:var(--accent);color:#09241e;font-size:14px;font-weight:800}.brand b{font-size:18px}nav{gap:4px}nav button{position:relative;border:0;border-radius:0;background:transparent;padding:19px 14px;color:var(--muted)}nav button[aria-current=page]{color:var(--accent-text)}nav button[aria-current=page]::after{content:'';position:absolute;inset:auto 14px 0;height:2px;background:var(--accent)}.identity .badge{margin-left:5px}main{padding-top:26px}.hero{margin-bottom:16px}h1{font-size:27px;line-height:1.35;margin-bottom:5px}h2{font-size:16px}h3{font-size:14px}.kicker{color:var(--muted);font-size:12px;letter-spacing:.07em}#problem-id{margin:12px 0 2px}.panel{border-radius:12px;padding:16px;box-shadow:0 2px 8px #0002}.panel>:last-child{margin-bottom:0}.problem-layout{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:18px;align-items:start}.filter-bar{display:grid;gap:12px}.filter-bar .row{gap:8px}.filter-label{min-width:36px;color:var(--muted)}.filter-bar input{max-width:360px}.filter-chip{background:var(--surface);border-color:transparent;padding:3px 9px}.filter-chip[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-text);border-color:#22bfa755}.problem-panel{padding:12px 16px 4px}.table-summary{margin:0 0 12px;color:var(--muted);font-size:13px}.table table{font-variant-numeric:tabular-nums}.table th{background:var(--surface);font-weight:600}.table th,.table td{padding:11px 12px}.table th:first-child{border-radius:6px 0 0 0}.table th:last-child{border-radius:0 6px 0 0}.table tbody tr:hover{background:#ffffff05}.table button[data-problem],.table button[data-record]{border:0;padding:0;background:transparent;color:var(--accent-text);font-weight:600}.table button[data-problem]:hover,.table button[data-record]:hover{text-decoration:underline}.problem-secondary{font:12px/1.45 Consolas,monospace;color:var(--muted);margin-right:6px}.stars{white-space:nowrap;letter-spacing:.07em}.stars .inactive{color:#62646a}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0}.stats div{background:var(--surface);padding:10px;border-radius:7px}.stats dt{color:var(--muted);font-size:12px}.stats dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}.guide p{font-size:13px}.badge{border-radius:4px;background:var(--surface);padding:2px 7px}.badge.pass{background:#13382e}.badge.fail{background:#42272a}.badge.wait{background:#40341e}button,input,select,textarea{background:var(--inset);border-radius:6px;padding:7px 10px}.primary{background:var(--accent);color:#09241e;border-color:transparent}.primary:hover{color:#09241e;background:#52d3bf}pre{background:var(--inset);border-radius:6px}.grid form .muted{margin-top:8px}
+@media(max-width:900px){.problem-layout{grid-template-columns:minmax(0,1fr)}.problem-layout aside{display:grid;grid-template-columns:1fr 1fr;gap:12px}}@media(max-width:560px){.bar{gap:8px}.brand b{font-size:15px}nav button{padding:10px 8px}nav button[aria-current=page]::after{inset:auto 8px 0}.bar .identity{font-size:12px}.problem-layout aside{grid-template-columns:1fr}.table th,.table td{padding:9px 8px}.problem-panel .table th:nth-child(4),.problem-panel .table td:nth-child(4){display:none}.problem-secondary{display:block}}
+.panel{box-shadow:0 2px 8px #182f2a0d}.table tbody tr:hover{background:var(--accent-soft)}.stars .inactive{color:#737e84}.badge.pass{background:#e7f7ee}.badge.fail{background:#fcebed}.badge.wait{background:#fff4db}:focus-visible{outline-color:var(--accent-text)}
+</style>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span aria-hidden="true">&lt;/&gt;</span><b>IVAT OJ</b></div><nav aria-label="学生导航"><button id="nav-problems">题库</button><button id="nav-history">提交历史</button></nav><div class="identity">小林 · 学生 <span class="badge">W1 模拟</span></div></div></header>
+<main>
+  <section id="problems">
+    <div class="hero"><h1>OJ 题库</h1><p class="muted">选择题目，查看样例并提交代码。</p></div>
+    <div class="problem-layout">
+      <div><div class="panel filter-bar">
+        <label class="row"><span class="filter-label">搜索</span><input id="search" type="search" placeholder="输入题名或题号"></label>
+        <div class="row" id="difficulty-filter" role="group" aria-label="难度筛选"><span class="filter-label">难度</span><button type="button" class="filter-chip" data-difficulty="ALL" aria-pressed="true">全部</button><button type="button" class="filter-chip" data-difficulty="EASY" aria-pressed="false">简单</button><button type="button" class="filter-chip" data-difficulty="MEDIUM" aria-pressed="false">中等</button><button type="button" class="filter-chip" data-difficulty="HARD" aria-pressed="false">困难</button></div>
+      </div><div class="panel problem-panel"><p id="problem-count" class="table-summary"></p><div id="problem-list" class="table" aria-live="polite"></div></div></div>
+      <aside aria-label="刷题概况"><section class="panel"><h2>我的刷题</h2><dl class="stats"><div><dt>已通过题目</dt><dd id="solved-count">0</dd></div><div><dt>提交次数</dt><dd id="submission-count">0</dd></div></dl></section><section class="panel guide"><h2>第 1 周演示</h2><p class="muted">打开 #101，先提交错误示例，再提交正确示例。刷新后，在提交历史核对两条结果。</p></section></aside>
+    </div>
+  </section>
+  <section id="workspace" hidden><div class="hero"><button id="back">← 返回题库</button><p class="kicker" id="problem-id"></p><h1 id="problem-title"></h1><div class="row" id="meta"></div></div><div class="grid"><article class="panel" id="statement"></article><div><form class="panel" id="submit-form"><div class="row spread"><h2>代码编辑器</h2><span class="badge">Python</span></div><label for="source">源代码</label><textarea id="source" spellcheck="false" maxlength="65536" placeholder="在这里输入 Python 代码"></textarea><div class="row"><button type="button" id="wrong">填入错误示例</button><button type="button" id="right">填入正确示例</button></div><p class="muted"><small>模拟判题不执行代码；#101 的两份示例会分别得到 WA / AC。</small></p><div class="row spread"><label>模拟场景 <select id="scenario"><option value="AUTO">按示例返回（仅 #101）</option><option value="AC">通过</option><option value="WA">答案错误</option><option value="SYSTEM_ERROR">评测服务异常</option><option value="TLE">运行超时</option><option value="CE">编译错误</option></select></label><button class="primary" id="submit" type="submit">提交代码</button></div><div id="form-error" class="error" role="alert"></div></form><section class="panel" aria-live="polite"><h2>评测结果</h2><div id="verdict"></div></section></div></div></section>
+  <section id="history" hidden><div class="hero"><div class="kicker">02 / SUBMISSIONS</div><h1>提交历史</h1><p class="muted">仅显示当前模拟学生的记录。点击编号查看对应源码。</p></div><div class="panel"><label>筛选题目 <select id="history-filter"></select></label><div id="history-list" class="table" aria-live="polite"></div></div><article id="history-detail" class="panel" hidden></article></section>
+</main>
+<script id="mock-core">
+// Replace this adapter with C's HTTP implementation after the contract is confirmed.
+const VERDICTS={QUEUED:'排队中',RUNNING:'评测中',AC:'通过',WA:'答案错误',TLE:'运行超时',MLE:'内存超限',RE:'运行错误',CE:'编译错误',SYSTEM_ERROR:'评测服务异常'};
+const DIFFICULTIES={EASY:'简单',MEDIUM:'中等',HARD:'困难'};
+const EXAMPLES={WA:'a, b = map(int, input().split())\nprint(a - b)\n',AC:'a, b = map(int, input().split())\nprint(a + b)\n'};
+const isPending=s=>s==='QUEUED'||s==='RUNNING';
+const sample=(case_no,input_data,expected_output)=>({case_no,input_data,expected_output});
+const tags=(first,...names)=>names.map((name,i)=>({id:first+i,name}));
+const CATALOG=[
+ {id:101,title:'A + B 问题',difficulty:'EASY',time_limit_ms:1000,memory_limit_mb:256,tags:tags(1,'基础语法','数学'),submission_count:2,ac_count:1,statement:'给定两个整数 a 和 b，输出它们的和。',input_format:'一行两个整数 a、b，用空格分隔，范围均为 −2×10⁹ 到 2×10⁹。',output_format:'输出一个整数，表示 a + b。',samples:[sample(1,'1 2\n','3\n'),sample(2,'-5 8\n','3\n')]},
+ {id:102,title:'回文串判断',difficulty:'EASY',time_limit_ms:1000,memory_limit_mb:128,tags:tags(3,'字符串','双指针'),submission_count:2,ac_count:1,statement:'给定一个只包含小写字母的字符串 s，判断它是否正读和倒读相同。',input_format:'一行一个字符串 s，长度不超过 10⁵。',output_format:'如果是回文串输出 YES，否则输出 NO。',samples:[sample(1,'level\n','YES\n'),sample(2,'hello\n','NO\n')]},
+ {id:103,title:'区间求和',difficulty:'MEDIUM',time_limit_ms:2000,memory_limit_mb:256,tags:tags(5,'数组','前缀和'),submission_count:1,ac_count:0,statement:'给定一个整数数组和 q 次询问，每次询问区间 [l, r] 的元素和。',input_format:'第一行两个整数 n、q。\n第二行 n 个整数。\n接下来 q 行，每行两个整数 l、r（下标从 1 开始）。',output_format:'对每次询问输出一行一个整数，表示区间和。',samples:[sample(1,'5 3\n1 2 3 4 5\n1 3\n2 5\n1 5\n','6\n14\n15\n'),sample(2,'1 1\n7\n1 1\n','7\n')]}
+];
+function createMockApi(storage, now=Date.now){
+ const key='ivat-oj-w1:student-4:v1', user_id=4;
+ const ok=data=>({code:0,message:'OK',data});
+ const error=(code,message)=>({code,message,data:null});
+ const iso=ms=>new Date(ms).toISOString();
+ const find=id=>CATALOG.find(p=>p.id===id);
+ const paginate=(items,page=1,size=20)=>{page=Math.max(1,Math.floor(Number(page))||1);size=Math.min(100,Math.max(1,Math.floor(Number(size))||20));return {items:items.slice((page-1)*size,page*size),page,size,total:items.length};};
+ function load(){try{const rows=JSON.parse(storage.getItem(key)||'[]');return Array.isArray(rows)?rows.filter(r=>r&&r.user_id===user_id):[];}catch{return [];}}
+ function resolve(r){
+  const ms=now()-r.started, status=ms<900?'QUEUED':ms<2500?'RUNNING':r.outcome, pending=isPending(status);
+  const error_message={CE:'模拟：代码未通过编译，请检查语法。',TLE:'模拟：执行时间超过题目限制。',SYSTEM_ERROR:'评测服务异常，请稍后重新提交。'}[status]??null;
+  return {id:r.id,user_id,problem_id:r.problem_id,problem_title:find(r.problem_id)?.title??'未知题目',language:r.language,source_code:r.source_code,status,score:pending||status==='SYSTEM_ERROR'?null:status==='AC'?100:0,time_used_ms:status==='AC'?12:status==='WA'?18:null,memory_used_kb:['AC','WA'].includes(status)?9216:null,error_message,submitted_at:iso(r.started),judged_at:pending?null:iso(r.started+2500)};
+ }
+ return {
+  listProblems({keyword='',page,size}={}){const term=String(keyword).trim().replace(/^#/,'').toLowerCase();return ok(paginate(CATALOG.filter(p=>`${p.id} ${p.title}`.toLowerCase().includes(term)).map(({id,title,difficulty,time_limit_ms,memory_limit_mb,tags,submission_count,ac_count})=>({id,title,difficulty,time_limit_ms,memory_limit_mb,tags:tags.map(t=>t.name),submission_count,ac_count,created_at:'2026-12-01T23:36:17.244+08:00'})),page,size));},
+  getProblem(id){const p=find(id);return p?ok(p):error(404,'题目不存在');},
+  createSubmission({problem_id,language,source_code},scenario='AUTO'){
+   if(!find(problem_id))return error(404,'题目不存在');
+   if(language!=='PYTHON'||typeof source_code!=='string'||!source_code.trim()||source_code.length>65536)return error(422,'请输入有效的 Python 代码（最多 65536 字符）。');
+   if(scenario==='AUTO'&&problem_id!==101)return error(422,'请为这道题选择一个模拟场景。');
+   const outcome=['AC','WA','SYSTEM_ERROR','TLE','CE'].includes(scenario)?scenario:source_code.trim()===EXAMPLES.AC.trim()?'AC':'WA';
+   const rows=load(),id=rows.reduce((max,r)=>Math.max(max,r.id),1005)+1,started=now();
+   rows.push({id,user_id,problem_id,language,source_code,outcome,started});
+   storage.setItem(key,JSON.stringify(rows));
+   return ok({id,status:'QUEUED',submitted_at:iso(started)});
+  },
+  getSubmission(id){const r=load().find(r=>r.id===id);return r?ok(resolve(r)):error(404,'提交不存在');},
+  listSubmissions({problem_id,page,size}={}){return ok(paginate(load().filter(r=>problem_id===undefined||r.problem_id===problem_id).sort((a,b)=>b.id-a.id).map(r=>{const {source_code,error_message,...item}=resolve(r);return {...item,source_length:source_code.length};}),page,size));}
+ };
+}
+</script>
+<script id="student-ui">
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const badge=(value,tone='')=>`<span class="badge ${tone}">${esc(value)}</span>`;
+const status=(value)=>badge(`${VERDICTS[value]??'未知状态'} · ${value}`,value==='AC'?'pass':isPending(value)?'wait':'fail');
+const unwrap=r=>r.data;
+const table=(head,rows)=>`<table><thead><tr>${head.map(x=>`<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+const empty=t=>`<div class="empty">${esc(t)}</div>`;
+const api=createMockApi(localStorage);
+let activeProblem=null, activeId=null, timer=null, historyId=null, page='problems', difficulty='ALL';
+const lastByProblem=new Map(), drafts=new Map();
+function show(target){page=target;for(const id of ['problems','workspace','history']) $(id).hidden=id!==target;for(const id of ['problems','history']){const n=$('nav-'+id);if(id===target||(id==='problems'&&target==='workspace')) n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');}}
+function difficultyStars(level){const n={EASY:1,MEDIUM:2,HARD:3}[level]??0;const name=DIFFICULTIES[level]??'未知';return `<span class="stars ${['','pass','wait','fail'][n]}" role="img" aria-label="${name}" title="${name}">${'★'.repeat(n)}<span class="inactive">${'☆'.repeat(3-n)}</span></span>`;}
+function problems(){
+ const items=unwrap(api.listProblems({keyword:$('search').value})).items.filter(p=>difficulty==='ALL'||p.difficulty===difficulty);
+ const {items:records,total}=unwrap(api.listSubmissions({size:100}));
+ for(let pg=2;(pg-1)*100<total;pg++)records.push(...unwrap(api.listSubmissions({page:pg,size:100})).items);
+ const solved=new Set(records.filter(r=>r.status==='AC').map(r=>r.problem_id)), attempted=new Set(records.map(r=>r.problem_id));
+ $('solved-count').textContent=solved.size;$('submission-count').textContent=total;$('problem-count').textContent=`显示 ${items.length} 道题目`;
+ $('problem-list').innerHTML=items.length?table(['状态','题目名称','难度','标签','通过率'],items.map(p=>`<tr><td>${solved.has(p.id)?badge('已通过','pass'):attempted.has(p.id)?badge('已提交','wait'):'—'}</td><td><span class="problem-secondary">#${p.id}</span><button data-problem="${p.id}">${esc(p.title)}</button></td><td>${difficultyStars(p.difficulty)}</td><td>${p.tags.map(t=>badge(t)).join(' ')}</td><td>${p.submission_count?(p.ac_count/p.submission_count*100).toFixed(2)+'%':'—'}</td></tr>`)):empty('没有匹配的题目');
+}
+function openProblem(id){if(activeProblem)drafts.set(activeProblem.id,$('source').value);const p=unwrap(api.getProblem(id));if(!p)return;activeProblem=p;activeId=lastByProblem.get(id)??null;$('source').value=drafts.get(id)??'';$('scenario').value='AUTO';$('form-error').textContent='';$('wrong').hidden=$('right').hidden=id!==101;$('problem-id').textContent=`PROBLEM / ${p.id}`;$('problem-title').textContent=p.title;$('meta').innerHTML=[badge(DIFFICULTIES[p.difficulty]),badge(`${p.time_limit_ms} ms`),badge(`${p.memory_limit_mb} MB`),...p.tags.map(t=>badge(t.name))].join(' ');$('statement').innerHTML=`<h2>题目描述</h2><p class="textblock">${esc(p.statement)}</p><h3>输入格式</h3><p class="textblock">${esc(p.input_format)}</p><h3>输出格式</h3><p class="textblock">${esc(p.output_format)}</p><h3>公开样例</h3>${p.samples.map(s=>`<div class="sample"><small>样例 ${s.case_no} · 输入</small><pre>${esc(s.input_data)}</pre><small>输出</small><pre>${esc(s.expected_output)}</pre></div>`).join('')}`;show('workspace');refresh();}
+function details(r,withSource=false){return `<div class="row"><strong>#${r.id}</strong>${status(r.status)}</div><p class="muted">得分 ${esc(r.score)} · 耗时 ${esc(r.time_used_ms)} ms · 内存 ${esc(r.memory_used_kb)} KB</p>${r.error_message?`<p class="error">${esc(r.error_message)}</p>`:''}${withSource?`<h3>${esc(r.problem_title)} · ${esc(r.language)}</h3><pre class="code">${esc(r.source_code)}</pre>`:''}`;}
+function history(){const id=Number($('history-filter').value)||undefined;const {items}=unwrap(api.listSubmissions({problem_id:id}));$('history-list').innerHTML=items.length?table(['提交编号','题目','状态','得分','提交时间'],items.map(r=>`<tr><td><button data-record="${r.id}">#${r.id}</button></td><td>${esc(r.problem_title)}</td><td>${status(r.status)}</td><td>${esc(r.score)}</td><td>${esc(new Date(r.submitted_at).toLocaleString('zh-CN',{hour12:false}))}</td></tr>`)):empty('暂无提交记录');const r=items.find(r=>r.id===historyId);$('history-detail').hidden=!r;if(r)$('history-detail').innerHTML='<h2>提交详情</h2>'+details(unwrap(api.getSubmission(r.id)),true);return items.some(r=>isPending(r.status));}
+function refresh(){clearTimeout(timer);let pending=false;if(page==='workspace'){const r=activeId===null?null:unwrap(api.getSubmission(activeId));const markup=r?details(r):empty('提交后将在这里显示评测状态');if($('verdict').innerHTML!==markup)$('verdict').innerHTML=markup;pending=!!r&&isPending(r.status);$('submit').disabled=pending;}else if(page==='history')pending=history();if(pending)timer=setTimeout(refresh,1100);}
+$('nav-problems').onclick=$('back').onclick=()=>{show('problems');problems();refresh();};
+$('nav-history').onclick=()=>{show('history');refresh();};
+$('search').oninput=problems;
+$('difficulty-filter').onclick=e=>{const b=e.target.closest('[data-difficulty]');if(!b)return;difficulty=b.dataset.difficulty;for(const chip of $('difficulty-filter').querySelectorAll('[data-difficulty]'))chip.setAttribute('aria-pressed',String(chip===b));problems();};
+$('problem-list').onclick=e=>{const b=e.target.closest('[data-problem]');if(b)openProblem(Number(b.dataset.problem));};
+$('history-list').onclick=e=>{const b=e.target.closest('[data-record]');if(b){historyId=Number(b.dataset.record);refresh();}};
+$('history-filter').onchange=()=>{historyId=null;refresh();};
+$('wrong').onclick=()=>{$('source').value=EXAMPLES.WA;};$('right').onclick=()=>{$('source').value=EXAMPLES.AC;};
+$('submit-form').onsubmit=e=>{e.preventDefault();if($('submit').disabled)return;try{const r=api.createSubmission({problem_id:activeProblem.id,language:'PYTHON',source_code:$('source').value},$('scenario').value);if(r.code!==0)throw Error(r.message);activeId=r.data.id;lastByProblem.set(activeProblem.id,activeId);$('form-error').textContent='';refresh();}catch(error){$('form-error').textContent=error.name==='QuotaExceededError'?'本地存储已满，提交未保存。':error.message;}};
+$('history-filter').innerHTML='<option value="">全部题目</option>'+unwrap(api.listProblems()).items.map(p=>`<option value="${p.id}">#${p.id} ${esc(p.title)}</option>`).join('');
+show('problems');problems();
+</script>
+</body></html>

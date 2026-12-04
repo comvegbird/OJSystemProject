@@ -1,0 +1,505 @@
+{
+  "meta": {
+    "title": "OJ 第 1 周请求/响应样例（C 维护）",
+    "version": "1.0",
+    "baseUrl": "http://127.0.0.1:8000",
+    "note": "除 token 用占位符外，其余字段来自实际运行结果。D 可直接取 response.data 作为 mock 数据。",
+    "story": "学生小林对同一道题先提交错误代码（WA），再提交正确代码（AC）。",
+    "account": {
+      "student1": { "password": "123456", "displayName": "小林", "role": "student" },
+      "student2": { "password": "123456", "displayName": "小周", "role": "student" },
+      "teacher1": { "password": "123456", "displayName": "李老师", "role": "teacher" },
+      "admin": { "password": "123456", "displayName": "系统管理员", "role": "admin" }
+    }
+  },
+  "samples": [
+    {
+      "name": "登录成功",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": { "username": "student1", "password": "123456" },
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "token": "<登录返回的 JWT>",
+          "tokenType": "Bearer",
+          "expiresIn": 28800,
+          "user": {
+            "id": 1,
+            "username": "student1",
+            "displayName": "小林",
+            "role": "student",
+            "status": "active"
+          }
+        }
+      }
+    },
+    {
+      "name": "当前用户",
+      "method": "GET",
+      "path": "/me",
+      "request": null,
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "id": 1,
+          "username": "student1",
+          "displayName": "小林",
+          "role": "student",
+          "status": "active"
+        }
+      }
+    },
+    {
+      "name": "教师录题",
+      "method": "POST",
+      "path": "/problems",
+      "request": {
+        "title": "两数之和（第 1 周演示）",
+        "statement": "输入两个整数 a 和 b，输出 a + b。",
+        "difficulty": 1,
+        "tags": ["入门", "数学"],
+        "samples": [
+          { "input": "1 2\n", "output": "3\n", "explanation": "1 + 2 = 3" },
+          { "input": "10 20\n", "output": "30\n" }
+        ],
+        "hiddenTestCases": [
+          { "input": "0 0\n", "output": "0\n" },
+          { "input": "-5 5\n", "output": "0\n" }
+        ],
+        "visibility": "public"
+      },
+      "status": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "id": 3,
+          "title": "两数之和（第 1 周演示）",
+          "difficulty": 1,
+          "tags": ["入门", "数学"],
+          "visibility": "public",
+          "createdAt": "2026-11-30T13:40:16.477362Z",
+          "statement": "输入两个整数 a 和 b，输出 a + b。",
+          "timeLimitMs": 1000,
+          "memoryLimitKb": 65536,
+          "samples": [
+            { "caseNo": 1, "input": "1 2\n", "output": "3\n", "explanation": "1 + 2 = 3" },
+            { "caseNo": 2, "input": "10 20\n", "output": "30\n", "explanation": null }
+          ],
+          "createdBy": { "id": 3, "displayName": "李老师" },
+          "hiddenTestCaseCount": 2
+        }
+      }
+    },
+    {
+      "name": "题目列表（学生视角）",
+      "method": "GET",
+      "path": "/problems?page=1&pageSize=20",
+      "request": null,
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "items": [
+            {
+              "id": 3,
+              "title": "两数之和（第 1 周演示）",
+              "difficulty": 1,
+              "tags": ["入门", "数学"],
+              "visibility": "public",
+              "createdAt": "2026-11-30T13:40:16.477362Z"
+            },
+            {
+              "id": 2,
+              "title": "数组求和",
+              "difficulty": 2,
+              "tags": ["数组", "循环"],
+              "visibility": "public",
+              "createdAt": "2026-11-30T13:40:15.864208Z"
+            },
+            {
+              "id": 1,
+              "title": "A + B 问题",
+              "difficulty": 1,
+              "tags": ["入门", "数学"],
+              "visibility": "public",
+              "createdAt": "2026-11-30T13:40:15.864196Z"
+            }
+          ],
+          "page": 1,
+          "pageSize": 20,
+          "total": 3
+        }
+      }
+    },
+    {
+      "name": "题目详情（学生视角，隐藏测试不可见）",
+      "method": "GET",
+      "path": "/problems/3",
+      "request": null,
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "id": 3,
+          "title": "两数之和（第 1 周演示）",
+          "difficulty": 1,
+          "tags": ["入门", "数学"],
+          "visibility": "public",
+          "createdAt": "2026-11-30T13:40:16.477362Z",
+          "statement": "输入两个整数 a 和 b，输出 a + b。",
+          "timeLimitMs": 1000,
+          "memoryLimitKb": 65536,
+          "samples": [
+            { "caseNo": 1, "input": "1 2\n", "output": "3\n", "explanation": "1 + 2 = 3" },
+            { "caseNo": 2, "input": "10 20\n", "output": "30\n", "explanation": null }
+          ],
+          "createdBy": { "id": 3, "displayName": "李老师" },
+          "hiddenTestCaseCount": null
+        }
+      }
+    },
+    {
+      "name": "学生提交错误代码",
+      "method": "POST",
+      "path": "/submissions",
+      "request": {
+        "problemId": 3,
+        "code": "a, b = map(int, input().split())\nprint(0)\n",
+        "language": "python"
+      },
+      "status": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "id": 1,
+          "status": "QUEUED",
+          "createdAt": "2026-11-30T13:40:16.880043Z"
+        }
+      }
+    },
+    {
+      "name": "E 领取待判任务（内部接口）",
+      "method": "POST",
+      "path": "/internal/judge/tasks/claim",
+      "request": { "limit": 1 },
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "tasks": [
+            {
+              "submissionId": 1,
+              "problemId": 3,
+              "problemTitle": "两数之和（第 1 周演示）",
+              "language": "python",
+              "code": "a, b = map(int, input().split())\nprint(0)\n",
+              "timeLimitMs": 1000,
+              "memoryLimitKb": 65536,
+              "testCases": [
+                { "caseNo": 1, "input": "1 2\n", "expectedOutput": "3\n", "isHidden": false },
+                { "caseNo": 2, "input": "10 20\n", "expectedOutput": "30\n", "isHidden": false },
+                { "caseNo": 3, "input": "0 0\n", "expectedOutput": "0\n", "isHidden": true },
+                { "caseNo": 4, "input": "-5 5\n", "expectedOutput": "0\n", "isHidden": true }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "E 回报 WA",
+      "method": "POST",
+      "path": "/internal/judge/callback",
+      "request": {
+        "submissionId": 1,
+        "status": "WA",
+        "timeUsedMs": 18,
+        "memoryKb": 4096,
+        "sampleResults": [
+          { "caseNo": 1, "passed": true, "timeUsedMs": 5 },
+          { "caseNo": 2, "passed": false, "timeUsedMs": 6 }
+        ],
+        "errorMessage": "第 2 个样例输出不一致"
+      },
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "submissionId": 1,
+          "accepted": true,
+          "duplicate": false,
+          "currentStatus": "WA",
+          "ignoredReason": null
+        }
+      }
+    },
+    {
+      "name": "查询 WA 结果（学生本人）",
+      "method": "GET",
+      "path": "/submissions/1",
+      "request": null,
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "id": 1,
+          "problemId": 3,
+          "problemTitle": "两数之和（第 1 周演示）",
+          "language": "python",
+          "status": "WA",
+          "code": "a, b = map(int, input().split())\nprint(0)\n",
+          "timeUsedMs": 18,
+          "memoryKb": 4096,
+          "sampleResults": [
+            { "caseNo": 1, "passed": true, "timeUsedMs": 5 },
+            { "caseNo": 2, "passed": false, "timeUsedMs": 6 }
+          ],
+          "samplePassed": 1,
+          "sampleTotal": 2,
+          "errorMessage": null,
+          "createdAt": "2026-11-30T13:40:16.880043Z",
+          "startedAt": "2026-11-30T13:40:17.116885Z",
+          "finishedAt": "2026-11-30T13:40:17.342829Z"
+        }
+      }
+    },
+    {
+      "name": "重复回报同一终态（幂等）",
+      "method": "POST",
+      "path": "/internal/judge/callback",
+      "request": { "submissionId": 1, "status": "WA" },
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "submissionId": 1,
+          "accepted": true,
+          "duplicate": true,
+          "currentStatus": "WA",
+          "ignoredReason": null
+        }
+      }
+    },
+    {
+      "name": "学生提交正确代码",
+      "method": "POST",
+      "path": "/submissions",
+      "request": {
+        "problemId": 3,
+        "code": "a, b = map(int, input().split())\nprint(a + b)\n",
+        "language": "python"
+      },
+      "status": 201,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "id": 2,
+          "status": "QUEUED",
+          "createdAt": "2026-11-30T13:40:17.628349Z"
+        }
+      }
+    },
+    {
+      "name": "E 回报 AC",
+      "method": "POST",
+      "path": "/internal/judge/callback",
+      "request": {
+        "submissionId": 2,
+        "status": "AC",
+        "timeUsedMs": 11,
+        "memoryKb": 4096,
+        "sampleResults": [
+          { "caseNo": 1, "passed": true },
+          { "caseNo": 2, "passed": true }
+        ]
+      },
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "submissionId": 2,
+          "accepted": true,
+          "duplicate": false,
+          "currentStatus": "AC",
+          "ignoredReason": null
+        }
+      }
+    },
+    {
+      "name": "查询 AC 结果（学生本人）",
+      "method": "GET",
+      "path": "/submissions/2",
+      "request": null,
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "id": 2,
+          "problemId": 3,
+          "problemTitle": "两数之和（第 1 周演示）",
+          "language": "python",
+          "status": "AC",
+          "code": "a, b = map(int, input().split())\nprint(a + b)\n",
+          "timeUsedMs": 11,
+          "memoryKb": 4096,
+          "sampleResults": [
+            { "caseNo": 1, "passed": true, "timeUsedMs": null },
+            { "caseNo": 2, "passed": true, "timeUsedMs": null }
+          ],
+          "samplePassed": 2,
+          "sampleTotal": 2,
+          "errorMessage": null,
+          "createdAt": "2026-11-30T13:40:17.628349Z",
+          "startedAt": "2026-11-30T13:40:17.785535Z",
+          "finishedAt": "2026-11-30T13:40:18.016901Z"
+        }
+      }
+    },
+    {
+      "name": "AC 之后晚到的 WA（乱序，忽略）",
+      "method": "POST",
+      "path": "/internal/judge/callback",
+      "request": { "submissionId": 2, "status": "WA" },
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "submissionId": 2,
+          "accepted": false,
+          "duplicate": false,
+          "currentStatus": "AC",
+          "ignoredReason": "already_finished"
+        }
+      }
+    },
+    {
+      "name": "本人历史提交",
+      "method": "GET",
+      "path": "/me/submissions?page=1&pageSize=20",
+      "request": null,
+      "status": 200,
+      "response": {
+        "code": 0,
+        "message": "ok",
+        "data": {
+          "items": [
+            {
+              "id": 2,
+              "problemId": 3,
+              "problemTitle": "两数之和（第 1 周演示）",
+              "language": "python",
+              "status": "AC",
+              "timeUsedMs": 11,
+              "memoryKb": 4096,
+              "createdAt": "2026-11-30T13:40:17.628349Z",
+              "finishedAt": "2026-11-30T13:40:18.016901Z"
+            },
+            {
+              "id": 1,
+              "problemId": 3,
+              "problemTitle": "两数之和（第 1 周演示）",
+              "language": "python",
+              "status": "WA",
+              "timeUsedMs": 18,
+              "memoryKb": 4096,
+              "createdAt": "2026-11-30T13:40:16.880043Z",
+              "finishedAt": "2026-11-30T13:40:17.342829Z"
+            }
+          ],
+          "page": 1,
+          "pageSize": 20,
+          "total": 2
+        }
+      }
+    },
+    {
+      "name": "错误：另一名学生查看他人提交",
+      "method": "GET",
+      "path": "/submissions/1",
+      "request": null,
+      "status": 403,
+      "response": {
+        "code": 40301,
+        "message": "无权查看该提交",
+        "data": null
+      }
+    },
+    {
+      "name": "错误：题目不存在/不可见",
+      "method": "GET",
+      "path": "/problems/99999",
+      "request": null,
+      "status": 404,
+      "response": {
+        "code": 40401,
+        "message": "题目不存在",
+        "data": null
+      }
+    },
+    {
+      "name": "错误：缺少 code",
+      "method": "POST",
+      "path": "/submissions",
+      "request": { "problemId": 3, "language": "python" },
+      "status": 400,
+      "response": {
+        "code": 40001,
+        "message": "参数错误：code Field required",
+        "data": null
+      }
+    },
+    {
+      "name": "错误：第 1 周传入 assignmentId",
+      "method": "POST",
+      "path": "/submissions",
+      "request": { "problemId": 3, "code": "print(1)", "language": "python", "assignmentId": 1 },
+      "status": 400,
+      "response": {
+        "code": 40001,
+        "message": "作业提交将在第 2 周启用，当前请省略 assignmentId",
+        "data": null
+      }
+    },
+    {
+      "name": "错误：未登录",
+      "method": "GET",
+      "path": "/me",
+      "request": null,
+      "status": 401,
+      "response": {
+        "code": 40101,
+        "message": "未登录或登录已过期",
+        "data": null
+      }
+    },
+    {
+      "name": "错误：判题服务令牌无效",
+      "method": "POST",
+      "path": "/internal/judge/callback",
+      "request": { "submissionId": 1, "status": "AC" },
+      "status": 401,
+      "response": {
+        "code": 40103,
+        "message": "判题服务令牌无效",
+        "data": null
+      }
+    }
+  ]
+}
