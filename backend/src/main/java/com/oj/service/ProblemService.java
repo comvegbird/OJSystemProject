@@ -56,10 +56,11 @@ public class ProblemService {
         return detail(problem.getId(), userId, role);
     }
 
-    public Page<ProblemDto> list(Long userId, String role, String keyword, Integer difficulty, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-        List<Problem> problems = problemMapper.search(role, userId, keyword, difficulty, offset, pageSize);
-        long total = problemMapper.count(role, userId, keyword, difficulty);
+    public Page<ProblemDto> list(Long userId, String role, String keyword, Integer difficulty, String tag,
+                                 Long chapterId, Long knowledgePointId, int page, int pageSize) {
+        long offset = pageOffset(page, pageSize);
+        List<Problem> problems = problemMapper.search(role, userId, keyword, difficulty, tag, chapterId, knowledgePointId, offset, pageSize);
+        long total = problemMapper.count(role, userId, keyword, difficulty, tag, chapterId, knowledgePointId);
         List<ProblemDto> items = problems.stream().map(p -> new ProblemDto(
                 p.getId(), p.getTitle(), null, p.getDifficulty(), readTags(p.getTags()), p.getVisibility(),
                 p.getTimeLimitMs(), p.getMemoryLimitKb(), p.getCreatedAt(),
@@ -73,15 +74,26 @@ public class ProblemService {
         if ("STUDENT".equals(role) && !"public".equals(problem.getVisibility())) {
             throw new AuthService.ApiException(404, "题目不存在");
         }
-        List<TestCase> cases = testCaseMapper.findByProblemId(id);
+        return detail(problem, userId, role);
+    }
+
+    ProblemDto detail(Problem problem, Long userId, String role) {
+        List<TestCase> cases = testCaseMapper.findByProblemId(problem.getId());
         List<SampleDto> samples = cases.stream().filter(c -> !c.getIsHidden())
                 .map(c -> new SampleDto(c.getCaseNo(), c.getInputData(), c.getExpectedOutput(), c.getExplanation())).toList();
         User creator = userMapper.findById(problem.getCreatedBy());
         return new ProblemDto(problem.getId(), problem.getTitle(), problem.getStatement(), problem.getDifficulty(),
                 readTags(problem.getTags()), problem.getVisibility(), problem.getTimeLimitMs(),
                 problem.getMemoryLimitKb(), problem.getCreatedAt(), canManage(role, userId, problem),
-                samples, canManage(role, userId, problem) ? testCaseMapper.countHidden(id) : null,
+                samples, canManage(role, userId, problem) ? testCaseMapper.countHidden(problem.getId()) : null,
                 new CreatorDto(creator.getId(), creator.getDisplayName()));
+    }
+
+    static long pageOffset(int page, int pageSize) {
+        if (page < 1 || pageSize < 1 || pageSize > 100) {
+            throw new AuthService.ApiException(400, "页码须为正数，每页条数须在 1 至 100 之间");
+        }
+        return (page - 1L) * pageSize;
     }
 
     private TestCase newTestCase(Long problemId, int caseNo, String input, String output, boolean hidden, String explanation) {

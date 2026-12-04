@@ -55,7 +55,9 @@ services:
       retries: 20
 
   backend:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
     ports:
       - "127.0.0.1:8080:8080"
     environment:
@@ -70,9 +72,6 @@ services:
       JUDGE_SERVICE_TOKEN: oj-dev-judge-token
       JUDGE_LEASE_SECONDS: ${JUDGE_LEASE_SECONDS:-300}
       JUDGE_RECOVERY_POLL_MS: ${JUDGE_RECOVERY_POLL_MS:-5000}
-    volumes:
-      - ./frontend/student:/app/frontend/student:ro
-      - ./frontend/shared:/app/frontend/shared:ro
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://localhost:8080/api/health"]
       interval: 5s

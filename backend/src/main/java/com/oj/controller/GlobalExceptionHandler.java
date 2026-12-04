@@ -2,6 +2,8 @@ package com.oj.controller;
 
 import com.oj.dto.ApiDtos.ApiResponse;
 import com.oj.service.AuthService;
+import com.oj.service.SubmissionService.SubmissionRateLimitException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
@@ -10,8 +12,11 @@ import org.springframework.web.bind.annotation.*;
 public class GlobalExceptionHandler {
     @ExceptionHandler(AuthService.ApiException.class)
     public ResponseEntity<ApiResponse<Void>> handleBiz(AuthService.ApiException e) {
-        return ResponseEntity.status(e.getStatus())
-                .body(new ApiResponse<>(e.getStatus(), e.getMessage(), null));
+        var response = ResponseEntity.status(e.getStatus());
+        if (e instanceof SubmissionRateLimitException limit) {
+            response.header(HttpHeaders.RETRY_AFTER, Long.toString(limit.getRetryAfterSeconds()));
+        }
+        return response.body(new ApiResponse<>(e.getStatus(), e.getMessage(), null));
     }
 
     @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)

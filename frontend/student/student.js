@@ -1,0 +1,660 @@
+'use strict';
+
+const STATUS = {
+  PENDING: '等待判题', RUNNING: '正在判题', AC: '答案正确', WA: '答案错误',
+  TLE: '运行超时', RE: '运行错误', CE: '编译错误', MLE: '内存超限',
+  SYSTEM_ERROR: '判题服务异常', ATTEMPTED: '已尝试', UNSTARTED: '未提交'
+};
+const DIFFICULTY = {1: '入门', 2: '简单', 3: '中等', 4: '困难'};
+const ACTIVE = new Set(['PENDING', 'RUNNING']);
+const POLL_INTERVAL = 2000;
+const PAGE_SIZE = 20;
+const byId = (id) => document.getElementById(id);
+const workspace = byId('workspace');
+const state = {user: null, controller: null, submitting: false, rateUntil: 0};
+
+function element(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value == null) continue;
+    if (key === 'class') node.className = value;
+    else node.setAttribute(key, value);
+  }
+  for (const child of children.flat()) {
+    if (child != null) node.append(child instanceof Node ? child : String(child));
+  }
+  return node;
+}
+
+const text = (value, cls = '') => element('p', {class: cls}, value);
+const link = (label, href, cls) => element('a', {href, class: cls}, label);
+const panel = (...content) => element('section', {class: 'panel'}, ...content);
+const empty = (message) => text(message, 'empty');
+
+function action(label, callback, cls = 'button') {
+  const button = element('button', {type: 'button', class: cls}, label);
+  button.addEventListener('click', callback);
+  return button;
+}
+
+function heading(title, subtitle, back, backText) {
+  return element('header', {class: 'page-head'},
+    back ? link('← ' + backText, back, 'crumb') : null,
+    element('h1', {}, title), subtitle ? text(subtitle, 'muted text') : null);
+}
+
+function badge(label, tone = '') {
+  return element('span', {class: 'badge ' + tone}, label);
+}
+
+function verdictBadge(status, includeCode = false) {
+  const tone = status === 'AC' ? 'pass' : ACTIVE.has(status) ? 'wait' :
+    ['UNSTARTED', 'ATTEMPTED'].includes(status) ? '' : 'fail';
+  const label = STATUS[status] || '状态未知';
+  return badge(includeCode && STATUS[status] ? status + ' · ' + label : label, tone);
+}
+
+function formatDate(value) {
+  if (!value) return '未设置';
+  const date = new Date(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + 'Z');
+  return Number.isNaN(date.getTime()) ? '时间未知' : date.toLocaleString('zh-CN', {hour12: false});
+}
+
+function isClosed(assignment) {
+  const value = assignment.deadline;
+  return assignment.status === 'CLOSED' ||
+    Boolean(value && Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(value) ? value : value + 'Z') <= Date.now());
+}
+
+function route(path, values = {}) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(values)) {
+    if (value != null && value !== '') search.set(key, value);
+  }
+  return '#' + path + (search.size ? '?' + search : '');
+}
+
+function parseRoute() {
+  const [path = 'courses', search = ''] = (location.hash.slice(1) || 'courses').split('?');
+  return {path, params: new URLSearchParams(search)};
+}
+
+function positive(value) {
+  const id = Number(value);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+function table(headers, rows) {
+  return element('div', {class: 'table-wrap'},
+    element('table', {}, element('thead', {},
+      element('tr', {}, headers.map((label) => element('th', {scope: 'col'}, label)))),
+    element('tbody', {}, rows.map((row) => element('tr', {},
+      row.map((content) => element('td', {}, content)))))));
+}
+
+function pagination(data, path, filters) {
+  const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  if (totalPages === 1 && data.page === 1) return null;
+  return element('div', {class: 'pagination'},
+    data.page > 1 ? link('上一页', route(path, {...filters, page: data.page - 1}), 'button') : null,
+    element('span', {class: 'muted small'}, '第 ' + data.page + ' / ' + totalPages + ' 页'),
+    data.page < totalPages ? link('下一页', route(path, {...filters, page: data.page + 1}), 'button') : null);
+}
+
+function field(label, name, value, choices, options = {}) {
+  const control = choices
+    ? element('select', {name}, choices.map(([key, title]) => element('option', {value: key}, title)))
+    : element('input', {name, type: options.type || 'search', min: options.min, maxlength: options.maxlength || 100});
+  control.value = value ?? '';
+  return element('label', {class: options.wide ? 'wide' : null}, label, control);
+}
+
+function filtersForm(path, fields) {
+  const form = element('form', {class: 'row filters'}, fields, element('button', {class: 'button', type: 'submit'}, '筛选'));
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    location.hash = route(path, Object.fromEntries(new FormData(form)));
+  });
+  return form;
+}
+
+function assignmentProgress(assignment) {
+  const total = assignment.problems.length;
+  const completed = assignment.problems.filter(({id}) => assignment.problemProgress?.[id] === 'AC').length;
+  return {total, completed};
+}
+
+function progressLine(assignment) {
+  const {total, completed} = assignmentProgress(assignment);
+  const line = element('div', {class: 'progress-line'},
+    text('已通过 ' + completed + ' / ' + total + ' 题', 'muted small'));
+  if (total) line.append(element('progress', {max: total, value: completed, 'aria-label': '作业完成进度'}));
+  return line;
+}
+
+function assignmentList(assignments, chapters = [], classes = []) {
+  if (!assignments.length) return empty('暂无已发布作业。');
+  return element('ul', {class: 'list'}, assignments.map((assignment) => {
+    const chapter = chapters.find((item) => item.id === assignment.chapterId);
+    const group = classes.find((item) => item.id === assignment.classId);
+    const {total, completed} = assignmentProgress(assignment);
+    const details = [
+      chapter?.title, group?.name, assignment.deadline ? '截止 ' + formatDate(assignment.deadline) : '无截止时间'
+    ].filter(Boolean).join(' · ');
+    const status = total > 0 && completed === total ? badge('已完成', 'pass') :
+      isClosed(assignment) ? badge('已截止', 'wait') : null;
+    return element('li', {},
+      element('div', {class: 'row between'},
+        link(assignment.title, route('assignment/' + assignment.id)), status),
+      text(details + ' · 已通过 ' + completed + ' / ' + total + ' 题', 'muted small'));
+  }));
+}
+
+async function renderCourses(get) {
+  const [courses, classes, assignments] = await Promise.all([get('/courses'), get('/classes'), get('/assignments')]);
+  const cards = courses.map((course) => {
+    const groups = classes.filter((item) => item.courseId === course.id);
+    const groupIds = new Set(groups.map(({id}) => id));
+    const work = assignments.filter((item) => groupIds.has(item.classId));
+    const {total, completed} = work.reduce((sum, item) => {
+      const progress = assignmentProgress(item);
+      return {total: sum.total + progress.total, completed: sum.completed + progress.completed};
+    }, {total: 0, completed: 0});
+    const due = work.filter((item) => {
+      const progress = assignmentProgress(item);
+      return !isClosed(item) && progress.completed < progress.total;
+    });
+    return element('article', {class: 'panel course-card'},
+      element('div', {class: 'row between'},
+        element('span', {class: 'muted small'}, course.code), badge(groups.map(({name}) => name).join('、'))),
+      element('h2', {class: 'meta'}, link(course.title, route('course/' + course.id))),
+      course.description ? text(course.description, 'muted text') : null,
+      element('div', {class: 'progress-line row between'},
+        element('span', {}, '作业已通过 ' + completed + ' / ' + total + ' 题'),
+        element('span', {class: 'muted small'}, due.length + ' 项待完成')));
+  });
+  return [
+    heading('我的课程', '查看所属班级、课程章节和待完成作业。'),
+    cards.length ? element('div', {class: 'grid section'}, cards) : panel(empty('你还没有加入课程班级。')),
+    element('section', {class: 'panel section'}, element('h2', {}, '待完成作业'),
+      assignmentList(assignments.filter((item) => {
+        const progress = assignmentProgress(item);
+        return !isClosed(item) && progress.completed < progress.total;
+      }), [], classes))
+  ];
+}
+
+async function renderCourse(id, get) {
+  const [courses, groups, chapters, assignments] = await Promise.all([
+    get('/courses'), get('/classes'), get('/courses/' + id + '/chapters'), get('/assignments')
+  ]);
+  const course = courses.find((item) => item.id === id);
+  if (!course) throw new Error('当前账号无法查看此课程。');
+  const classes = groups.filter((item) => item.courseId === id);
+  const classIds = new Set(classes.map(({id: classId}) => classId));
+  const chapterList = chapters.length ? element('ul', {class: 'list'}, chapters.map((chapter) =>
+    element('li', {}, link(chapter.title, route('chapter/' + chapter.id, {course: id}))))) : empty('暂无章节。');
+  return [
+    heading(course.title, course.description, '#courses', '我的课程'),
+    element('div', {class: 'grid'},
+      panel(element('h2', {}, '课程章节'), chapterList),
+      panel(element('h2', {}, '所属班级与作业'),
+        text(classes.map(({name}) => name).join('、') || '未加入班级', 'muted'),
+        assignmentList(assignments.filter((item) => classIds.has(item.classId)), chapters, classes)))
+  ];
+}
+
+async function renderChapter(id, params, get) {
+  const courseId = positive(params.get('course'));
+  if (!courseId) throw new Error('请从课程页面打开章节。');
+  const point = positive(params.get('point'));
+  const page = positive(params.get('page')) || 1;
+  const [chapters, points, problems] = await Promise.all([
+    get('/courses/' + courseId + '/chapters'),
+    get('/chapters/' + id + '/knowledge-points'),
+    get('/chapters/' + id + '/problems?' + new URLSearchParams({
+      page, pageSize: PAGE_SIZE, ...(point ? {knowledgePointId: point} : {})
+    }))
+  ]);
+  const chapter = chapters.find((item) => item.id === id);
+  if (!chapter) throw new Error('该章节不属于此课程。');
+  const path = 'chapter/' + id;
+  const backToChapter = route(path, {course: courseId, point, page});
+  const pointLinks = [[null, '全部知识点'], ...points.map(({id: pointId, title}) => [pointId, title])];
+  return [
+    heading(chapter.title, null, route('course/' + courseId), '返回课程'),
+    panel(element('h2', {}, '知识点'),
+      points.length ? element('ul', {class: 'list'}, points.map((item) =>
+        element('li', {}, element('strong', {}, item.title), text(item.description || '', 'muted text')))) :
+        empty('本章节暂无知识点。')),
+    panel(element('h2', {}, '章节题目'),
+      element('div', {class: 'row'}, pointLinks.map(([idValue, label]) => {
+        const selected = link(label, route(path, {course: courseId, point: idValue}), 'button');
+        if (idValue === point) selected.setAttribute('aria-current', 'true');
+        return selected;
+      })),
+      problemTable(problems.items, backToChapter),
+      pagination(problems, path, {course: courseId, point}))
+  ];
+}
+
+async function renderAssignments(get) {
+  const [assignments, classes] = await Promise.all([get('/assignments'), get('/classes')]);
+  const courseIds = [...new Set(classes.map(({courseId}) => courseId))];
+  const chapters = (await Promise.all(courseIds.map((id) => get('/courses/' + id + '/chapters')))).flat();
+  return [heading('作业', '查看已发布作业、截止时间和个人完成进度。'), panel(assignmentList(assignments, chapters, classes))];
+}
+
+async function renderAssignment(id, get) {
+  const [assignment, classes] = await Promise.all([get('/assignments/' + id), get('/classes')]);
+  const group = classes.find((item) => item.id === assignment.classId);
+  const chapters = group ? await get('/courses/' + group.courseId + '/chapters') : [];
+  const chapter = chapters.find((item) => item.id === assignment.chapterId);
+  const closed = isClosed(assignment);
+  const rows = assignment.problems.map((problem) => [
+    '#' + problem.id, link(problem.title, route('problem/' + problem.id, {assignment: assignment.id})),
+    DIFFICULTY[problem.difficulty] || '—', verdictBadge(assignment.problemProgress?.[problem.id] || 'UNSTARTED')
+  ]);
+  return [
+    heading(assignment.title, assignment.description, '#assignments', '返回作业'),
+    panel(element('div', {class: 'row between'}, element('h2', {}, '作业进度'),
+      badge(closed ? '已截止' : '可提交', closed ? 'wait' : 'pass')),
+      text([group?.name, chapter?.title, assignment.deadline ? '截止 ' + formatDate(assignment.deadline) :
+        '无截止时间'].filter(Boolean).join(' · '), 'muted'),
+      progressLine(assignment),
+      closed ? text('作业已截止，可以继续查看题目和提交记录。', 'notice wait') : null),
+    panel(element('div', {class: 'row between'}, element('h2', {}, '作业题目'),
+      link('查看本作业提交', route('records', {assignment: id}))),
+      rows.length ? table(['题号', '题目', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。'))
+  ];
+}
+
+function problemTable(problems, back) {
+  if (!problems.length) return empty('没有符合条件的题目。');
+  return table(['题号', '题目', '难度', '标签'], problems.map((problem) => [
+    '#' + problem.id,
+    link(problem.title, route('problem/' + problem.id, {back})),
+    DIFFICULTY[problem.difficulty] || '—',
+    element('div', {class: 'row'}, problem.tags.map((tag) => badge(tag)))
+  ]));
+}
+
+async function renderProblems(params, get) {
+  const page = positive(params.get('page')) || 1;
+  const filters = {keyword: params.get('keyword') || '', difficulty: params.get('difficulty') || '', tag: params.get('tag') || ''};
+  const query = new URLSearchParams({page, pageSize: PAGE_SIZE});
+  for (const [name, value] of Object.entries(filters)) if (value) query.set(name, value);
+  const problems = await get('/problems?' + query);
+  return [
+    heading('题库', '选择题目进行自主练习。'),
+    panel(filtersForm('problems', [
+      field('关键词', 'keyword', filters.keyword, null, {wide: true}),
+      field('难度', 'difficulty', filters.difficulty, [['', '全部难度'], ...Object.entries(DIFFICULTY)]),
+      field('标签', 'tag', filters.tag, null)
+    ]), problemTable(problems.items, route('problems', {...filters, page})), pagination(problems, 'problems', filters))
+  ];
+}
+
+function problemStatement(problem) {
+  const samples = problem.samples || [];
+  const sections = samples.map((sample) => element('details', {open: ''},
+    element('summary', {}, '样例 ' + sample.caseNo),
+    element('div', {class: 'samples'},
+      element('div', {}, text('输入', 'muted small'), element('pre', {}, sample.input)),
+      element('div', {}, text('输出', 'muted small'), element('pre', {}, sample.output))),
+    sample.explanation ? text(sample.explanation, 'muted text') : null));
+  return panel(element('h2', {}, '题目描述'), text(problem.statement, 'text'),
+    element('h3', {}, '公开样例'), sections.length ? sections : empty('暂无公开样例。'));
+}
+
+function delay(ms, signal) {
+  return new Promise((resolve) => {
+    if (signal.aborted) return resolve();
+    const timer = setTimeout(finish, ms);
+    function finish() {
+      clearTimeout(timer);
+      signal.removeEventListener('abort', finish);
+      resolve();
+    }
+    signal.addEventListener('abort', finish, {once: true});
+  });
+}
+
+function describeError(error) {
+  if (error.status === 503) return '判题服务暂时不可用，请稍后手动重试。';
+  if (error instanceof TypeError) return '暂时无法连接服务器，请检查网络后重试。';
+  return error.message;
+}
+
+function verdictSummary(submission) {
+  const metrics = [];
+  if (submission.timeUsedMs != null) metrics.push('耗时 ' + submission.timeUsedMs + ' ms');
+  if (submission.memoryKb != null) metrics.push('内存 ' + submission.memoryKb + ' KB');
+  if (submission.passedCases != null && submission.totalCases > 0) {
+    metrics.push('公开样例已通过 ' + submission.passedCases + ' / ' + submission.totalCases);
+  }
+  return element('div', {class: 'stack'},
+    element('div', {class: 'row'}, element('strong', {}, '提交 #' + submission.id), verdictBadge(submission.status, true)),
+    metrics.length ? text(metrics.join(' · '), 'muted small') : null,
+    submission.status === 'SYSTEM_ERROR' ? text('评测系统发生异常。代码草稿仍可编辑。', 'notice error') : null);
+}
+
+function showDiagnostic(target, report, submission) {
+  const cases = (report.testCases || []).filter((item) => !item.hidden);
+  const passed = cases.filter((item) => item.status === 'AC' || item.passed === true).length;
+  const message = report.diagnostics?.publicErrorMessage;
+  target.replaceChildren(element('div', {}, element('h3', {}, '判题诊断'),
+    cases.length ? text('已执行公开样例 · 通过 ' + passed + ' / ' + cases.length, 'muted small') :
+      text('没有公开样例的诊断详情。', 'muted small'),
+    message ? text(message === 'Judge result: ' + submission.status ? STATUS[submission.status] : message, 'text') : null,
+    cases.length ? element('ul', {class: 'list'}, cases.map((item) => element('li', {class: 'row between'},
+      element('span', {}, '公开样例 ' + (item.caseId ?? item.caseNo)),
+      element('span', {}, ...(item.status ? [verdictBadge(item.status)] : [badge(item.passed ? '通过' : '未通过')]),
+        (item.executionTimeMs ?? item.timeUsedMs) != null ? ' · ' + (item.executionTimeMs ?? item.timeUsedMs) + ' ms' : null)
+    ))) : null));
+}
+
+async function loadDiagnostic(target, submission, signal) {
+  for (const wait of [0, 2000, 4000]) {
+    if (wait) await delay(wait, signal);
+    if (signal.aborted) return;
+    try {
+      const report = await api('/submissions/' + submission.id + '/diagnostics', {signal});
+      if (signal.aborted) return;
+      if (report) {
+        showDiagnostic(target, report, submission);
+        return;
+      }
+    } catch (error) {
+      if (signal.aborted || error.status === 401) return;
+      if ([403, 404].includes(error.status)) break;
+    }
+    if (!target.childElementCount) target.replaceChildren(text('诊断报告暂不可用，正式结果已显示。', 'muted small'));
+  }
+  if (!signal.aborted) target.replaceChildren(text('诊断报告暂不可用，正式结果已显示。', 'muted small'),
+    action('重新加载诊断', () => {
+      target.replaceChildren(text('正在加载诊断…', 'muted'));
+      void loadDiagnostic(target, submission, signal);
+    }));
+}
+
+async function watchSubmission(target, id, signal, initial) {
+  const info = element('div');
+  const diagnostic = element('div');
+  const feedback = element('div', {role: 'status'});
+  target.replaceChildren(info, feedback, diagnostic);
+  info.append(initial ? verdictSummary(initial) : text('正在读取提交 #' + id + '…', 'muted'));
+  const started = Date.now();
+  let failures = 0;
+  if (initial) await delay(POLL_INTERVAL, signal);
+  while (!signal.aborted) {
+    try {
+      const submission = await api('/submissions/' + id, {signal, cache: 'no-store'});
+      if (signal.aborted) return;
+      info.replaceChildren(verdictSummary(submission));
+      feedback.replaceChildren();
+      failures = 0;
+      if (!ACTIVE.has(submission.status)) {
+        void loadDiagnostic(diagnostic, submission, signal);
+        return;
+      }
+    } catch (error) {
+      if (signal.aborted || error.status === 401) return;
+      failures++;
+      feedback.replaceChildren(text(describeError(error), 'notice error'));
+      if ([403, 404].includes(error.status) || failures >= 5) {
+        feedback.append(action('重新查询', () => void watchSubmission(target, id, signal)));
+        return;
+      }
+    }
+    const age = Date.now() - started;
+    await delay(failures ? Math.min(12000, 2000 * 2 ** failures) :
+      age >= 60000 ? 10000 : age >= 20000 ? 5000 : POLL_INTERVAL, signal);
+  }
+}
+
+async function renderProblem(id, params, get, signal) {
+  const assignmentId = positive(params.get('assignment'));
+  const [problem, assignment] = await Promise.all([
+    get('/problems/' + id + (assignmentId ? '?assignmentId=' + assignmentId : '')),
+    assignmentId ? get('/assignments/' + assignmentId) : Promise.resolve(null)
+  ]);
+  if (signal.aborted) return [];
+  const returnPath = assignment ? route('assignment/' + assignment.id) :
+    /^#(?:problems(?:\?|$)|chapter\/\d+\?course=\d+)/.test(params.get('back') || '') ? params.get('back') : '#problems';
+  const key = 'oj:draft:' + state.user.id + ':' + (assignmentId || 'practice') + ':' + id;
+  const closed = Boolean(assignment && isClosed(assignment));
+  const input = element('textarea', {id: 'source', name: 'code', spellcheck: 'false', maxlength: 200000,
+    required: '', readonly: closed ? '' : null, placeholder: '在这里输入 Python 代码'});
+  const saved = element('span', {class: 'muted small', role: 'status'});
+  try { input.value = localStorage.getItem(key) || ''; } catch { saved.textContent = '此浏览器无法读取本地草稿。'; }
+  input.addEventListener('input', () => {
+    try {
+      if (input.value) localStorage.setItem(key, input.value);
+      else localStorage.removeItem(key);
+      saved.textContent = input.value ? '草稿已保存在此浏览器' : '';
+    } catch { saved.textContent = '本地草稿保存失败，请在离开前复制代码。'; }
+  });
+  const button = element('button', {type: 'submit', class: 'button primary'}, '提交代码');
+  const alert = element('p', {class: 'notice error', role: 'alert', hidden: ''});
+  const result = element('div', {class: 'verdict', role: 'status'}, empty('提交后在这里查看判题状态。'));
+  const form = element('form', {class: 'panel'}, element('div', {class: 'row between'},
+    element('h2', {}, '代码编辑器'), badge('Python')), element('label', {for: 'source'}, '源代码'), input,
+    element('div', {class: 'row between'}, button, saved), alert);
+  let busy = false;
+  let resultController;
+  if (state.submitting) state.submitting.finally(() => { if (!signal.aborted) refreshButton(); });
+  function refreshButton() {
+    const wait = Math.max(0, Math.ceil((state.rateUntil - Date.now()) / 1000));
+    const deadlinePassed = assignment && isClosed(assignment);
+    button.disabled = closed || Boolean(deadlinePassed) || busy || Boolean(state.submitting) || wait > 0;
+    button.textContent = closed || deadlinePassed ? '作业已截止' : busy ? '正在提交…' :
+      wait > 0 ? wait + ' 秒后可提交' : '提交代码';
+    if (!wait && !alert.hidden && alert.classList.contains('wait')) alert.hidden = true;
+    return wait;
+  }
+  const tick = setInterval(refreshButton, 1000);
+  signal.addEventListener('abort', () => { clearInterval(tick); resultController?.abort(); }, {once: true});
+  function follow(submissionId, initial) {
+    resultController?.abort();
+    resultController = new AbortController();
+    void watchSubmission(result, submissionId, resultController.signal, initial);
+  }
+  const existing = positive(params.get('submission'));
+  if (existing) follow(existing);
+  refreshButton();
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    refreshButton();
+    if (button.disabled || !input.value.trim()) return;
+    alert.hidden = true;
+    busy = true;
+    const request = api('/submissions', {method: 'POST', json: {
+      problemId: id, assignmentId: assignmentId || undefined, language: 'python', code: input.value
+    }});
+    // Resolve the shared guard regardless of the HTTP outcome.
+    state.submitting = request.then(() => {}, () => {});
+    refreshButton();
+    try {
+      const created = await request;
+      if (signal.aborted) return;
+      history.replaceState(null, '', route('problem/' + id, {assignment: assignmentId, back: params.get('back'), submission: created.id}));
+      follow(created.id, created);
+    } catch (error) {
+      if (signal.aborted) return;
+      alert.hidden = false;
+      alert.className = 'notice error';
+      alert.textContent = describeError(error);
+      if (error.status === 429) {
+        alert.textContent = '提交频率过高，请稍后重试。草稿已保留在编辑器中。';
+        if (error.retryAfter > 0) {
+          state.rateUntil = Date.now() + error.retryAfter * 1000;
+          alert.className = 'notice wait';
+          alert.textContent = '提交频率过高，请等待 ' + error.retryAfter + ' 秒后手动提交。草稿已保留。';
+        }
+      }
+    } finally {
+      busy = false;
+      state.submitting = false;
+      if (!signal.aborted) refreshButton();
+    }
+  });
+  const title = heading(problem.title, null, returnPath, assignment ? '返回作业' : '返回题目列表');
+  title.append(element('div', {class: 'row meta'},
+    badge('#' + problem.id), badge(assignment ? '作业 · ' + assignment.title : '自主练习'),
+    badge(DIFFICULTY[problem.difficulty] || '难度未知'), badge(problem.timeLimitMs + ' ms'),
+    badge(problem.memoryLimitKb + ' KB'), link('本题提交记录', route('records', {problem: id, assignment: assignmentId}))));
+  return [title,
+    closed ? text('作业已截止，可以继续查看题目和历史结果。', 'notice wait') : null,
+    element('div', {class: 'grid workspace-grid'}, problemStatement(problem),
+      element('div', {}, form, panel(element('h2', {}, '评测结果'), result)))];
+}
+
+async function renderRecords(params, get) {
+  const page = positive(params.get('page')) || 1;
+  const status = STATUS[params.get('status')] ? params.get('status') : '';
+  const problem = positive(params.get('problem'));
+  const assignment = positive(params.get('assignment'));
+  const query = new URLSearchParams({page, pageSize: PAGE_SIZE});
+  if (status) query.set('status', status);
+  if (problem) query.set('problemId', problem);
+  if (assignment) query.set('assignmentId', assignment);
+  const [records, assignments] = await Promise.all([get('/me/submissions?' + query), get('/assignments')]);
+  const rows = records.items.map((item) => [
+    link('#' + item.id, route('submission/' + item.id), null), item.problemTitle,
+    item.assignmentId ? '作业 · ' + (assignments.find(({id}) => id === item.assignmentId)?.title || '#' + item.assignmentId) : '自主练习',
+    verdictBadge(item.status, true), formatDate(item.createdAt)
+  ]);
+  return [heading('提交记录', '查看历史代码、正式评测结果和诊断。'),
+    panel(filtersForm('records', [
+      field('状态', 'status', status, [['', '全部状态'], ...Object.entries(STATUS).slice(0, 9).map(([key, title]) => [key, key + ' · ' + title])]),
+      field('题号', 'problem', problem, null, {type: 'number', min: 1}),
+      field('作业', 'assignment', assignment, [['', '全部'], ...assignments.map(({id, title}) => [id, title])])
+    ]), rows.length ? table(['提交编号', '题目', '提交来源', '状态', '提交时间'], rows) : empty('没有符合条件的提交。'),
+    pagination(records, 'records', {status, problem, assignment}))];
+}
+
+async function renderSubmission(id, get, signal) {
+  const submission = await get('/submissions/' + id);
+  if (signal.aborted) return [];
+  const result = element('div', {class: 'verdict', role: 'status'});
+  void watchSubmission(result, id, signal, submission);
+  return [
+    heading('提交 #' + id, submission.problemTitle + ' · ' + formatDate(submission.createdAt), '#records', '返回提交记录'),
+    element('div', {class: 'grid'},
+      panel(element('div', {class: 'row between'}, element('h2', {}, '提交代码'),
+        link('打开题目', route('problem/' + submission.problemId, {assignment: submission.assignmentId}))),
+      element('pre', {}, submission.code)),
+      panel(element('h2', {}, '评测结果'), result))
+  ];
+}
+
+async function render() {
+  state.controller?.abort();
+  if (!state.user) return;
+  const controller = new AbortController();
+  state.controller = controller;
+  const {path, params} = parseRoute();
+  const [name, idValue] = path.split('/');
+  const id = positive(idValue);
+  const current = {course: 'courses', chapter: 'courses', assignment: 'assignments', problem: params.get('assignment') ?
+    'assignments' : 'problems', submission: 'records'}[name] || name;
+  for (const item of byId('navigation').querySelectorAll('a')) {
+    if (item.hash === '#' + current) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+  workspace.replaceChildren(text('正在加载…', 'empty'));
+  const signal = controller.signal;
+  const get = (pathValue) => api(pathValue, {signal, cache: 'no-store'});
+  try {
+    let content;
+    if (name === 'courses') content = await renderCourses(get);
+    else if (name === 'course' && id) content = await renderCourse(id, get);
+    else if (name === 'chapter' && id) content = await renderChapter(id, params, get);
+    else if (name === 'assignments') content = await renderAssignments(get);
+    else if (name === 'assignment' && id) content = await renderAssignment(id, get);
+    else if (name === 'problems') content = await renderProblems(params, get);
+    else if (name === 'problem' && id) content = await renderProblem(id, params, get, signal);
+    else if (name === 'records') content = await renderRecords(params, get);
+    else if (name === 'submission' && id) content = await renderSubmission(id, get, signal);
+    else content = [heading('页面不存在', null, '#courses', '我的课程')];
+    if (signal.aborted) return;
+    workspace.replaceChildren(...content.filter(Boolean));
+    workspace.focus({preventScroll: true});
+    window.scrollTo(0, 0);
+  } catch (error) {
+    if (signal.aborted) return;
+    workspace.replaceChildren(panel(text(describeError(error), 'notice error'), action('重新加载', render)));
+  }
+}
+
+function showLogin(message = '') {
+  state.controller?.abort();
+  state.user = null;
+  state.rateUntil = 0;
+  workspace.hidden = true;
+  workspace.replaceChildren();
+  byId('startup').hidden = true;
+  byId('navigation').hidden = true;
+  byId('identity').hidden = true;
+  byId('login-view').hidden = false;
+  byId('login-error').hidden = !message;
+  byId('login-error').textContent = message;
+}
+
+function showWorkspace(user) {
+  state.user = user;
+  byId('startup').hidden = true;
+  byId('login-view').hidden = true;
+  byId('navigation').hidden = false;
+  byId('identity').hidden = false;
+  byId('user-name').textContent = user.displayName || user.username;
+  workspace.hidden = false;
+  void render();
+}
+
+byId('login-form').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button');
+  if (button.disabled) return;
+  button.disabled = true;
+  byId('login-error').hidden = true;
+  try {
+    const response = await api('/auth/login', {method: 'POST', auth: false, json: {
+      username: byId('username').value.trim(), password: byId('password').value
+    }});
+    if (response.user.role !== 'STUDENT') throw new Error('请使用学生账号登录。');
+    localStorage.setItem('oj_token', response.token);
+    byId('password').value = '';
+    showWorkspace(response.user);
+  } catch (error) {
+    showLogin(describeError(error));
+  } finally {
+    button.disabled = false;
+  }
+});
+
+byId('logout-button').addEventListener('click', () => {
+  clearSession();
+  history.replaceState(null, '', location.pathname + location.search);
+  showLogin();
+});
+window.addEventListener('oj:session-expired', () => showLogin('登录已过期，请重新登录。'));
+window.addEventListener('hashchange', () => { void render(); });
+window.addEventListener('pagehide', () => state.controller?.abort());
+window.addEventListener('pageshow', (event) => { if (event.persisted) void render(); });
+
+async function init() {
+  if (!localStorage.getItem('oj_token')) return showLogin();
+  try {
+    const user = await api('/me', {cache: 'no-store'});
+    if (user.role !== 'STUDENT') {
+      clearSession();
+      return showLogin('请使用学生账号登录。');
+    }
+    showWorkspace(user);
+  } catch (error) {
+    showLogin(error.status === 401 ? '登录已过期，请重新登录。' : describeError(error));
+  }
+}
+void init();

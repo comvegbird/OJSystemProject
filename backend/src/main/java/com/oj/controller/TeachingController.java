@@ -1,6 +1,8 @@
 package com.oj.controller;
 
 import com.oj.dto.ApiDtos.ApiResponse;
+import com.oj.dto.ApiDtos.Page;
+import com.oj.dto.ApiDtos.ProblemDto;
 import com.oj.dto.TeachingDtos.*;
 import com.oj.service.TeachingService;
 import jakarta.validation.Valid;
@@ -38,6 +40,15 @@ public class TeachingController {
     @GetMapping("/chapters/{id}/knowledge-points")
     public ApiResponse<List<KnowledgePointDto>> knowledgePoints(@PathVariable Long id) {
         return ApiResponse.ok(teachingService.listKnowledgePoints(id, userId(), role()));
+    }
+
+    @GetMapping("/chapters/{id}/problems")
+    public ApiResponse<Page<ProblemDto>> chapterProblems(
+            @PathVariable Long id,
+            @RequestParam(required = false) Long knowledgePointId,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int pageSize) {
+        return ApiResponse.ok(teachingService.listChapterProblems(id, knowledgePointId, userId(), role(), page, pageSize));
     }
 
     @PostMapping("/knowledge-points")

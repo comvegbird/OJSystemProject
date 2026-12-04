@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class SubmissionService {
@@ -23,6 +24,8 @@ public class SubmissionService {
 
     @Value("${app.submission-rate-limit}")
     int rateLimit;
+    @Value("${app.submission-rate-window-seconds}")
+    int rateWindowSeconds;
 
     public SubmissionService(SubmissionMapper submissionMapper, ProblemMapper problemMapper,
                              JudgeJobMapper judgeJobMapper, JudgeOutbox judgeOutbox,
@@ -40,24 +43,25 @@ public class SubmissionService {
     public SubmissionCreated create(SubmissionCreateRequest request, Long userId) {
         Problem problem = problemMapper.findById(request.problemId());
         if (problem == null) throw new AuthService.ApiException(404, "题目不存在");
-        if ("class".equals(problem.getVisibility()) || "hidden".equals(problem.getVisibility())) {
+        if (!"public".equals(problem.getVisibility())
+                && !("class".equals(problem.getVisibility()) && request.assignmentId() != null)) {
             throw new AuthService.ApiException(404, "题目不存在");
         }
         String language = request.language() == null ? "python" : request.language().toLowerCase();
         if (!"python".equals(language)) throw new AuthService.ApiException(400, "当前仅支持 python 语言");
 
         if (request.assignmentId() != null) {
-            var assignment = requireAssignment(request.assignmentId(), userId);
+            var assignment = teachingService.requirePublishedAssignment(request.assignmentId(), userId);
             teachingService.requireProblemInAssignment(assignment.getId(), problem.getId());
         }
 
-        long count;
+        RedisService.RateLimit quota;
         try {
-            count = redisService.incrementRateLimit(userId, 60);
+            quota = redisService.incrementRateLimit(userId, rateWindowSeconds);
         } catch (Exception e) {
             throw new AuthService.ApiException(503, "提交服务暂时不可用，请稍后重试");
         }
-        if (count > rateLimit) throw new AuthService.ApiException(429, "提交过于频繁，请稍后重试");
+        if (quota.count() > rateLimit) throw new SubmissionRateLimitException(quota.retryAfterSeconds());
 
         LocalDateTime now = LocalDateTime.now();
         Submission submission = new Submission();
@@ -86,11 +90,11 @@ public class SubmissionService {
         return new SubmissionCreated(submission.getId(), submission.getStatus(), submission.getCreatedAt());
     }
 
-    public Page<SubmissionDto> listMine(Long userId, int page, int pageSize) {
-        int offset = (page - 1) * pageSize;
-        List<Submission> rows = submissionMapper.findByUser(userId, offset, pageSize);
-        long total = submissionMapper.countByUser(userId);
-        List<SubmissionDto> items = rows.stream().map(this::toDto).toList();
+    public Page<SubmissionDto> listMine(Long userId, int page, int pageSize, String status, Long problemId, Long assignmentId) {
+        long offset = ProblemService.pageOffset(page, pageSize);
+        List<Submission> rows = submissionMapper.findByUser(userId, status, problemId, assignmentId, offset, pageSize);
+        long total = submissionMapper.countByUser(userId, status, problemId, assignmentId);
+        List<SubmissionDto> items = rows.stream().map(row -> toDto(row, Map.of())).toList();
         return new Page<>(items, page, pageSize, total);
     }
 
@@ -100,25 +104,21 @@ public class SubmissionService {
         if ("STUDENT".equals(role) && !submission.getUserId().equals(userId)) {
             throw new AuthService.ApiException(403, "无权访问该提交");
         }
-        var cached = redisService.getStatus(id);
-        if (cached != null && ("PENDING".equals(submission.getStatus()) || "RUNNING".equals(submission.getStatus()))) {
-            Object cachedStatus = cached.get("status");
-            if (cachedStatus != null) submission.setStatus(cachedStatus.toString());
-        }
-        return toDto(submission);
+        var cached = "RUNNING".equals(submission.getStatus()) ? redisService.getStatus(id) : null;
+        var progress = cached != null && "RUNNING".equals(cached.get("status")) ? cached : Map.<String, Object>of();
+        return toDto(submission, progress);
     }
 
-    private com.oj.entity.Assignment requireAssignment(Long assignmentId, Long userId) {
-        return teachingService.requirePublishedAssignment(assignmentId, userId);
-    }
-
-    private SubmissionDto toDto(Submission submission) {
+    private SubmissionDto toDto(Submission submission, Map<String, Object> progress) {
         Problem problem = problemMapper.findById(submission.getProblemId());
         return new SubmissionDto(submission.getId(), submission.getProblemId(), problem.getTitle(),
                 submission.getLanguage(), submission.getStatus(), submission.getCode(),
                 submission.getTimeUsedMs(), submission.getMemoryKb(), submission.getSampleResults(),
                 "STUDENT".equals(currentRole()) ? null : submission.getErrorMessage(),
-                submission.getCreatedAt(), submission.getStartedAt(), submission.getFinishedAt());
+                submission.getCreatedAt(), submission.getStartedAt(), submission.getFinishedAt(),
+                submission.getAssignmentId(), submission.getIsPractice(),
+                progress.get("passedCases") instanceof Number passed ? passed.intValue() : null,
+                progress.get("totalCases") instanceof Number total ? total.intValue() : null);
     }
 
     private String currentRole() {
@@ -128,4 +128,14 @@ public class SubmissionService {
                 auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_TEACHER")) ? "TEACHER" : "STUDENT";
     }
 
+    public static class SubmissionRateLimitException extends AuthService.ApiException {
+        private final long retryAfterSeconds;
+
+        SubmissionRateLimitException(long retryAfterSeconds) {
+            super(429, "提交过于频繁，请稍后重试");
+            this.retryAfterSeconds = retryAfterSeconds;
+        }
+
+        public long getRetryAfterSeconds() { return retryAfterSeconds; }
+    }
 }

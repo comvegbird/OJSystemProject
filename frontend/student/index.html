@@ -4,145 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OJ 学生端</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;font-family:system-ui,"Microsoft YaHei",sans-serif;background:#f5f6f8;color:#111827}
-    header{background:#fff;border-bottom:1px solid #e5e7eb;padding:14px 24px;display:flex;align-items:center;gap:16px}
-    header h1{font-size:18px;margin:0}header .spacer{flex:1}header span{color:#6b7280;font-size:13px}
-    main{max-width:1100px;margin:24px auto;padding:0 16px}.card{background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:20px;margin-bottom:16px}
-    .login{max-width:420px;margin:80px auto}input,textarea,select,button{font:inherit}input,textarea,select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;margin:6px 0 14px}
-    textarea{min-height:220px;font-family:Consolas,monospace}button{padding:9px 16px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer}button.secondary{background:#e5e7eb;color:#111827}
-    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;font-size:14px}tbody tr{cursor:pointer}tbody tr:hover{background:#f8fafc}
-    .muted{color:#6b7280;font-size:13px}.status{display:inline-block;padding:3px 9px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:12px}.status.AC{background:#dcfce7;color:#166534}.status.WA,.status.RE,.status.TLE{background:#fee2e2;color:#991b1b}
-    .error{color:#b91c1c;min-height:20px}.row{display:flex;gap:12px;align-items:center}.hide{display:none}
-  </style>
+  <link rel="stylesheet" href="/ui/student.css">
+  <script src="/assets/api.js" defer></script>
+  <script src="/ui/student.js" defer></script>
 </head>
 <body>
-<header>
-  <h1>OJ 学生端</h1><div class="spacer"></div>
-  <span id="userInfo"></span><button class="secondary hide" id="logoutBtn" onclick="logout()">退出</button>
-</header>
-<main>
-  <section id="loginView" class="card login">
-    <h2>登录</h2>
-    <label>用户名</label><input id="username" value="student1">
-    <label>密码</label><input id="password" type="password" value="123456">
-    <div class="error" id="loginError"></div>
-    <button class="block" onclick="login()">登录</button>
-    <p class="muted">开发账号：student1 / student2 / teacher1 / admin，密码均为 123456</p>
-  </section>
-
-  <section id="appView" class="hide">
-    <div class="card">
-      <div class="row"><h2 style="margin:0">题库</h2><div class="spacer"></div><button class="secondary" onclick="loadProblems()">刷新</button></div>
-      <table><thead><tr><th>编号</th><th>标题</th><th>难度</th><th>标签</th></tr></thead><tbody id="problemRows"></tbody></table>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#courses"><span class="brand-mark" aria-hidden="true">OJ</span>学生端</a>
+      <nav id="navigation" aria-label="主导航" hidden>
+        <a href="#courses">我的课程</a>
+        <a href="#assignments">作业</a>
+        <a href="#problems">题库</a>
+        <a href="#records">提交记录</a>
+      </nav>
+      <div class="identity" id="identity" hidden>
+        <span id="user-name"></span>
+        <button type="button" id="logout-button" class="button plain">退出</button>
+      </div>
     </div>
+  </header>
 
-    <div id="editorCard" class="card hide">
-      <h2 id="problemTitle"></h2>
-      <p id="problemStatement" class="muted"></p>
-      <label>代码（Python）</label>
-      <textarea id="code">a, b = map(int, input().split())
-print(a + b)</textarea>
-      <div class="row"><button id="submitBtn" onclick="submitCode()">提交代码</button><span id="submitStatus" class="status hide"></span></div>
-      <div class="error" id="submitError"></div>
-      <div id="result" class="muted"></div>
-    </div>
-  </section>
-</main>
-<script src="/assets/api.js"></script>
-<script>
-let currentProblem = null;
-let polling = null;
-
-async function login() {
-  const error = document.getElementById('loginError');
-  error.textContent = '';
-  try {
-    const data = await api('/auth/login', {method:'POST', body:JSON.stringify({
-      username: document.getElementById('username').value,
-      password: document.getElementById('password').value
-    })});
-    localStorage.setItem('oj_token', data.token);
-    localStorage.setItem('oj_user', JSON.stringify(data.user));
-    showApp();
-  } catch (e) { error.textContent = e.message; }
-}
-
-function showApp() {
-  const user = JSON.parse(localStorage.getItem('oj_user') || '{}');
-  document.getElementById('loginView').classList.add('hide');
-  document.getElementById('appView').classList.remove('hide');
-  document.getElementById('logoutBtn').classList.remove('hide');
-  document.getElementById('userInfo').textContent = `${user.displayName || user.username} · ${user.role}`;
-  loadProblems();
-}
-
-async function loadProblems() {
-  try {
-    const page = await api('/problems?page=1&pageSize=50');
-    const rows = document.getElementById('problemRows');
-    rows.innerHTML = '';
-    for (const problem of page.items) {
-      const tr = document.createElement('tr');
-      tr.innerHTML = `<td>${problem.id}</td><td>${problem.title}</td><td>${problem.difficulty}</td><td>${(problem.tags || []).join(', ')}</td>`;
-      tr.onclick = () => openProblem(problem.id);
-      rows.appendChild(tr);
-    }
-  } catch (e) { alert(e.message); }
-}
-
-async function openProblem(id) {
-  try {
-    currentProblem = await api(`/problems/${id}`);
-    document.getElementById('editorCard').classList.remove('hide');
-    document.getElementById('problemTitle').textContent = `#${currentProblem.id} ${currentProblem.title}`;
-    document.getElementById('problemStatement').textContent = currentProblem.statement;
-    document.getElementById('result').textContent = '';
-    document.getElementById('submitStatus').classList.add('hide');
-    document.getElementById('editorCard').scrollIntoView({behavior:'smooth'});
-  } catch (e) { alert(e.message); }
-}
-
-async function submitCode() {
-  if (!currentProblem) return;
-  const button = document.getElementById('submitBtn');
-  const error = document.getElementById('submitError');
-  const status = document.getElementById('submitStatus');
-  error.textContent = '';
-  button.disabled = true;
-  try {
-    const created = await api('/submissions', {method:'POST', body:JSON.stringify({
-      problemId: currentProblem.id,
-      code: document.getElementById('code').value,
-      language: 'python'
-    })});
-    status.textContent = created.status;
-    status.className = 'status';
-    pollSubmission(created.id);
-  } catch (e) {
-    error.textContent = e.message;
-  } finally { button.disabled = false; }
-}
-
-async function pollSubmission(id) {
-  if (polling) clearTimeout(polling);
-  const status = document.getElementById('submitStatus');
-  const result = document.getElementById('result');
-  try {
-    const submission = await api(`/submissions/${id}`);
-    status.textContent = submission.status;
-    status.className = `status ${submission.status}`;
-    if (['AC','WA','TLE','MLE','RE','CE','SYSTEM_ERROR'].includes(submission.status)) {
-      result.textContent = `提交 #${submission.id} · ${submission.status} · 耗时 ${submission.timeUsedMs ?? '-'} ms`;
-      return;
-    }
-    polling = setTimeout(() => pollSubmission(id), 2000);
-  } catch (e) {
-    result.textContent = e.message;
-  }
-}
-
-if (localStorage.getItem('oj_token')) showApp();
-</script>
+  <main class="shell">
+    <section id="login-view" class="panel login" hidden>
+      <h1>学生登录</h1>
+      <form id="login-form">
+        <label for="username">用户名</label>
+        <input id="username" name="username" autocomplete="username" maxlength="64" required>
+        <label for="password">密码</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="128" required>
+        <p id="login-error" class="notice error" role="alert" hidden></p>
+        <button class="button primary" type="submit">登录</button>
+      </form>
+    </section>
+    <div id="workspace" tabindex="-1" aria-live="off" hidden></div>
+    <p id="startup" class="empty" role="status">正在检查登录状态…</p>
+    <noscript><p class="empty">请启用 JavaScript 后访问学生端。</p></noscript>
+  </main>
 </body>
 </html>

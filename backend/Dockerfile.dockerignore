@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/pom.xml
+!backend/.mvn/
+!backend/.mvn/**
+!backend/src/
+!backend/src/**
+!frontend/
+!frontend/student/
+!frontend/student/**
+!frontend/shared/
+!frontend/shared/**

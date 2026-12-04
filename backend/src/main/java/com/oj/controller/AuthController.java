@@ -7,7 +7,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService authService;
 
@@ -15,12 +14,12 @@ public class AuthController {
         this.authService = authService;
     }
 
-    @PostMapping("/login")
+    @PostMapping("/api/auth/login")
     public ApiResponse<LoginData> login(@Valid @RequestBody LoginRequest request) {
         return ApiResponse.ok(authService.login(request));
     }
 
-    @GetMapping("/me")
+    @GetMapping({"/api/me", "/api/auth/me"})
     public ApiResponse<UserDto> me() {
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
         return ApiResponse.ok(authService.me(userId));

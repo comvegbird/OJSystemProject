@@ -5,6 +5,7 @@ import com.oj.entity.Chapter;
 import com.oj.entity.ClassGroup;
 import com.oj.entity.Course;
 import com.oj.entity.KnowledgePoint;
+import com.oj.dto.TeachingDtos.AssignmentProblemProgress;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -69,7 +70,7 @@ public interface TeachingMapper {
     @Select("<script>" +
             "SELECT * FROM assignment WHERE 1=1 " +
             "<if test='role == \"TEACHER\"'>AND created_by = #{userId}</if>" +
-            "<if test='role == \"STUDENT\"'>AND status = 'PUBLISHED' AND class_id IN (SELECT class_id FROM class_student WHERE student_id = #{userId})</if>" +
+            "<if test='role == \"STUDENT\"'>AND status IN ('PUBLISHED','CLOSED') AND class_id IN (SELECT class_id FROM class_student WHERE student_id = #{userId})</if>" +
             "ORDER BY id DESC" +
             "</script>")
     List<Assignment> listAssignments(@Param("role") String role, @Param("userId") Long userId);
@@ -91,6 +92,16 @@ public interface TeachingMapper {
 
     @Select("SELECT p.* FROM problem p JOIN assignment_problem ap ON ap.problem_id = p.id WHERE ap.assignment_id = #{assignmentId} ORDER BY ap.sort_order, p.id")
     List<com.oj.entity.Problem> listAssignmentProblems(@Param("assignmentId") Long assignmentId);
+
+    @Select("""
+            SELECT problem_id, CASE WHEN MAX(status = 'AC') THEN 'AC'
+                                      WHEN MAX(status = 'RUNNING') THEN 'RUNNING'
+                                      WHEN MAX(status = 'PENDING') THEN 'PENDING'
+                                      ELSE 'ATTEMPTED' END AS status
+            FROM submission WHERE assignment_id = #{assignmentId} AND user_id = #{userId}
+            GROUP BY problem_id
+            """)
+    List<AssignmentProblemProgress> assignmentProgress(@Param("assignmentId") Long assignmentId, @Param("userId") Long userId);
 
     @Select("SELECT COUNT(*) FROM assignment_problem WHERE assignment_id = #{assignmentId}")
     int countAssignmentProblems(@Param("assignmentId") Long assignmentId);

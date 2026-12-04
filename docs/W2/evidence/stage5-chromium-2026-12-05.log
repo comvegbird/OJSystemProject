@@ -1,0 +1,54 @@
+Started Chromium acceptance UTC 2026-12-04T16:04:18Z
+SERVICE        STATUS
+backend        Up About a minute (healthy)
+judge-worker   Up About a minute
+mongodb        Up About a minute (healthy)
+mysql          Up About a minute (healthy)
+rabbitmq       Up About a minute (healthy)
+redis          Up About a minute (healthy)
+Chromium 156.0.8078.4 scenario=normal
+Middleware {'status': 'UP', 'database': 'UP', 'redis': 'UP', 'mongodb': 'UP', 'rabbitmq': 'UP'}
+PASS browser course/class/assignment overview and two real knowledge-point filters
+PASS browser closed assignment and real private-class/draft/submission authorization
+PASS browser PENDING → RUNNING → AC, navigation cancels polling, refresh resumes, final stops polling; real public MongoDB diagnostic submission=1 assignment=2
+PASS browser assignment progress 1/1 and filtered submission history survives reload submission=1
+PASS browser real practice WA submission=2, 390px viewport, HTTP 401 session reset
+Chromium 156.0.8078.4 scenario=rate-limit
+PASS browser real Redis HTTP 429 Retry-After=59s, submission button countdown
+PASS browser code draft persists after HTTP 429 and reload
+ Container ojw2stage5-redis-1 Stopping
+ Container ojw2stage5-redis-1 Stopped
+Chromium 156.0.8078.4 scenario=redis-outage
+PASS browser real Redis offline HTTP 503 with manual retry notice
+PASS browser code draft persists after HTTP 503 and reload
+ Container ojw2stage5-redis-1 Starting
+ Container ojw2stage5-redis-1 Started
+ Container ojw2stage5-mongodb-1 Stopping
+ Container ojw2stage5-mongodb-1 Stopped
+Chromium 156.0.8078.4 scenario=mongodb-outage
+Traceback (most recent call last):
+  File "/suite/verify-w2-stage5.py", line 267, in <module>
+    main()
+  File "/suite/verify-w2-stage5.py", line 260, in main
+    check_diagnostic_outage(browser)
+  File "/suite/verify-w2-stage5.py", line 243, in check_diagnostic_outage
+    submitted = submit(page, ANSWER).json()['data']['id']
+                ^^^^^^^^^^^^^^^^^^^^
+  File "/suite/verify-w2-stage5.py", line 95, in submit
+    assert response.status == expected, (response.status, response.text())
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: (503, '{"code":503,"message":"提交服务暂时不可用，请稍后重试"}')
+
+MongoDB outage retry after Redis recovery UTC 2026-12-04T16:05:41Z
+ Container ojw2stage5-mongodb-1 Starting
+ Container ojw2stage5-mongodb-1 Started
+{"code":0,"message":"ok","data":{"status":"UP","database":"UP","redis":"UP","mongodb":"UP","rabbitmq":"UP"}}
+ Container ojw2stage5-mongodb-1 Stopping
+ Container ojw2stage5-mongodb-1 Stopped
+Isolated service outage {"code":0,"message":"ok","data":{"status":"UP","database":"UP","redis":"UP","mongodb":"DOWN","rabbitmq":"UP"}}
+Chromium 156.0.8078.4 scenario=mongodb-outage
+PASS browser official AC remains visible during real MongoDB outage submission=3
+ Container ojw2stage5-mongodb-1 Starting
+ Container ojw2stage5-mongodb-1 Started
+Final service health {"code":0,"message":"ok","data":{"status":"UP","database":"UP","redis":"UP","mongodb":"UP","rabbitmq":"UP"}}
+Stage 5 Chromium acceptance PASS (UTC) 2026-12-04T16:05:54Z

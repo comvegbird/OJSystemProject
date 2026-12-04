@@ -4,6 +4,7 @@ import com.oj.dto.ApiDtos.ProblemDto;
 import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 public final class TeachingDtos {
     private TeachingDtos() {}
@@ -15,7 +16,8 @@ public final class TeachingDtos {
     public record StudentDto(Long id, String username, String displayName) {}
     public record AssignmentDto(Long id, Long classId, Long chapterId, String title, String description,
                                 String status, LocalDateTime deadline, Long createdBy,
-                                LocalDateTime createdAt, List<ProblemDto> problems) {}
+                                LocalDateTime createdAt, List<ProblemDto> problems, Map<Long, String> problemProgress) {}
+    public record AssignmentProblemProgress(Long problemId, String status) {}
     public record AssignmentStatisticsDto(Long assignmentId, long studentCount, long submissionCount,
                                            long acceptedStudents, double acceptanceRate) {}
 

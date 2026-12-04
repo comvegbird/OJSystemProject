@@ -90,7 +90,11 @@ public final class ApiDtos {
             String errorMessage,
             LocalDateTime createdAt,
             LocalDateTime startedAt,
-            LocalDateTime finishedAt
+            LocalDateTime finishedAt,
+            Long assignmentId,
+            Boolean isPractice,
+            Integer passedCases,
+            Integer totalCases
     ) {}
 
     public record JudgeStartResponse(Long jobId, Long submissionId, String executionToken, String status,

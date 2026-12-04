@@ -50,8 +50,11 @@ public class SubmissionController {
     @GetMapping("/me/submissions")
     public ApiResponse<Page<SubmissionDto>> listMine(
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResponse.ok(submissionService.listMine(userId(), page, pageSize));
+            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long problemId,
+            @RequestParam(required = false) Long assignmentId) {
+        return ApiResponse.ok(submissionService.listMine(userId(), page, pageSize, status, problemId, assignmentId));
     }
 
     private Long userId() {

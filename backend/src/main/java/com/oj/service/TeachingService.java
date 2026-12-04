@@ -1,6 +1,7 @@
 package com.oj.service;
 
 import com.oj.dto.ApiDtos.ProblemDto;
+import com.oj.dto.ApiDtos.Page;
 import com.oj.dto.TeachingDtos.*;
 import com.oj.entity.*;
 import com.oj.mapper.ProblemMapper;
@@ -10,7 +11,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class TeachingService {
@@ -51,6 +55,11 @@ public class TeachingService {
     public List<KnowledgePointDto> listKnowledgePoints(Long chapterId, Long userId, String role) {
         requireChapterAccess(chapterId, userId, role);
         return teachingMapper.listKnowledgePoints(chapterId).stream().map(this::toKnowledgeDto).toList();
+    }
+
+    public Page<ProblemDto> listChapterProblems(Long chapterId, Long knowledgePointId, Long userId, String role, int page, int pageSize) {
+        requireChapterAccess(chapterId, userId, role);
+        return problemService.list(userId, role, null, null, null, chapterId, knowledgePointId, page, pageSize);
     }
 
     @Transactional
@@ -149,10 +158,15 @@ public class TeachingService {
     }
 
     public AssignmentDto assignmentDetail(Long id, Long userId, String role) {
-        Assignment assignment = teachingMapper.findAssignment(id);
-        if (assignment == null) throw new AuthService.ApiException(404, "作业不存在");
-        requireClassAccess(assignment.getClassId(), userId, role);
-        return toAssignmentDto(assignment, userId, role);
+        return toAssignmentDto(requireAssignmentAccess(id, userId, role), userId, role);
+    }
+
+    public ProblemDto assignmentProblem(Long assignmentId, Long problemId, Long userId, String role) {
+        requireAssignmentAccess(assignmentId, userId, role);
+        Problem problem = teachingMapper.listAssignmentProblems(assignmentId).stream()
+                .filter(p -> p.getId().equals(problemId) && visibleInAssignment(p, role))
+                .findFirst().orElseThrow(() -> new AuthService.ApiException(404, "作业题目不存在"));
+        return problemService.detail(problem, userId, role);
     }
 
     public AssignmentStatisticsDto statistics(Long id, Long userId, String role) {
@@ -168,11 +182,15 @@ public class TeachingService {
 
     public Assignment requirePublishedAssignment(Long id, Long userId) {
         Assignment assignment = teachingMapper.findAssignment(id);
-        if (assignment == null || !"PUBLISHED".equals(assignment.getStatus())) {
+        if (assignment == null || "DRAFT".equals(assignment.getStatus())) {
             throw new AuthService.ApiException(404, "作业不存在或未发布");
         }
         if (teachingMapper.isClassStudent(assignment.getClassId(), userId) == 0) {
             throw new AuthService.ApiException(403, "不属于该作业班级");
+        }
+        if ("CLOSED".equals(assignment.getStatus()) || assignment.getDeadline() != null
+                && !assignment.getDeadline().isAfter(LocalDateTime.now(ZoneOffset.UTC))) {
+            throw new AuthService.ApiException(409, "作业已截止");
         }
         return assignment;
     }
@@ -185,10 +203,26 @@ public class TeachingService {
 
     private AssignmentDto toAssignmentDto(Assignment assignment, Long userId, String role) {
         List<ProblemDto> problems = teachingMapper.listAssignmentProblems(assignment.getId()).stream()
-                .map(p -> problemService.detail(p.getId(), userId, role)).toList();
+                .filter(p -> visibleInAssignment(p, role))
+                .map(p -> problemService.detail(p, userId, role)).toList();
+        Map<Long, String> progress = "STUDENT".equals(role) ? teachingMapper.assignmentProgress(assignment.getId(), userId)
+                .stream().collect(Collectors.toMap(AssignmentProblemProgress::problemId, AssignmentProblemProgress::status)) : null;
         return new AssignmentDto(assignment.getId(), assignment.getClassId(), assignment.getChapterId(),
                 assignment.getTitle(), assignment.getDescription(), assignment.getStatus(),
-                assignment.getDeadline(), assignment.getCreatedBy(), assignment.getCreatedAt(), problems);
+                assignment.getDeadline(), assignment.getCreatedBy(), assignment.getCreatedAt(), problems, progress);
+    }
+
+    private boolean visibleInAssignment(Problem problem, String role) {
+        return !"STUDENT".equals(role) || "public".equals(problem.getVisibility()) || "class".equals(problem.getVisibility());
+    }
+
+    private Assignment requireAssignmentAccess(Long id, Long userId, String role) {
+        Assignment assignment = teachingMapper.findAssignment(id);
+        if (assignment == null || "STUDENT".equals(role) && "DRAFT".equals(assignment.getStatus())) {
+            throw new AuthService.ApiException(404, "作业不存在");
+        }
+        requireClassAccess(assignment.getClassId(), userId, role);
+        return assignment;
     }
 
     private void requireCourseAccess(Long courseId, Long userId, String role) {

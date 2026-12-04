@@ -11,7 +11,7 @@
 ## 题目
 
 - `GET /api/problems?page=1&pageSize=20&keyword=&difficulty=&tag=`
-- `GET /api/problems/{id}`
+- `GET /api/problems/{id}`，班级题目通过 `assignmentId` 指定授权作业
 - `POST /api/problems`（教师/管理员）
 - `PATCH /api/problems/{id}`（出题教师/管理员）
 
@@ -19,7 +19,10 @@
 
 - `POST /api/submissions` body `{problemId, code, language, assignmentId?}` -> `{id, status, createdAt}`
 - `GET /api/submissions/{id}` -> 提交详情（本人/授权教师/管理员）
-- `GET /api/me/submissions?page=1&pageSize=20&status=&problemId=`
+- `GET /api/me/submissions?page=1&pageSize=20&status=&problemId=&assignmentId=`
+- `GET /api/submissions/{id}/diagnostics`，学生仅返回可公开诊断
+- 提交详情包含 `assignmentId` 和 `isPractice`，运行中可返回可靠的公开样例计数 `passedCases`、`totalCases`
+- 提交触发限流时返回 HTTP 429，`Retry-After` 为 Redis 限流窗口剩余秒数
 
 ## 课程教学
 
@@ -27,6 +30,7 @@
 - `GET /api/courses/{id}/chapters`
 - `POST /api/chapters`
 - `GET /api/chapters/{id}/knowledge-points`
+- `GET /api/chapters/{id}/problems?page=1&pageSize=20&knowledgePointId=`，按授权章节及可选知识点过滤
 - `POST /api/knowledge-points`
 - `GET /api/classes`
 - `POST /api/classes`
@@ -35,7 +39,7 @@
 - `GET /api/assignments`
 - `POST /api/assignments`
 - `POST /api/assignments/{id}/publish`
-- `GET /api/assignments/{id}`
+- `GET /api/assignments/{id}`，学生视角附带按题号索引的个人 `problemProgress`
 - `GET /api/assignments/{id}/statistics`
 
 ## 内部判题（Worker 凭证）

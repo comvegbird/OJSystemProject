@@ -8,17 +8,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 @Service
 public class RedisService {
-    private static final DefaultRedisScript<Long> RATE_LIMIT_SCRIPT = new DefaultRedisScript<>(
+    private static final DefaultRedisScript<List> RATE_LIMIT_SCRIPT = new DefaultRedisScript<>(
             "local n = redis.call('INCR', KEYS[1]); " +
             "if n == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]); end; " +
-            "return n", Long.class);
+            "return {n, redis.call('TTL', KEYS[1])}", List.class);
 
     private static final DefaultRedisScript<Long> STATUS_SCRIPT = new DefaultRedisScript<>(
             "local current = redis.call('GET', KEYS[1]); " +
@@ -34,10 +33,13 @@ public class RedisService {
         this.objectMapper = objectMapper;
     }
 
-    public long incrementRateLimit(Long studentId, int windowSeconds) {
+    public record RateLimit(long count, long retryAfterSeconds) {}
+
+    public RateLimit incrementRateLimit(Long studentId, int windowSeconds) {
         String key = "oj:rate:submission:" + studentId;
-        Long value = redis.execute(RATE_LIMIT_SCRIPT, List.of(key), String.valueOf(windowSeconds));
-        return value == null ? Long.MAX_VALUE : value;
+        List<?> result = redis.execute(RATE_LIMIT_SCRIPT, List.of(key), String.valueOf(windowSeconds));
+        if (result == null || result.size() != 2) throw new IllegalStateException("Redis rate counter unavailable");
+        return new RateLimit(((Number) result.get(0)).longValue(), Math.max(1, ((Number) result.get(1)).longValue()));
     }
 
     public Map<String, Object> getStatus(Long submissionId) {
