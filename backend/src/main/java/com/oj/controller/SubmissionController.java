@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api")
 public class SubmissionController {
@@ -30,8 +32,19 @@ public class SubmissionController {
 
     @GetMapping("/submissions/{id}/diagnostics")
     public ApiResponse<com.oj.mongodb.JudgeDiagnostics> diagnostics(@PathVariable Long id) {
-        submissionService.detail(id, userId(), role());
-        return ApiResponse.ok(diagnosticsService.findBySubmissionId(id));
+        String currentRole = role();
+        submissionService.detail(id, userId(), currentRole);
+        var report = diagnosticsService.findBySubmissionId(id);
+        if (report != null && "STUDENT".equals(currentRole)) {
+            if (report.getTestCases() != null) {
+                report.setTestCases(report.getTestCases().stream()
+                        .filter(testCase -> !Boolean.TRUE.equals(testCase.get("hidden"))).toList());
+            }
+            String verdict = report.getJudgeResult();
+            report.setDiagnostics(verdict == null || "AC".equals(verdict) ? Map.of()
+                    : Map.of("errorType", verdict, "publicErrorMessage", "Judge result: " + verdict));
+        }
+        return ApiResponse.ok(report);
     }
 
     @GetMapping("/me/submissions")

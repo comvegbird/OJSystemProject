@@ -1,43 +1,38 @@
 package com.oj.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.oj.dto.ApiDtos.*;
 import com.oj.entity.*;
 import com.oj.mapper.*;
+import com.oj.outbox.JudgeOutbox;
 import com.oj.redis.RedisService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.UUID;
 
 @Service
 public class SubmissionService {
     private final SubmissionMapper submissionMapper;
     private final ProblemMapper problemMapper;
     private final JudgeJobMapper judgeJobMapper;
-    private final OutboxEventMapper outboxMapper;
+    private final JudgeOutbox judgeOutbox;
     private final RedisService redisService;
-    private final ObjectMapper objectMapper;
     private final TeachingService teachingService;
 
     @Value("${app.submission-rate-limit}")
     int rateLimit;
 
     public SubmissionService(SubmissionMapper submissionMapper, ProblemMapper problemMapper,
-                             JudgeJobMapper judgeJobMapper, OutboxEventMapper outboxMapper,
-                             RedisService redisService, ObjectMapper objectMapper,
+                             JudgeJobMapper judgeJobMapper, JudgeOutbox judgeOutbox,
+                             RedisService redisService,
                              TeachingService teachingService) {
         this.submissionMapper = submissionMapper;
         this.problemMapper = problemMapper;
         this.judgeJobMapper = judgeJobMapper;
-        this.outboxMapper = outboxMapper;
+        this.judgeOutbox = judgeOutbox;
         this.redisService = redisService;
-        this.objectMapper = objectMapper;
         this.teachingService = teachingService;
     }
 
@@ -86,18 +81,8 @@ public class SubmissionService {
         job.setUpdatedAt(now);
         judgeJobMapper.insert(job);
 
-        OutboxEvent event = new OutboxEvent();
-        event.setEventId(UUID.randomUUID().toString());
-        event.setEventType("CODE_JUDGE");
-        event.setAggregateId(submission.getId());
-        event.setPayload(writePayload(event.getEventId(), job.getId(), submission.getId()));
-        event.setStatus("PENDING");
-        event.setRetryCount(0);
-        event.setNextRetryAt(now);
-        event.setCreatedAt(now);
-        outboxMapper.insert(event);
-
-        redisService.putStatus(submission.getId(), "PENDING", 0);
+        judgeOutbox.enqueueExecution(job.getId(), submission.getId(), 0, 0);
+        redisService.putStatusAfterCommit(submission.getId(), "PENDING", 0);
         return new SubmissionCreated(submission.getId(), submission.getStatus(), submission.getCreatedAt());
     }
 
@@ -143,17 +128,4 @@ public class SubmissionService {
                 auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_TEACHER")) ? "TEACHER" : "STUDENT";
     }
 
-    private String writePayload(String eventId, Long jobId, Long submissionId) {
-        try {
-            Map<String, Object> payload = new LinkedHashMap<>();
-            payload.put("schemaVersion", "1.0");
-            payload.put("eventId", eventId);
-            payload.put("jobId", jobId);
-            payload.put("submissionId", submissionId);
-            payload.put("taskType", "CODE_JUDGE");
-            return objectMapper.writeValueAsString(payload);
-        } catch (Exception e) {
-            throw new IllegalStateException(e);
-        }
-    }
 }

@@ -15,4 +15,6 @@
 | `created_at` | 创建时间 |
 | `published_at` | 确认发布时间 |
 
-发布服务通过 Publisher Confirm 成功后标记 `SENT`；失败保留 `PENDING` 并有限重试。Outbox 不是 Worker 的正常轮询队列，RabbitMQ 负责任务分发。
+发布服务按独立令牌领取事件，只有收到 RabbitMQ 的正向确认并确认消息成功路由才标记 `SENT`。发布失败时保留 `PENDING`，退避最多 60 秒。领取超时后允许另一发布者继续处理。RabbitMQ 负责 Worker 的正常任务分发。
+
+判题终态事务同时创建 `JUDGE_DIAGNOSTICS` 事件。诊断发布独立于 RabbitMQ 发布，在 MongoDB 写入成功后标记 `SENT`，重复投递时按 `submissionId` 幂等写入。

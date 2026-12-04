@@ -15,4 +15,4 @@ Collection：`judge_diagnostics`
 }
 ```
 
-`submission_id` 建唯一索引；同一提交重复写入必须幂等。MongoDB 故障不得改变 MySQL 正式结果。
+`submissionId` 建唯一索引。同一提交按该字段幂等写入。诊断包含各已执行测试点的状态和实测时间，学生接口只返回公开测试点。MongoDB 故障期间，MySQL Outbox 保留待写诊断。

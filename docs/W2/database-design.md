@@ -15,7 +15,7 @@ chapter 1---n assignment n---n problem
 problem n---n knowledge_point
 app_user 1---n submission n---1 problem
 submission 1---1 judge_job
-submission 1---0..1 outbox_event
+submission 1---0..n outbox_event
 submission 1---0..1 judge_diagnostics
 ```
 

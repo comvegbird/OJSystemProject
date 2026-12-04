@@ -93,16 +93,24 @@ public final class ApiDtos {
             LocalDateTime finishedAt
     ) {}
 
-    public record JudgeStartResponse(Long jobId, Long submissionId, String executionToken, String status) {}
+    public record JudgeStartResponse(Long jobId, Long submissionId, String executionToken, String status,
+                                     Integer leaseSeconds) {}
+
+    public record JudgeStartRequest(@NotNull @PositiveOrZero Integer attempt) {}
+
+    public record JudgeLeaseRequest(@NotBlank String executionToken) {}
+
+    public record JudgeHeartbeatRequest(@NotBlank String executionToken,
+                                        @PositiveOrZero Integer passedCases, @PositiveOrZero Integer totalCases) {}
 
     public record JudgeResultRequest(
             @NotNull Long jobId,
             @NotBlank String executionToken,
             @NotBlank String status,
-            Integer timeUsedMs,
-            Integer memoryKb,
+            @PositiveOrZero Integer timeUsedMs,
+            @PositiveOrZero Integer memoryKb,
             String sampleResults,
-            String errorMessage,
+            @Size(max = 500) String errorMessage,
             String diagnostics
     ) {}
 

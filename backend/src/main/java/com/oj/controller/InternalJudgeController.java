@@ -29,18 +29,28 @@ public class InternalJudgeController {
 
     @PostMapping("/jobs/{id}/start")
     public ApiResponse<JudgeStartResponse> start(@RequestHeader("X-Judge-Token") String token,
-                                                  @PathVariable Long id) {
+                                                  @PathVariable Long id,
+                                                  @Valid @RequestBody(required = false) JudgeStartRequest request) {
         checkToken(token);
-        return ApiResponse.ok(judgeService.start(id));
+        return ApiResponse.ok(judgeService.start(id, request == null ? 0 : request.attempt()));
     }
 
     @PostMapping("/jobs/{id}/heartbeat")
     public ApiResponse<Map<String, Object>> heartbeat(@RequestHeader("X-Judge-Token") String token,
                                                        @PathVariable Long id,
-                                                       @RequestBody Map<String, String> body) {
+                                                       @Valid @RequestBody JudgeHeartbeatRequest request) {
         checkToken(token);
-        judgeService.heartbeat(id, body.get("executionToken"));
+        judgeService.heartbeat(id, request);
         return ApiResponse.ok(Map.of("status", "ok"));
+    }
+
+    @PostMapping("/jobs/{id}/retry")
+    public ApiResponse<Map<String, Object>> retry(@RequestHeader("X-Judge-Token") String token,
+                                                   @PathVariable Long id,
+                                                   @Valid @RequestBody JudgeLeaseRequest request) {
+        checkToken(token);
+        judgeService.retry(id, request.executionToken());
+        return ApiResponse.ok(Map.of("accepted", true));
     }
 
     @PostMapping("/jobs/{id}/result")
@@ -49,8 +59,8 @@ public class InternalJudgeController {
                                                     @Valid @RequestBody JudgeResultRequest request) {
         checkToken(token);
         if (!request.jobId().equals(id)) throw new AuthService.ApiException(400, "jobId 与路径不一致");
-        judgeService.result(request);
-        return ApiResponse.ok(Map.of("accepted", true));
+        boolean duplicate = judgeService.result(request);
+        return ApiResponse.ok(Map.of("accepted", true, "duplicate", duplicate));
     }
 
     private void checkToken(String token) {

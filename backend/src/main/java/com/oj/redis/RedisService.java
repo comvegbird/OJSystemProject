@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Duration;
 import java.util.LinkedHashMap;
@@ -50,12 +52,26 @@ public class RedisService {
         }
     }
 
-    public void putStatus(Long submissionId, String status, long version) {
+    public void putStatusAfterCommit(Long submissionId, String status, long version) {
+        putStatusAfterCommit(submissionId, status, version, Map.of());
+    }
+
+    public void putStatusAfterCommit(Long submissionId, String status, long version, Map<String, Integer> counts) {
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                putStatus(submissionId, status, version, counts);
+            }
+        });
+    }
+
+    private void putStatus(Long submissionId, String status, long version, Map<String, Integer> counts) {
         try {
             Map<String, Object> payload = new LinkedHashMap<>();
             payload.put("status", status);
             payload.put("version", version);
             payload.put("updatedAt", java.time.Instant.now().toString());
+            payload.putAll(counts);
             redis.execute(STATUS_SCRIPT, List.of(statusKey(submissionId)),
                     String.valueOf(version), objectMapper.writeValueAsString(payload), "600");
         } catch (Exception ignored) {

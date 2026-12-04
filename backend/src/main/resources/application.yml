@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: oj-system
+  task:
+    scheduling:
+      pool:
+        size: 3
   datasource:
     url: ${DB_URL:jdbc:mysql://localhost:3306/oj?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC}
     username: ${DB_USERNAME:oj}
@@ -21,11 +25,14 @@ spring:
       timeout: 2s
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/oj}
+      auto-index-creation: true
   rabbitmq:
     host: ${RABBITMQ_HOST:localhost}
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USERNAME:oj}
     password: ${RABBITMQ_PASSWORD:ojpass}
+    publisher-confirm-type: correlated
+    publisher-returns: true
     listener:
       simple:
         prefetch: 1
@@ -43,6 +50,8 @@ app:
   jwt-secret: ${JWT_SECRET:oj-w2-development-secret-key-please-change-in-production}
   jwt-expire-minutes: 480
   judge-token: ${JUDGE_SERVICE_TOKEN:oj-dev-judge-token}
+  judge-lease-seconds: ${JUDGE_LEASE_SECONDS:300}
+  judge-recovery-poll-ms: ${JUDGE_RECOVERY_POLL_MS:5000}
   cors-origins: ${CORS_ORIGINS:*}
   submission-rate-limit: 10
   submission-rate-window-seconds: 60

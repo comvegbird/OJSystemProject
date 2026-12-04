@@ -1,0 +1,38 @@
+Cgroups driver=none version=1 memory=false swap=false pids=false warnings=["WARNING: Running in rootless-mode without cgroups. To enable cgroups in rootless-mode, you need to boot the system in cgroup v2 mode.","WARNING: Support for cgroup v1 is deprecated and planned to be removed by no later than May 2029 (https://github.com/moby/moby/issues/51111)"]
+Digest: sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+NAME                        IMAGE                      COMMAND                  SERVICE        CREATED          STATUS                    PORTS
+ojw2stage4-backend-1        ojw2stage4-backend         "java -jar /app/app.…"   backend        23 seconds ago   Up 12 seconds (healthy)   127.0.0.1:8080->8080/tcp
+ojw2stage4-judge-worker-1   ojw2stage4-judge-worker    "python /app/worker.…"   judge-worker   23 seconds ago   Up Less than a second
+ojw2stage4-mongodb-1        mongo:7                    "docker-entrypoint.s…"   mongodb        23 seconds ago   Up 23 seconds (healthy)   127.0.0.1:27017->27017/tcp
+ojw2stage4-mysql-1          mysql:8.0                  "docker-entrypoint.s…"   mysql          23 seconds ago   Up 22 seconds (healthy)   127.0.0.1:3306->3306/tcp, 33060/tcp
+ojw2stage4-rabbitmq-1       rabbitmq:3.13-management   "docker-entrypoint.s…"   rabbitmq       23 seconds ago   Up 23 seconds (healthy)   4369/tcp, 5671/tcp, 127.0.0.1:5672->5672/tcp, 15671/tcp, 15691-15692/tcp, 25672/tcp, 127.0.0.1:15672->15672/tcp
+ojw2stage4-redis-1          redis:7-alpine             "docker-entrypoint.s…"   redis          23 seconds ago   Up 23 seconds (healthy)   127.0.0.1:6379->6379/tcp
+Started (UTC) 2026-12-04T15:34:59+00:00
+Docker 29.9.2-2 linux
+Docker Compose version v5.6.1
+Middleware {"database": "UP", "mongodb": "UP", "rabbitmq": "UP", "redis": "UP", "status": "UP"}
+PASS Docker AC submission=1 job=1 version=2 time_ms=17 memory_kb=13428 retries=0
+PASS Docker WA submission=2 job=2 version=2 time_ms=18 memory_kb=13232 retries=0
+PASS Docker TLE submission=3 job=3 version=2 time_ms=1003 memory_kb=13532 retries=0
+PASS Docker RE submission=4 job=4 version=2 time_ms=18 memory_kb=13368 retries=0
+PASS Docker CE submission=5 job=5 version=2 time_ms=None memory_kb=None retries=0
+PASS Docker MLE submission=6 job=6 version=2 time_ms=17 memory_kb=13284 retries=0
+PASS duplicate RabbitMQ delivery and repeated result are idempotent job=1
+PASS Docker sandbox config user=65534 network=none cpu=1 memory=64MiB pids=32 read_only=true bounded_tmpfs=16MiB no_host_mounts=true
+PASS abrupt Worker stop, lease expiry, stale result rejected, recovered AC submission=7 version=4 retries=1
+PASS RabbitMQ outage outbox=PENDING retries=1, recovery outbox=SENT submission=8 verdict=AC
+PASS unroutable publish retained outbox retries=1, restored route submission=9
+PASS MongoDB outage preserved MySQL and Redis AC, diagnostics retried without rejudge submission=10 retries=1
+PASS bounded infrastructure retries and real RabbitMQ DLQ submission=11 job=11 attempts=3 status=SYSTEM_ERROR
+Stage 4 acceptance PASS (UTC) 2026-12-04T15:37:22+00:00
+
+Focused resource regression (UTC) 2026-12-04T15:37:34Z
+PASS process limits observed inside Docker user=65534 cpu_affinity=1 cpu_seconds=1/2 address_space=64MiB processes=32 output=64KiB tmpfs=16MiB submission=12
+PASS Docker CPU deadline submission=13 verdict=TLE
+PASS Docker address-space limit submission=14 verdict=MLE
+PASS Docker output limit submission=15 verdict=RE
+MySQL 8.0.46
+Redis server v=7.4.12 sha=00000000:0 malloc=jemalloc-5.3.0 bits=64 build=97c9b7ac751c8f00
+MongoDB 7.0.48
+RabbitMQ 3.13.7
+Final stack health {"code":0,"message":"ok","data":{"status":"UP","database":"UP","redis":"UP","mongodb":"UP","rabbitmq":"UP"}}

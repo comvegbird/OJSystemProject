@@ -1,158 +1,255 @@
 import io
 import json
+import logging
 import os
 import tarfile
 import threading
 import time
-from datetime import datetime, timezone
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
+from pathlib import Path
 
 import docker
 import pika
 import requests
+from docker.errors import ImageNotFound, NotFound
+from docker.types import LogConfig
 
-BACKEND = os.getenv("BACKEND_URL", "http://backend:8080/api")
-JUDGE_TOKEN = os.getenv("JUDGE_SERVICE_TOKEN", "oj-dev-judge-token")
-HEADERS = {"X-Judge-Token": JUDGE_TOKEN, "Content-Type": "application/json"}
+
+BACKEND = os.getenv('BACKEND_URL', 'http://backend:8080/api')
+HEADERS = {'X-Judge-Token': os.getenv('JUDGE_SERVICE_TOKEN', 'oj-dev-judge-token')}
+JUDGE_IMAGE = os.getenv('JUDGE_IMAGE', 'python:3.12.12-slim-bookworm')
+SANDBOX = Path(__file__).with_name('sandbox.py').read_text(encoding='utf-8')
+SANDBOX_SCOPE = os.getenv('JUDGE_SANDBOX_SCOPE', 'oj')
+SCOPE_LABEL = 'oj.judge.scope'
+EXPIRATION_LABEL = 'oj.judge.expires'
+logger = logging.getLogger(__name__)
 
 
 def api(method, path, **kwargs):
     response = requests.request(method, BACKEND + path, headers=HEADERS, timeout=10, **kwargs)
     response.raise_for_status()
-    return response.json()["data"]
+    return response.json()['data']
 
 
-def put_file(container, name, content):
-    data = content.encode("utf-8")
+def copy_case(container, code, stdin):
     archive = io.BytesIO()
-    with tarfile.open(fileobj=archive, mode="w") as tar:
-        info = tarfile.TarInfo(name)
-        info.size = len(data)
-        tar.addfile(info, io.BytesIO(data))
-    archive.seek(0)
-    container.put_archive("/tmp", archive)
+    with tarfile.open(fileobj=archive, mode='w') as tar:
+        for name, content in (('main.py', code), ('input.txt', stdin)):
+            data = content.encode('utf-8')
+            info = tarfile.TarInfo(name)
+            info.mode = 0o444
+            info.size = len(data)
+            tar.addfile(info, io.BytesIO(data))
+    if not container.put_archive('/work', archive.getvalue()):
+        raise RuntimeError('Docker did not accept the judge input')
+
+
+def remove_container(container):
+    try:
+        container.remove(force=True, v=True)
+    except NotFound:
+        pass
+
+
+def clean_expired_sandboxes(client):
+    for container in client.containers.list(all=True, filters={'label': f'{SCOPE_LABEL}={SANDBOX_SCOPE}'}):
+        expiration = container.labels.get(EXPIRATION_LABEL)
+        if expiration and int(expiration) <= time.time():
+            remove_container(container)
 
 
 def execute_case(client, code, case, time_limit_ms, memory_limit_kb):
-    container = client.containers.run(
-        "python:3.12-slim",
-        command="sleep 300",
-        detach=True,
-        stdin_open=True,
-        tty=True,
-        network_mode="none",
-        mem_limit=f"{memory_limit_kb}k",
-        nano_cpus=1_000_000_000,
-        pids_limit=64,
-        cap_drop=["ALL"],
-        security_opt=["no-new-privileges"],
+    seconds = time_limit_ms / 1000
+    memory = memory_limit_kb * 1024
+    container = client.containers.create(
+        JUDGE_IMAGE, ['python', '-I', '-B', '-c', SANDBOX, str(seconds), str(memory)],
+        user='65534:65534', working_dir='/work', volumes=['/work'],
+        read_only=True, tmpfs={'/tmp': 'rw,noexec,nosuid,nodev,size=16m'},
+        network_mode='none', mem_limit=memory, memswap_limit=memory, nano_cpus=1_000_000_000,
+        pids_limit=32, cap_drop=['ALL'], security_opt=['no-new-privileges'],
+        log_config=LogConfig(type='json-file', config={'max-size': '1m', 'max-file': '1'}),
+        labels={SCOPE_LABEL: SANDBOX_SCOPE, EXPIRATION_LABEL: str(int(time.time() + seconds + 120))},
     )
     try:
+        copy_case(container, code, case['input'])
         container.start()
-        put_file(container, "main.py", code)
-        put_file(container, "input.txt", case["input"])
-        seconds = max(1, int(time_limit_ms / 1000) + 1)
-        started = time.monotonic()
-        result = container.exec_run(f"sh -c 'timeout --signal=KILL {seconds}s python /tmp/main.py < /tmp/input.txt'")
-        elapsed = int((time.monotonic() - started) * 1000)
-        output = result.output.decode("utf-8", errors="replace").strip()
-        print(f"case={case['caseNo']} exit={result.exit_code} elapsed={elapsed} output={output!r} expected={case['expectedOutput'].strip()!r}", flush=True)
-        if result.exit_code == 124:
-            return "TLE", elapsed, output
-        if result.exit_code != 0:
-            return "RE", elapsed, output
-        expected = case["expectedOutput"].strip()
-        return ("AC" if output == expected else "WA"), elapsed, output
-    except Exception as exc:
-        return "SYSTEM_ERROR", 0, str(exc)
+        waited = container.wait(timeout=seconds + 10)
+        container.reload()
+        if container.attrs['State'].get('OOMKilled'):
+            return {'status': 'MLE'}
+        if waited['StatusCode'] != 0:
+            raise RuntimeError(f"Sandbox runner exited with status {waited['StatusCode']}")
+        report = json.loads(container.logs(stdout=True, stderr=False))
+        if report['status'] == 'OK':
+            output = report.pop('output')
+            report['status'] = 'AC' if output.strip() == case['expectedOutput'].strip() else 'WA'
+        return report
     finally:
+        remove_container(container)
+
+
+def heartbeat_loop(stop, lost_lease, path, token, lease_seconds):
+    interval = min(60, lease_seconds / 3)
+    while not stop.wait(interval):
         try:
-            container.remove(force=True)
-        except Exception:
-            pass
+            api('POST', path + '/heartbeat', json={'executionToken': token})
+        except requests.HTTPError as exc:
+            if exc.response.status_code == 409:
+                lost_lease.set()
+                return
+            logger.warning('Heartbeat rejected for %s with HTTP %s', path, exc.response.status_code)
+        except requests.RequestException:
+            logger.warning('Heartbeat could not reach backend for %s', path)
 
 
-def heartbeat_loop(stop, job_id, token):
-    while not stop.is_set():
+def judge(task, lost_lease, publish_progress):
+    if task['language'] != 'python' or not task['testCases']:
+        raise RuntimeError('Judge task has no supported language or test cases')
+    times = []
+    memory = []
+    samples = []
+    diagnostics = []
+    total_samples = sum(not case['isHidden'] for case in task['testCases'])
+    with closing(docker.from_env(timeout=15)) as client:
+        clean_expired_sandboxes(client)
         try:
-            api("POST", f"/internal/judge/jobs/{job_id}/heartbeat", json={"executionToken": token})
-        except Exception:
-            pass
-        stop.wait(60)
+            client.images.get(JUDGE_IMAGE)
+        except ImageNotFound:
+            client.images.pull(JUDGE_IMAGE)
+        for case in task['testCases']:
+            if lost_lease.is_set():
+                return None
+            result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'])
+            status = result['status']
+            elapsed = result.get('timeMs')
+            if elapsed is not None:
+                times.append(elapsed)
+            if result.get('memoryKb') is not None:
+                memory.append(result['memoryKb'])
+            diagnostics.append({'caseId': case['caseNo'], 'status': status, 'executionTimeMs': elapsed})
+            if not case['isHidden']:
+                samples.append({'caseNo': case['caseNo'], 'passed': status == 'AC', 'timeUsedMs': elapsed})
+                publish_progress(sum(sample['passed'] for sample in samples), total_samples)
+            if status != 'AC':
+                break
+    return {'status': status, 'timeUsedMs': max(times, default=None), 'memoryKb': max(memory, default=None),
+            'sampleResults': json.dumps(samples), 'diagnostics': json.dumps({'testCases': diagnostics}),
+            'errorMessage': None if status == 'AC' else f'Judge result: {status}'}
 
 
-def handle_message(channel, method, properties, body):
-    stop = threading.Event()
+def retry_job(path, token):
+    try:
+        api('POST', path + '/retry', json={'executionToken': token})
+        return 'ack'
+    except requests.HTTPError as exc:
+        return 'ack' if exc.response.status_code in (404, 409) else 'requeue'
+    except requests.RequestException:
+        return 'requeue'
+
+
+def handle_message(body):
     try:
         message = json.loads(body)
-        job_id = message["jobId"]
-        submission_id = message["submissionId"]
-        started = api("POST", f"/internal/judge/jobs/{job_id}/start")
-        token = started["executionToken"]
-        threading.Thread(target=heartbeat_loop, args=(stop, job_id, token), daemon=True).start()
+        job_id = message['jobId']
+        attempt = message.get('attempt', 0)
+        if type(job_id) is not int or job_id <= 0 or type(attempt) is not int or attempt < 0:
+            raise ValueError('Invalid judge job ID or attempt')
+    except (KeyError, ValueError, TypeError):
+        logger.warning('Rejecting malformed judge delivery')
+        return 'reject'
 
-        task = api("GET", f"/internal/judge/jobs/{job_id}")
-        client = docker.from_env()
-        final_status = "AC"
-        max_time = 0
-        sample_results = []
-        diagnostics_cases = []
+    path = f'/internal/judge/jobs/{job_id}'
+    try:
+        started = api('POST', path + '/start', json={'attempt': attempt})
+    except requests.HTTPError as exc:
+        return 'reject' if exc.response.status_code in (400, 404) else 'requeue'
+    except requests.RequestException:
+        return 'requeue'
+    token = started.get('executionToken')
+    if not token:
+        logger.info('Ignored duplicate or stale delivery for job=%s attempt=%s', job_id, attempt)
+        return 'ack'
 
-        for case in task["testCases"]:
-            status, elapsed, output = execute_case(
-                client, task["code"], case, task["timeLimitMs"], task["memoryLimitKb"]
-            )
-            max_time = max(max_time, elapsed)
-            if status != "AC":
-                final_status = status
-            if not case["isHidden"]:
-                sample_results.append({"caseNo": case["caseNo"], "passed": status == "AC", "timeUsedMs": elapsed})
-            diagnostics_cases.append({
-                "caseId": case["caseNo"], "status": status, "executionTimeMs": elapsed,
-                "publicOutput": output[:500] if not case["isHidden"] else None,
-            })
-            if final_status != "AC":
-                break
+    stop = threading.Event()
+    lost_lease = threading.Event()
+    heartbeat = threading.Thread(target=heartbeat_loop,
+                                 args=(stop, lost_lease, path, token, started['leaseSeconds']), daemon=True)
+    heartbeat.start()
 
-        payload = {
-            "jobId": job_id,
-            "executionToken": token,
-            "status": final_status,
-            "timeUsedMs": max_time,
-            "memoryKb": 0,
-            "sampleResults": json.dumps(sample_results, ensure_ascii=False),
-            "errorMessage": None if final_status == "AC" else f"Judge result: {final_status}",
-            "diagnostics": json.dumps({
-                "errorType": None if final_status == "AC" else final_status,
-                "publicErrorMessage": None if final_status == "AC" else f" Judge result: {final_status}",
-                "testCases": diagnostics_cases,
-            }, ensure_ascii=False),
-        }
-        api("POST", f"/internal/judge/jobs/{job_id}/result", json=payload)
-        channel.basic_ack(delivery_tag=method.delivery_tag)
+    def publish_progress(passed, total):
+        try:
+            api('POST', path + '/heartbeat', json={'executionToken': token, 'passedCases': passed, 'totalCases': total})
+        except requests.HTTPError as exc:
+            if exc.response.status_code == 409:
+                lost_lease.set()
+            else:
+                logger.warning('Progress rejected for job=%s with HTTP %s', job_id, exc.response.status_code)
+        except requests.RequestException:
+            logger.warning('Progress could not reach backend for job=%s', job_id)
+
+    try:
+        task = api('GET', path)
+        result = judge(task, lost_lease, publish_progress)
+        if result is not None and not lost_lease.is_set():
+            api('POST', path + '/result', json={'jobId': job_id, 'executionToken': token, **result})
+            logger.info('Completed job=%s attempt=%s verdict=%s', job_id, attempt, result['status'])
+        return 'ack'
+    except requests.HTTPError as exc:
+        if exc.response.status_code == 409:
+            return 'ack'
+        logger.warning('Judge API failed for job=%s with HTTP %s', job_id, exc.response.status_code)
+        return retry_job(path, token)
     except Exception as exc:
-        print("Judge failed:", exc, flush=True)
-        channel.basic_nack(delivery_tag=method.delivery_tag, requeue=False)
+        logger.warning('Judge execution failed for job=%s: %s', job_id, type(exc).__name__)
+        return retry_job(path, token)
     finally:
         stop.set()
 
 
-def main():
-    parameters = pika.ConnectionParameters(
-        host=os.getenv("RABBITMQ_HOST", "rabbitmq"),
-        port=int(os.getenv("RABBITMQ_PORT", "5672")),
-        credentials=pika.PlainCredentials(
-            os.getenv("RABBITMQ_USERNAME", "oj"),
-            os.getenv("RABBITMQ_PASSWORD", "ojpass"),
-        ),
-        heartbeat=60,
-    )
-    connection = pika.BlockingConnection(parameters)
+def consume(connection):
     channel = connection.channel()
     channel.basic_qos(prefetch_count=1)
-    channel.basic_consume(queue="oj.judge.queue", on_message_callback=handle_message)
-    print("Judge worker ready", flush=True)
-    channel.start_consuming()
+
+    def settle(delivery_tag, outcome):
+        if outcome == 'ack':
+            channel.basic_ack(delivery_tag)
+        else:
+            channel.basic_nack(delivery_tag, requeue=outcome == 'requeue')
+
+    def process(delivery_tag, body):
+        try:
+            outcome = handle_message(body)
+        except Exception:
+            logger.exception('Unexpected judge delivery failure')
+            outcome = 'requeue'
+        if outcome == 'requeue':
+            time.sleep(3)
+        try:
+            connection.add_callback_threadsafe(lambda: settle(delivery_tag, outcome))
+        except pika.exceptions.ConnectionWrongStateError:
+            logger.info('Broker connection closed before delivery acknowledgement')
+
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        def dispatch(ch, method, properties, body):
+            executor.submit(process, method.delivery_tag, body)
+
+        channel.basic_consume(queue='oj.judge.queue', on_message_callback=dispatch)
+        logger.info('Judge worker ready')
+        channel.start_consuming()
 
 
-if __name__ == "__main__":
+def main():
+    logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
+    parameters = pika.ConnectionParameters(
+        host=os.getenv('RABBITMQ_HOST', 'rabbitmq'),
+        port=int(os.getenv('RABBITMQ_PORT', '5672')),
+        credentials=pika.PlainCredentials(os.getenv('RABBITMQ_USERNAME', 'oj'), os.getenv('RABBITMQ_PASSWORD', 'ojpass')),
+        heartbeat=60,
+    )
+    with pika.BlockingConnection(parameters) as connection:
+        consume(connection)
+
+
+if __name__ == '__main__':
     main()

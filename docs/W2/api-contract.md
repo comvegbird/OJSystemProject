@@ -44,6 +44,9 @@
 - `POST /api/internal/judge/jobs/{id}/start`
 - `POST /api/internal/judge/jobs/{id}/heartbeat`
 - `POST /api/internal/judge/jobs/{id}/result`
+- `POST /api/internal/judge/jobs/{id}/retry`
+
+领取、续约、重复回报和重试语义见 [Worker 判题协议](judge-protocol.md)。
 
 ## 约束
 

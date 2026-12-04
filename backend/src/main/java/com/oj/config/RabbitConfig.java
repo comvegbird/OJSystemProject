@@ -15,6 +15,7 @@ public class RabbitConfig {
     public static final String ROUTING_KEY = "judge.execute";
     public static final String DLX = "oj.judge.dlx";
     public static final String DLQ = "oj.judge.dlq";
+    public static final String DLQ_ROUTING_KEY = "judge.failed";
 
     @Bean
     DirectExchange judgeExchange() {
@@ -25,7 +26,7 @@ public class RabbitConfig {
     Queue judgeQueue() {
         return QueueBuilder.durable(QUEUE)
                 .deadLetterExchange(DLX)
-                .deadLetterRoutingKey("judge.failed")
+                .deadLetterRoutingKey(DLQ_ROUTING_KEY)
                 .build();
     }
 
@@ -46,7 +47,7 @@ public class RabbitConfig {
 
     @Bean
     Binding dlqBinding() {
-        return BindingBuilder.bind(judgeDlq()).to(judgeDlx()).with("judge.failed");
+        return BindingBuilder.bind(judgeDlq()).to(judgeDlx()).with(DLQ_ROUTING_KEY);
     }
 
     @Bean
@@ -58,11 +59,7 @@ public class RabbitConfig {
     RabbitTemplate rabbitTemplate(ConnectionFactory connectionFactory, MessageConverter messageConverter) {
         RabbitTemplate template = new RabbitTemplate(connectionFactory);
         template.setMessageConverter(messageConverter);
-        template.setConfirmCallback((correlationData, ack, cause) -> {
-            if (!ack) {
-                System.err.println("RabbitMQ publish failed: " + cause);
-            }
-        });
+        template.setMandatory(true);
         return template;
     }
 }
