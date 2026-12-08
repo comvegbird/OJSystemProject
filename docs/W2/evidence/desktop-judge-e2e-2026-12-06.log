@@ -1,0 +1,362 @@
+--- Windows Docker Desktop full OJ submission flow ---
+docker compose up -d --no-deps --force-recreate judge-worker
+ Container ojw2desktop1206-judge-worker-1 Recreate 
+ Container ojw2desktop1206-judge-worker-1 Recreated 
+ Container ojw2desktop1206-judge-worker-1 Starting 
+ Container ojw2desktop1206-judge-worker-1 Started 
+Confirm service state and installed Worker source
+NAME                             IMAGE                          COMMAND                  SERVICE        CREATED              STATUS                        PORTS
+ojw2desktop1206-backend-1        ojw2desktop1206-backend        "java -jar /app/app.…"   backend        About a minute ago   Up 50 seconds (healthy)       127.0.0.1:8080->8080/tcp
+ojw2desktop1206-judge-worker-1   ojw2desktop1206-judge-worker   "python /app/worker.…"   judge-worker   4 seconds ago        Up Less than a second         
+ojw2desktop1206-mongodb-1        mongo:7.0.48                   "docker-entrypoint.s…"   mongodb        About a minute ago   Up About a minute (healthy)   127.0.0.1:27017->27017/tcp
+ojw2desktop1206-mysql-1          mysql:8.0.46                   "docker-entrypoint.s…"   mysql          About a minute ago   Up About a minute (healthy)   127.0.0.1:3306->3306/tcp
+ojw2desktop1206-rabbitmq-1       rabbitmq:3.13.7-management     "docker-entrypoint.s…"   rabbitmq       About a minute ago   Up About a minute (healthy)   127.0.0.1:5672->5672/tcp, 127.0.0.1:15672->15672/tcp
+ojw2desktop1206-redis-1          redis:7.4.12-alpine            "docker-entrypoint.s…"   redis          About a minute ago   Up About a minute (healthy)   127.0.0.1:6379->6379/tcp
+CONTAINER                        REPOSITORY                     TAG                 PLATFORM            IMAGE ID            SIZE                CREATED
+ojw2desktop1206-backend-1        ojw2desktop1206-backend        latest              linux/amd64         ffac4f2ff007        511MB               About a minute ago
+ojw2desktop1206-judge-worker-1   ojw2desktop1206-judge-worker   latest              linux/amd64         d7844a6f4af2        208MB               About a minute ago
+ojw2desktop1206-mongodb-1        mongo                          7.0.48              linux/amd64         41e8195b2791        1.19GB              2 weeks ago
+ojw2desktop1206-mysql-1          mysql                          8.0.46              linux/amd64         7dcddc01f13b        1.09GB              7 months ago
+ojw2desktop1206-rabbitmq-1       rabbitmq                       3.13.7-management   linux/amd64         e582c0bc7766        389MB               12 months ago
+ojw2desktop1206-redis-1          redis                          7.4.12-alpine       linux/amd64         7f7d30b7fdd0        58MB                3 weeks ago
+user='65534:65534', working_dir='/work', mounts=[Mount('/work', None, type='volume')],
+python -u - with source:
+import json
+import runpy
+
+suite = runpy.run_path('deploy/verify-w2-stage4.py')
+health = suite['api']('/health')
+print('Middleware', json.dumps(health, sort_keys=True), flush=True)
+assert all(health.get(name) == 'UP' for name in ('database', 'redis', 'mongodb', 'rabbitmq')), health
+student = suite['login']('student1')
+suite['check_verdicts'](student)
+suite['check_process_limits'](student)
+print('PASS real HTTP, RabbitMQ, Worker, Docker, MySQL, Redis and MongoDB verdict flow', flush=True)
+Middleware {"database": "UP", "mongodb": "UP", "rabbitmq": "UP", "redis": "UP", "status": "UP"}
+PASS Docker AC submission=1 job=1 version=2 time_ms=18 memory_kb=13892 retries=0
+PASS Docker WA submission=2 job=2 version=2 time_ms=17 memory_kb=13988 retries=0
+PASS Docker TLE submission=3 job=3 version=2 time_ms=1005 memory_kb=14040 retries=0
+PASS Docker RE submission=4 job=4 version=2 time_ms=17 memory_kb=13876 retries=0
+PASS Docker CE submission=5 job=5 version=2 time_ms=None memory_kb=None retries=0
+PASS Docker MLE submission=6 job=6 version=2 time_ms=17 memory_kb=13680 retries=0
+PASS process limits observed inside Docker user=65534 cpu_affinity=1 cpu_seconds=1/2 address_space=64MiB processes=32 output=64KiB tmpfs=16MiB submission=7
+PASS Docker CPU deadline submission=8 verdict=TLE
+PASS Docker address-space limit submission=9 verdict=MLE
+PASS Docker output limit submission=10 verdict=RE
+PASS real HTTP, RabbitMQ, Worker, Docker, MySQL, Redis and MongoDB verdict flow
+docker events --since 1796526512 --until 1796526574 --filter type=container --filter label=oj.judge.scope=ojw2desktop1206 --format '{{.Action}} {{.Actor.ID}}'
+create 206167e5ee75f13ca5c81276d2d54d951f004297778758a39ecf1730a2d5e435
+extract-to-dir 206167e5ee75f13ca5c81276d2d54d951f004297778758a39ecf1730a2d5e435
+start 206167e5ee75f13ca5c81276d2d54d951f004297778758a39ecf1730a2d5e435
+die 206167e5ee75f13ca5c81276d2d54d951f004297778758a39ecf1730a2d5e435
+destroy 206167e5ee75f13ca5c81276d2d54d951f004297778758a39ecf1730a2d5e435
+create 9beedf6deaf1174f269f0fa4317cc6d086a6ebc93d6934575a4e4e4ac3b11dea
+extract-to-dir 9beedf6deaf1174f269f0fa4317cc6d086a6ebc93d6934575a4e4e4ac3b11dea
+start 9beedf6deaf1174f269f0fa4317cc6d086a6ebc93d6934575a4e4e4ac3b11dea
+die 9beedf6deaf1174f269f0fa4317cc6d086a6ebc93d6934575a4e4e4ac3b11dea
+destroy 9beedf6deaf1174f269f0fa4317cc6d086a6ebc93d6934575a4e4e4ac3b11dea
+create 329872b96f7bc93adf4545fa792d46bcffd0652666422fb93559bb4b8bb3b20c
+extract-to-dir 329872b96f7bc93adf4545fa792d46bcffd0652666422fb93559bb4b8bb3b20c
+start 329872b96f7bc93adf4545fa792d46bcffd0652666422fb93559bb4b8bb3b20c
+die 329872b96f7bc93adf4545fa792d46bcffd0652666422fb93559bb4b8bb3b20c
+destroy 329872b96f7bc93adf4545fa792d46bcffd0652666422fb93559bb4b8bb3b20c
+create 0b2b6cf5864197c19d323919ab392abf88849f722f38b4d7c8dbc1d884e38820
+extract-to-dir 0b2b6cf5864197c19d323919ab392abf88849f722f38b4d7c8dbc1d884e38820
+start 0b2b6cf5864197c19d323919ab392abf88849f722f38b4d7c8dbc1d884e38820
+die 0b2b6cf5864197c19d323919ab392abf88849f722f38b4d7c8dbc1d884e38820
+destroy 0b2b6cf5864197c19d323919ab392abf88849f722f38b4d7c8dbc1d884e38820
+create a96f9e8562578829f5c2a31086f5073f4623957c033eb723ad8c1fe613475d92
+extract-to-dir a96f9e8562578829f5c2a31086f5073f4623957c033eb723ad8c1fe613475d92
+start a96f9e8562578829f5c2a31086f5073f4623957c033eb723ad8c1fe613475d92
+die a96f9e8562578829f5c2a31086f5073f4623957c033eb723ad8c1fe613475d92
+destroy a96f9e8562578829f5c2a31086f5073f4623957c033eb723ad8c1fe613475d92
+create fbd61d04629e824688594351b56c16919b1afef598587c4f0a54f7dd4c411d2a
+extract-to-dir fbd61d04629e824688594351b56c16919b1afef598587c4f0a54f7dd4c411d2a
+start fbd61d04629e824688594351b56c16919b1afef598587c4f0a54f7dd4c411d2a
+die fbd61d04629e824688594351b56c16919b1afef598587c4f0a54f7dd4c411d2a
+destroy fbd61d04629e824688594351b56c16919b1afef598587c4f0a54f7dd4c411d2a
+create 7d184852ac7e91e513f34f0cb3d6a5293c59083f68f3bda8be989b85a94bf2cc
+extract-to-dir 7d184852ac7e91e513f34f0cb3d6a5293c59083f68f3bda8be989b85a94bf2cc
+start 7d184852ac7e91e513f34f0cb3d6a5293c59083f68f3bda8be989b85a94bf2cc
+die 7d184852ac7e91e513f34f0cb3d6a5293c59083f68f3bda8be989b85a94bf2cc
+destroy 7d184852ac7e91e513f34f0cb3d6a5293c59083f68f3bda8be989b85a94bf2cc
+create 90914ab27ea84b0448ce501ec62fb39d50241bd62505c8bb5aefba51c0b7e0de
+extract-to-dir 90914ab27ea84b0448ce501ec62fb39d50241bd62505c8bb5aefba51c0b7e0de
+start 90914ab27ea84b0448ce501ec62fb39d50241bd62505c8bb5aefba51c0b7e0de
+die 90914ab27ea84b0448ce501ec62fb39d50241bd62505c8bb5aefba51c0b7e0de
+destroy 90914ab27ea84b0448ce501ec62fb39d50241bd62505c8bb5aefba51c0b7e0de
+docker ps -aq --filter label=oj.judge.scope=ojw2desktop1206; docker volume ls -q --filter dangling=true
+E2E_CLEANUP created=8 destroyed=8 ids_match=True remaining=0 new_dangling=0
+docker compose logs --no-color judge-worker
+judge-worker-1  | 2026-12-06 03:08:31,518 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:08:31,518 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 56426), raddr=('172.18.0.5', 5672)>
+judge-worker-1  | 2026-12-06 03:08:31,519 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7b54ff5c6990>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7b54ff5c6990> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:08:31,522 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7b54ff5c6990> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:08:31,522 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7b54ff5c6990> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:08:31,522 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7b54ff5c6990> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:08:31,522 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:08:31,524 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 03:08:36,307 INFO Completed job=1 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:08:41,249 INFO Completed job=2 attempt=0 verdict=WA
+judge-worker-1  | 2026-12-06 03:08:48,244 INFO Completed job=3 attempt=0 verdict=TLE
+judge-worker-1  | 2026-12-06 03:08:53,311 INFO Completed job=4 attempt=0 verdict=RE
+judge-worker-1  | 2026-12-06 03:08:59,343 INFO Completed job=5 attempt=0 verdict=CE
+judge-worker-1  | 2026-12-06 03:09:06,604 INFO Completed job=6 attempt=0 verdict=MLE
+judge-worker-1  | 2026-12-06 03:09:13,815 INFO Completed job=7 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:09:19,646 INFO Completed job=8 attempt=0 verdict=TLE
+judge-worker-1  | 2026-12-06 03:09:24,660 INFO Completed job=9 attempt=0 verdict=MLE
+judge-worker-1  | 2026-12-06 03:09:30,722 INFO Completed job=10 attempt=0 verdict=RE
+E2E_EXIT=1
+--- Retest lifecycle with Docker events streamed during submissions ---
+python -u - with source:
+import json
+import runpy
+import subprocess
+import tempfile
+import time
+
+scope = 'ojw2desktop1206'
+suite = runpy.run_path('deploy/verify-w2-stage4.py')
+volumes_command = ['docker', 'volume', 'ls', '-q', '--filter', 'dangling=true']
+before = set(subprocess.check_output(volumes_command, text=True).splitlines())
+command = ['docker', 'events', '--since', str(int(time.time())), '--filter', 'type=container',
+           '--filter', 'type=volume', '--format', '{{json .}}']
+print('LIVE_EVENTS', command, flush=True)
+with tempfile.TemporaryFile() as stream:
+    events = subprocess.Popen(command, stdout=stream)
+    try:
+        student = suite['login']('student2')
+        suite['check_verdicts'](student)
+        suite['check_process_limits'](student)
+    finally:
+        events.terminate()
+        events.wait(timeout=5)
+    stream.seek(0)
+    records = [json.loads(line) for line in stream if line.strip()]
+sandboxes = [item for item in records if item['Type'] == 'container'
+             and item['Actor']['Attributes'].get('oj.judge.scope') == scope]
+actions = {action: [item['Actor']['ID'] for item in sandboxes if item['Action'] == action]
+           for action in ('create', 'start', 'die', 'destroy')}
+ids = set(actions['create'])
+volume_records = [item for item in records if item['Type'] == 'volume']
+work_volumes = {item['Actor']['ID'] for item in volume_records
+                if item['Action'] == 'mount' and item['Actor']['Attributes'].get('container') in ids}
+destroyed_volumes = {item['Actor']['ID'] for item in volume_records if item['Action'] == 'destroy'}
+for item in sandboxes + [entry for entry in volume_records if entry['Actor']['ID'] in work_volumes]:
+    print('EVENT', item['Type'], item['Action'], item['Actor']['ID'], flush=True)
+remaining = subprocess.check_output(['docker', 'ps', '-aq', '--filter', f'label=oj.judge.scope={scope}'], text=True).splitlines()
+new_dangling = set(subprocess.check_output(volumes_command, text=True).splitlines()) - before
+for action, captured in actions.items():
+    print('LIFECYCLE', action, len(captured), 'matching_ids=', set(captured) == ids, flush=True)
+print('VOLUME_CLEANUP', 'mounted=', len(work_volumes), 'destroyed=', len(work_volumes & destroyed_volumes),
+      'remaining=', remaining, 'new_dangling=', sorted(new_dangling), flush=True)
+assert all(len(captured) == 14 and set(captured) == ids for captured in actions.values()), actions
+assert len(work_volumes) == 14 and work_volumes <= destroyed_volumes
+assert not remaining and not new_dangling
+print('PASS end-to-end lifecycle and per-sandbox volume cleanup', flush=True)
+LIVE_EVENTS ['docker', 'events', '--since', '1796526628', '--filter', 'type=container', '--filter', 'type=volume', '--format', '{{json .}}']
+PASS Docker AC submission=11 job=11 version=2 time_ms=18 memory_kb=13776 retries=0
+PASS Docker WA submission=12 job=12 version=2 time_ms=17 memory_kb=13920 retries=0
+PASS Docker TLE submission=13 job=13 version=2 time_ms=1002 memory_kb=13748 retries=0
+PASS Docker RE submission=14 job=14 version=2 time_ms=17 memory_kb=13956 retries=0
+PASS Docker CE submission=15 job=15 version=2 time_ms=None memory_kb=None retries=0
+PASS Docker MLE submission=16 job=16 version=2 time_ms=17 memory_kb=13916 retries=0
+PASS process limits observed inside Docker user=65534 cpu_affinity=1 cpu_seconds=1/2 address_space=64MiB processes=32 output=64KiB tmpfs=16MiB submission=17
+PASS Docker CPU deadline submission=18 verdict=TLE
+PASS Docker address-space limit submission=19 verdict=MLE
+PASS Docker output limit submission=20 verdict=RE
+EVENT container create e2b90be02f7755e676d0f99ea291bd3fbe57ec3d78e6ba5baceb0e6bdedcc87a
+EVENT container extract-to-dir e2b90be02f7755e676d0f99ea291bd3fbe57ec3d78e6ba5baceb0e6bdedcc87a
+EVENT container start e2b90be02f7755e676d0f99ea291bd3fbe57ec3d78e6ba5baceb0e6bdedcc87a
+EVENT container die e2b90be02f7755e676d0f99ea291bd3fbe57ec3d78e6ba5baceb0e6bdedcc87a
+EVENT container destroy e2b90be02f7755e676d0f99ea291bd3fbe57ec3d78e6ba5baceb0e6bdedcc87a
+EVENT container create 4c1282265ef0ce8ac216c76053ea76d64e27a5820bc6287a05f98f51b2d96f73
+EVENT container extract-to-dir 4c1282265ef0ce8ac216c76053ea76d64e27a5820bc6287a05f98f51b2d96f73
+EVENT container start 4c1282265ef0ce8ac216c76053ea76d64e27a5820bc6287a05f98f51b2d96f73
+EVENT container die 4c1282265ef0ce8ac216c76053ea76d64e27a5820bc6287a05f98f51b2d96f73
+EVENT container destroy 4c1282265ef0ce8ac216c76053ea76d64e27a5820bc6287a05f98f51b2d96f73
+EVENT container create fe6ca7291ba5552bc359d13975426c4f846174bc48c95c16c1831b24cda95218
+EVENT container extract-to-dir fe6ca7291ba5552bc359d13975426c4f846174bc48c95c16c1831b24cda95218
+EVENT container start fe6ca7291ba5552bc359d13975426c4f846174bc48c95c16c1831b24cda95218
+EVENT container die fe6ca7291ba5552bc359d13975426c4f846174bc48c95c16c1831b24cda95218
+EVENT container destroy fe6ca7291ba5552bc359d13975426c4f846174bc48c95c16c1831b24cda95218
+EVENT container create 066f63cb80bd3f3c6da9f473fdad165fe7354f4d361f61d11d554da4525eb139
+EVENT container extract-to-dir 066f63cb80bd3f3c6da9f473fdad165fe7354f4d361f61d11d554da4525eb139
+EVENT container start 066f63cb80bd3f3c6da9f473fdad165fe7354f4d361f61d11d554da4525eb139
+EVENT container die 066f63cb80bd3f3c6da9f473fdad165fe7354f4d361f61d11d554da4525eb139
+EVENT container destroy 066f63cb80bd3f3c6da9f473fdad165fe7354f4d361f61d11d554da4525eb139
+EVENT container create d800db9ad083e48532ccbf1e91f0779f78b821d93b588f93d435fceb3a1843e9
+EVENT container extract-to-dir d800db9ad083e48532ccbf1e91f0779f78b821d93b588f93d435fceb3a1843e9
+EVENT container start d800db9ad083e48532ccbf1e91f0779f78b821d93b588f93d435fceb3a1843e9
+EVENT container die d800db9ad083e48532ccbf1e91f0779f78b821d93b588f93d435fceb3a1843e9
+EVENT container destroy d800db9ad083e48532ccbf1e91f0779f78b821d93b588f93d435fceb3a1843e9
+EVENT container create b8bc8bc71008c83fdd2d99b1392035756ead68d8076b2c0a819cff37faf27522
+EVENT container extract-to-dir b8bc8bc71008c83fdd2d99b1392035756ead68d8076b2c0a819cff37faf27522
+EVENT container start b8bc8bc71008c83fdd2d99b1392035756ead68d8076b2c0a819cff37faf27522
+EVENT container die b8bc8bc71008c83fdd2d99b1392035756ead68d8076b2c0a819cff37faf27522
+EVENT container destroy b8bc8bc71008c83fdd2d99b1392035756ead68d8076b2c0a819cff37faf27522
+EVENT container create 303e756c8be939d4f2d752c15d47b9a38ca0170417d56c2e1a338a223d08456e
+EVENT container extract-to-dir 303e756c8be939d4f2d752c15d47b9a38ca0170417d56c2e1a338a223d08456e
+EVENT container start 303e756c8be939d4f2d752c15d47b9a38ca0170417d56c2e1a338a223d08456e
+EVENT container die 303e756c8be939d4f2d752c15d47b9a38ca0170417d56c2e1a338a223d08456e
+EVENT container destroy 303e756c8be939d4f2d752c15d47b9a38ca0170417d56c2e1a338a223d08456e
+EVENT container create a8419f4d11c74c8ac54040f0b80b0fa010750c149e29cc29fd1ade4070c47a03
+EVENT container extract-to-dir a8419f4d11c74c8ac54040f0b80b0fa010750c149e29cc29fd1ade4070c47a03
+EVENT container start a8419f4d11c74c8ac54040f0b80b0fa010750c149e29cc29fd1ade4070c47a03
+EVENT container die a8419f4d11c74c8ac54040f0b80b0fa010750c149e29cc29fd1ade4070c47a03
+EVENT container destroy a8419f4d11c74c8ac54040f0b80b0fa010750c149e29cc29fd1ade4070c47a03
+EVENT container create aa21af7322a4e78b5ba99d3011b9a306d5df46ff6b489297429c38cbf4f5d96c
+EVENT container extract-to-dir aa21af7322a4e78b5ba99d3011b9a306d5df46ff6b489297429c38cbf4f5d96c
+EVENT container start aa21af7322a4e78b5ba99d3011b9a306d5df46ff6b489297429c38cbf4f5d96c
+EVENT container die aa21af7322a4e78b5ba99d3011b9a306d5df46ff6b489297429c38cbf4f5d96c
+EVENT container destroy aa21af7322a4e78b5ba99d3011b9a306d5df46ff6b489297429c38cbf4f5d96c
+EVENT container create cbb2111de426a5a908ea559c2bc7b11f4c461d6354b43ca5d39be8f164ec6601
+EVENT container extract-to-dir cbb2111de426a5a908ea559c2bc7b11f4c461d6354b43ca5d39be8f164ec6601
+EVENT container start cbb2111de426a5a908ea559c2bc7b11f4c461d6354b43ca5d39be8f164ec6601
+EVENT container die cbb2111de426a5a908ea559c2bc7b11f4c461d6354b43ca5d39be8f164ec6601
+EVENT container destroy cbb2111de426a5a908ea559c2bc7b11f4c461d6354b43ca5d39be8f164ec6601
+EVENT container create 89c7e65fc3bc883365667d5296dc255b302865fdd00049608da8617d45e4b9f9
+EVENT container extract-to-dir 89c7e65fc3bc883365667d5296dc255b302865fdd00049608da8617d45e4b9f9
+EVENT container start 89c7e65fc3bc883365667d5296dc255b302865fdd00049608da8617d45e4b9f9
+EVENT container die 89c7e65fc3bc883365667d5296dc255b302865fdd00049608da8617d45e4b9f9
+EVENT container destroy 89c7e65fc3bc883365667d5296dc255b302865fdd00049608da8617d45e4b9f9
+EVENT container create 04e017e3091f1820f88540b99782e1f51d4c4eb14918c58fdab856c152a46f50
+EVENT container extract-to-dir 04e017e3091f1820f88540b99782e1f51d4c4eb14918c58fdab856c152a46f50
+EVENT container start 04e017e3091f1820f88540b99782e1f51d4c4eb14918c58fdab856c152a46f50
+EVENT container die 04e017e3091f1820f88540b99782e1f51d4c4eb14918c58fdab856c152a46f50
+EVENT container destroy 04e017e3091f1820f88540b99782e1f51d4c4eb14918c58fdab856c152a46f50
+EVENT container create 4c4853339cca138b14edf6692ed2706b0f28d32745ba08a6afa91aac6a3cb9be
+EVENT container extract-to-dir 4c4853339cca138b14edf6692ed2706b0f28d32745ba08a6afa91aac6a3cb9be
+EVENT container start 4c4853339cca138b14edf6692ed2706b0f28d32745ba08a6afa91aac6a3cb9be
+EVENT container die 4c4853339cca138b14edf6692ed2706b0f28d32745ba08a6afa91aac6a3cb9be
+EVENT container destroy 4c4853339cca138b14edf6692ed2706b0f28d32745ba08a6afa91aac6a3cb9be
+EVENT container create a8b16042d12874d258e9508fd4b624576161e323ca0fdee7196baf523707bf67
+EVENT container extract-to-dir a8b16042d12874d258e9508fd4b624576161e323ca0fdee7196baf523707bf67
+EVENT container start a8b16042d12874d258e9508fd4b624576161e323ca0fdee7196baf523707bf67
+EVENT container die a8b16042d12874d258e9508fd4b624576161e323ca0fdee7196baf523707bf67
+EVENT container destroy a8b16042d12874d258e9508fd4b624576161e323ca0fdee7196baf523707bf67
+EVENT volume create 5884b054de39c049f72e6e8de62a867c76bb51ca5ba462e2b3773a087b8be1f1
+EVENT volume mount 5884b054de39c049f72e6e8de62a867c76bb51ca5ba462e2b3773a087b8be1f1
+EVENT volume unmount 5884b054de39c049f72e6e8de62a867c76bb51ca5ba462e2b3773a087b8be1f1
+EVENT volume mount 5884b054de39c049f72e6e8de62a867c76bb51ca5ba462e2b3773a087b8be1f1
+EVENT volume unmount 5884b054de39c049f72e6e8de62a867c76bb51ca5ba462e2b3773a087b8be1f1
+EVENT volume destroy 5884b054de39c049f72e6e8de62a867c76bb51ca5ba462e2b3773a087b8be1f1
+EVENT volume create 7e5a7f89a4461adf03157d599ccfdd1c18008e211a5430342bd7a0c403008084
+EVENT volume mount 7e5a7f89a4461adf03157d599ccfdd1c18008e211a5430342bd7a0c403008084
+EVENT volume unmount 7e5a7f89a4461adf03157d599ccfdd1c18008e211a5430342bd7a0c403008084
+EVENT volume mount 7e5a7f89a4461adf03157d599ccfdd1c18008e211a5430342bd7a0c403008084
+EVENT volume unmount 7e5a7f89a4461adf03157d599ccfdd1c18008e211a5430342bd7a0c403008084
+EVENT volume destroy 7e5a7f89a4461adf03157d599ccfdd1c18008e211a5430342bd7a0c403008084
+EVENT volume create 470e9923d6f25ece23e607be6e3e5d81e3bbc10e5203dbe0418d4a3ea8e22a6f
+EVENT volume mount 470e9923d6f25ece23e607be6e3e5d81e3bbc10e5203dbe0418d4a3ea8e22a6f
+EVENT volume unmount 470e9923d6f25ece23e607be6e3e5d81e3bbc10e5203dbe0418d4a3ea8e22a6f
+EVENT volume mount 470e9923d6f25ece23e607be6e3e5d81e3bbc10e5203dbe0418d4a3ea8e22a6f
+EVENT volume unmount 470e9923d6f25ece23e607be6e3e5d81e3bbc10e5203dbe0418d4a3ea8e22a6f
+EVENT volume destroy 470e9923d6f25ece23e607be6e3e5d81e3bbc10e5203dbe0418d4a3ea8e22a6f
+EVENT volume create c2a0d9e1f1d5bf5cafae1136aac984fa0126a307846867ba04753bafa7aef662
+EVENT volume mount c2a0d9e1f1d5bf5cafae1136aac984fa0126a307846867ba04753bafa7aef662
+EVENT volume unmount c2a0d9e1f1d5bf5cafae1136aac984fa0126a307846867ba04753bafa7aef662
+EVENT volume mount c2a0d9e1f1d5bf5cafae1136aac984fa0126a307846867ba04753bafa7aef662
+EVENT volume unmount c2a0d9e1f1d5bf5cafae1136aac984fa0126a307846867ba04753bafa7aef662
+EVENT volume destroy c2a0d9e1f1d5bf5cafae1136aac984fa0126a307846867ba04753bafa7aef662
+EVENT volume create 2089bc9b00355786328fdecf4d5f603e4f25f360cae4dff129b1aa66a719fbe7
+EVENT volume mount 2089bc9b00355786328fdecf4d5f603e4f25f360cae4dff129b1aa66a719fbe7
+EVENT volume unmount 2089bc9b00355786328fdecf4d5f603e4f25f360cae4dff129b1aa66a719fbe7
+EVENT volume mount 2089bc9b00355786328fdecf4d5f603e4f25f360cae4dff129b1aa66a719fbe7
+EVENT volume unmount 2089bc9b00355786328fdecf4d5f603e4f25f360cae4dff129b1aa66a719fbe7
+EVENT volume destroy 2089bc9b00355786328fdecf4d5f603e4f25f360cae4dff129b1aa66a719fbe7
+EVENT volume create dbfbbdebe0273c48f75fa5cac5fc1843f367045b72daa3cf5a4a6e2027c45adf
+EVENT volume mount dbfbbdebe0273c48f75fa5cac5fc1843f367045b72daa3cf5a4a6e2027c45adf
+EVENT volume unmount dbfbbdebe0273c48f75fa5cac5fc1843f367045b72daa3cf5a4a6e2027c45adf
+EVENT volume mount dbfbbdebe0273c48f75fa5cac5fc1843f367045b72daa3cf5a4a6e2027c45adf
+EVENT volume unmount dbfbbdebe0273c48f75fa5cac5fc1843f367045b72daa3cf5a4a6e2027c45adf
+EVENT volume destroy dbfbbdebe0273c48f75fa5cac5fc1843f367045b72daa3cf5a4a6e2027c45adf
+EVENT volume create 1e41e64b6fd01dd6cde54f94399911908e48c9b77199431bbc8f0eb86d9eb72b
+EVENT volume mount 1e41e64b6fd01dd6cde54f94399911908e48c9b77199431bbc8f0eb86d9eb72b
+EVENT volume unmount 1e41e64b6fd01dd6cde54f94399911908e48c9b77199431bbc8f0eb86d9eb72b
+EVENT volume mount 1e41e64b6fd01dd6cde54f94399911908e48c9b77199431bbc8f0eb86d9eb72b
+EVENT volume unmount 1e41e64b6fd01dd6cde54f94399911908e48c9b77199431bbc8f0eb86d9eb72b
+EVENT volume destroy 1e41e64b6fd01dd6cde54f94399911908e48c9b77199431bbc8f0eb86d9eb72b
+EVENT volume create 40de6f14b3ff093d14a354fd9da92cacfe489125dc867e7ae9236d70334c440e
+EVENT volume mount 40de6f14b3ff093d14a354fd9da92cacfe489125dc867e7ae9236d70334c440e
+EVENT volume unmount 40de6f14b3ff093d14a354fd9da92cacfe489125dc867e7ae9236d70334c440e
+EVENT volume mount 40de6f14b3ff093d14a354fd9da92cacfe489125dc867e7ae9236d70334c440e
+EVENT volume unmount 40de6f14b3ff093d14a354fd9da92cacfe489125dc867e7ae9236d70334c440e
+EVENT volume destroy 40de6f14b3ff093d14a354fd9da92cacfe489125dc867e7ae9236d70334c440e
+EVENT volume create 08cca6de1d6f135a0cc9a79da07944ad7ee8fdf6a10e2b38950ecca778e1087a
+EVENT volume mount 08cca6de1d6f135a0cc9a79da07944ad7ee8fdf6a10e2b38950ecca778e1087a
+EVENT volume unmount 08cca6de1d6f135a0cc9a79da07944ad7ee8fdf6a10e2b38950ecca778e1087a
+EVENT volume mount 08cca6de1d6f135a0cc9a79da07944ad7ee8fdf6a10e2b38950ecca778e1087a
+EVENT volume unmount 08cca6de1d6f135a0cc9a79da07944ad7ee8fdf6a10e2b38950ecca778e1087a
+EVENT volume destroy 08cca6de1d6f135a0cc9a79da07944ad7ee8fdf6a10e2b38950ecca778e1087a
+EVENT volume create c11d6d85a63288d7626607fb9d974018be056b098423182ec55b75c5e30f36c8
+EVENT volume mount c11d6d85a63288d7626607fb9d974018be056b098423182ec55b75c5e30f36c8
+EVENT volume unmount c11d6d85a63288d7626607fb9d974018be056b098423182ec55b75c5e30f36c8
+EVENT volume mount c11d6d85a63288d7626607fb9d974018be056b098423182ec55b75c5e30f36c8
+EVENT volume unmount c11d6d85a63288d7626607fb9d974018be056b098423182ec55b75c5e30f36c8
+EVENT volume destroy c11d6d85a63288d7626607fb9d974018be056b098423182ec55b75c5e30f36c8
+EVENT volume create e8b2e5ad254e6a92f3e7149c197c6f0b4a947ff2244c490519d4e7ca42dec164
+EVENT volume mount e8b2e5ad254e6a92f3e7149c197c6f0b4a947ff2244c490519d4e7ca42dec164
+EVENT volume unmount e8b2e5ad254e6a92f3e7149c197c6f0b4a947ff2244c490519d4e7ca42dec164
+EVENT volume mount e8b2e5ad254e6a92f3e7149c197c6f0b4a947ff2244c490519d4e7ca42dec164
+EVENT volume unmount e8b2e5ad254e6a92f3e7149c197c6f0b4a947ff2244c490519d4e7ca42dec164
+EVENT volume destroy e8b2e5ad254e6a92f3e7149c197c6f0b4a947ff2244c490519d4e7ca42dec164
+EVENT volume create 25373a96ddab823a01b3396fc7197fe395f73e4ea1c7a1f89a6bbbbb8e7b7ec6
+EVENT volume mount 25373a96ddab823a01b3396fc7197fe395f73e4ea1c7a1f89a6bbbbb8e7b7ec6
+EVENT volume unmount 25373a96ddab823a01b3396fc7197fe395f73e4ea1c7a1f89a6bbbbb8e7b7ec6
+EVENT volume mount 25373a96ddab823a01b3396fc7197fe395f73e4ea1c7a1f89a6bbbbb8e7b7ec6
+EVENT volume unmount 25373a96ddab823a01b3396fc7197fe395f73e4ea1c7a1f89a6bbbbb8e7b7ec6
+EVENT volume destroy 25373a96ddab823a01b3396fc7197fe395f73e4ea1c7a1f89a6bbbbb8e7b7ec6
+EVENT volume create bb9c93b4b2559e894b91cfe0af0eddd6dc88b307457f76db114c329871d8ec31
+EVENT volume mount bb9c93b4b2559e894b91cfe0af0eddd6dc88b307457f76db114c329871d8ec31
+EVENT volume unmount bb9c93b4b2559e894b91cfe0af0eddd6dc88b307457f76db114c329871d8ec31
+EVENT volume mount bb9c93b4b2559e894b91cfe0af0eddd6dc88b307457f76db114c329871d8ec31
+EVENT volume unmount bb9c93b4b2559e894b91cfe0af0eddd6dc88b307457f76db114c329871d8ec31
+EVENT volume destroy bb9c93b4b2559e894b91cfe0af0eddd6dc88b307457f76db114c329871d8ec31
+EVENT volume create f5b477d8525b762460b62fa468c2253ea41c0ebbee3b88a2a46b08fb2bcf9c01
+EVENT volume mount f5b477d8525b762460b62fa468c2253ea41c0ebbee3b88a2a46b08fb2bcf9c01
+EVENT volume unmount f5b477d8525b762460b62fa468c2253ea41c0ebbee3b88a2a46b08fb2bcf9c01
+EVENT volume mount f5b477d8525b762460b62fa468c2253ea41c0ebbee3b88a2a46b08fb2bcf9c01
+EVENT volume unmount f5b477d8525b762460b62fa468c2253ea41c0ebbee3b88a2a46b08fb2bcf9c01
+EVENT volume destroy f5b477d8525b762460b62fa468c2253ea41c0ebbee3b88a2a46b08fb2bcf9c01
+LIFECYCLE create 14 matching_ids= True
+LIFECYCLE start 14 matching_ids= True
+LIFECYCLE die 14 matching_ids= True
+LIFECYCLE destroy 14 matching_ids= True
+VOLUME_CLEANUP mounted= 14 destroyed= 14 remaining= [] new_dangling= []
+PASS end-to-end lifecycle and per-sandbox volume cleanup
+E2E_RETEST_EXIT=0
+docker compose -p ojw2desktop1206 down --volumes
+ Container ojw2desktop1206-judge-worker-1 Stopping 
+ Container ojw2desktop1206-backend-1 Stopping 
+ Container ojw2desktop1206-backend-1 Stopped 
+ Container ojw2desktop1206-backend-1 Removing 
+ Container ojw2desktop1206-backend-1 Removed 
+ Container ojw2desktop1206-mongodb-1 Stopping 
+ Container ojw2desktop1206-mysql-1 Stopping 
+ Container ojw2desktop1206-rabbitmq-1 Stopping 
+ Container ojw2desktop1206-redis-1 Stopping 
+ Container ojw2desktop1206-redis-1 Stopped 
+ Container ojw2desktop1206-redis-1 Removing 
+ Container ojw2desktop1206-redis-1 Removed 
+ Container ojw2desktop1206-judge-worker-1 Stopped 
+ Container ojw2desktop1206-judge-worker-1 Removing 
+ Container ojw2desktop1206-judge-worker-1 Removed 
+ Container ojw2desktop1206-mongodb-1 Stopped 
+ Container ojw2desktop1206-mongodb-1 Removing 
+ Container ojw2desktop1206-mongodb-1 Removed 
+ Container ojw2desktop1206-rabbitmq-1 Stopped 
+ Container ojw2desktop1206-rabbitmq-1 Removing 
+ Container ojw2desktop1206-rabbitmq-1 Removed 
+ Container ojw2desktop1206-mysql-1 Stopped 
+ Container ojw2desktop1206-mysql-1 Removing 
+ Container ojw2desktop1206-mysql-1 Removed 
+ Volume ojw2desktop1206_mysql-data Removing 
+ Volume ojw2desktop1206_rabbit-data Removing 
+ Volume ojw2desktop1206_mongo-data Removing 
+ Network ojw2desktop1206_default Removing 
+ Volume ojw2desktop1206_mysql-data Removed 
+ Volume ojw2desktop1206_rabbit-data Removed 
+ Volume ojw2desktop1206_mongo-data Removed 
+ Network ojw2desktop1206_default Removed 
+FINAL_CLEANUP project_containers=0 project_volumes=0 project_networks=0 project_sandboxes=0 probe_sandboxes=0 probe_helpers=0 probe_networks=0 dangling_volumes=0

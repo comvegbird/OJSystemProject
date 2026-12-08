@@ -1,0 +1,40 @@
+> python -u deploy/verify-w2-reliability.py duplicate dead-letter worker-exit
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+2026-12-06T04:06:01.224+00:00 START {"check": "duplicate"}
+2026-12-06T04:06:14.472+00:00 final {"code_outbox": [["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 312, "retries": 0, "status": "AC", "version": 2}, "mysql": ["AC", "5025", "13684"], "submission": 312}
+PASS duplicate RabbitMQ delivery and repeated result are idempotent job=312
+2026-12-06T04:06:15.578+00:00 broker duplicate and ACK {"after": {"ack": 309, "consumers": 2, "deliver_get": 318, "messages_ready": 0, "messages_unacknowledged": 1, "publish": 308, "redeliver": 10}, "before": {"ack": 307, "consumers": 2, "deliver_get": 316, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 306, "redeliver": 10}, "submission": 312}
+2026-12-06T04:06:15.578+00:00 PASS {"check": "duplicate"}
+2026-12-06T04:06:15.578+00:00 START {"check": "dead-letter"}
+PASS bounded infrastructure retries and real RabbitMQ DLQ submission=313 job=313 attempts=3 status=SYSTEM_ERROR
+2026-12-06T04:06:42.685+00:00 PASS {"check": "dead-letter"}
+2026-12-06T04:06:42.685+00:00 START {"check": "worker-exit"}
+> docker inspect 354dcc6c12007ecd338bc3835ee5174918fc3403948c65753ef0be69c0394d01
+> docker compose stop -t 0 judge-worker
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+2026-12-06T04:07:15.958+00:00 worker killed {"claimed": {"id": 314, "retries": 0, "status": "RUNNING", "version": 1}, "container": "354dcc6c12007ecd338bc3835ee5174918fc3403948c65753ef0be69c0394d01", "expires_epoch": 1796530133, "old_result_http": 409, "recovered": {"id": 314, "retries": 1, "status": "PENDING", "version": 2}, "volume": "5c63c1f562c5283dd65fc05f719aed4d971bc5e71783a753e249f8127ab54432"}
+> docker compose start judge-worker
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+ Container ojw2reliability1206-judge-worker-1 Starting 
+ Container ojw2reliability1206-judge-worker-1 Started 
+ Container ojw2reliability1206-judge-worker-2 Starting 
+ Container ojw2reliability1206-judge-worker-2 Started 
+2026-12-06T04:07:31.409+00:00 final {"code_outbox": [["SENT", "0"], ["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 314, "retries": 1, "status": "AC", "version": 4}, "mysql": ["AC", "5022", "13812"], "submission": 314}
+> docker volume ls -q --filter name=5c63c1f562c5283dd65fc05f719aed4d971bc5e71783a753e249f8127ab54432
+2026-12-06T04:09:21.273+00:00 idle cleanup {"remaining": [], "sandbox": "354dcc6c12007ecd338bc3835ee5174918fc3403948c65753ef0be69c0394d01", "volume_remaining": []}
+2026-12-06T04:09:21.273+00:00 PASS {"check": "worker-exit"}
+2026-12-06T04:09:21.273+00:00 SUMMARY {"checks": ["duplicate", "dead-letter", "worker-exit"], "failed": []}

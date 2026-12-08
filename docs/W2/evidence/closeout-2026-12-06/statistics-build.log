@@ -1,0 +1,169 @@
+ Image ojw2reliabilityclose1206-backend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 616B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#3 ...
+
+#4 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#5 ...
+
+#6 [auth] library/maven:pull token for registry-1.docker.io
+#6 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#3 ...
+
+#5 [internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#5 DONE 2.7s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#3 DONE 4.0s
+
+#7 [stage-3 1/6] FROM docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443
+#7 resolve docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 0.1s done
+#7 DONE 0.1s
+
+#8 [source 1/6] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#8 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.1s done
+#8 DONE 0.1s
+
+#9 [internal] load build context
+#9 transferring context: 220.76kB 0.1s done
+#9 DONE 0.1s
+
+#10 [source 2/6] WORKDIR /build
+#10 CACHED
+
+#11 [source 3/6] COPY backend/pom.xml .
+#11 CACHED
+
+#12 [source 4/6] COPY backend/.mvn .mvn
+#12 CACHED
+
+#13 [source 5/6] RUN mvn -q -s .mvn/settings.xml -Pintegration -DskipTests dependency:go-offline
+#13 CACHED
+
+#14 [source 6/6] COPY backend/src ./src
+#14 DONE 0.1s
+
+#15 [build 1/1] RUN mvn -q -s .mvn/settings.xml -DskipTests package
+#15 DONE 8.5s
+
+#16 [stage-3 2/6] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [stage-3 3/6] WORKDIR /app
+#17 CACHED
+
+#18 [stage-3 4/6] COPY --from=build /build/target/oj-system-0.2.0-SNAPSHOT.jar /app/app.jar
+#18 DONE 0.1s
+
+#19 [stage-3 5/6] COPY frontend/student /app/frontend/student
+#19 DONE 0.1s
+
+#20 [stage-3 6/6] COPY frontend/shared /app/frontend/shared
+#20 DONE 0.1s
+
+#21 exporting to image
+#21 exporting layers
+#21 exporting layers 1.1s done
+#21 exporting manifest sha256:2cb83177be61dca4daf62e00718dd8265f4ce5f7d537b6c1b14141286935b330 0.0s done
+#21 exporting config sha256:e131341c342d1be66626ba751d4698d2d183d54091d64dce690583d0f5bc35de 0.0s done
+#21 exporting attestation manifest sha256:90bafb4dce04522fa4503685424ed8e37d19226af8e033774d14b3d7dad0f817
+#21 exporting attestation manifest sha256:90bafb4dce04522fa4503685424ed8e37d19226af8e033774d14b3d7dad0f817 0.0s done
+#21 exporting manifest list sha256:b652b5f23086ec7600620cc27938881b232790a4e14cc19097dc33618deca3ef 0.0s done
+#21 naming to docker.io/library/ojw2reliabilityclose1206-backend:latest done
+#21 unpacking to docker.io/library/ojw2reliabilityclose1206-backend:latest
+#21 unpacking to docker.io/library/ojw2reliabilityclose1206-backend:latest 0.3s done
+#21 DONE 1.6s
+
+#22 resolving provenance for metadata file
+#22 DONE 0.0s
+ Image ojw2reliabilityclose1206-backend Built 
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Backend.Dockerfile
+#1 transferring dockerfile: 498B done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BACKEND_IMAGE} results in empty or invalid base image name (line 2)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ojw2reliabilityclose1206-backend:latest
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#3 DONE 0.4s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [base 1/1] FROM docker.io/library/ojw2reliabilityclose1206-backend:latest@sha256:b652b5f23086ec7600620cc27938881b232790a4e14cc19097dc33618deca3ef
+#6 resolve docker.io/library/ojw2reliabilityclose1206-backend:latest@sha256:b652b5f23086ec7600620cc27938881b232790a4e14cc19097dc33618deca3ef 0.1s done
+#6 DONE 0.2s
+
+#7 [probe 1/5] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#7 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.1s done
+#7 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 2.78kB done
+#5 DONE 0.1s
+
+#8 [probe 2/5] WORKDIR /probe
+#8 CACHED
+
+#9 [probe 3/5] COPY --from=base /app/app.jar .
+#9 DONE 0.1s
+
+#10 [probe 4/5] COPY deploy/w2-closeout/OutboxProbe.java .
+#10 DONE 0.1s
+
+#11 [probe 5/5] RUN jar xf app.jar BOOT-INF/lib BOOT-INF/classes &&     javac -cp 'BOOT-INF/classes:BOOT-INF/lib/*' -d BOOT-INF/classes OutboxProbe.java &&     jar uf app.jar BOOT-INF/classes/com/oj/outbox/OutboxProbe.class
+#11 0.744 Note: Annotation processing is enabled because one or more processors were found
+#11 0.744   on the class path. A future release of javac may disable annotation processing
+#11 0.744   unless at least one processor is specified by name (-processor), or a search
+#11 0.744   path is specified (--processor-path, --processor-module-path), or annotation
+#11 0.744   processing is enabled explicitly (-proc:only, -proc:full).
+#11 0.745   Use -Xlint:-options to suppress this message.
+#11 0.745   Use -proc:none to disable annotation processing.
+#11 DONE 1.7s
+
+#12 [stage-2 1/1] COPY --from=probe /probe/app.jar /app/app.jar
+#12 DONE 0.1s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 1.1s done
+#13 exporting manifest sha256:6b076d59190e4ca9025127a369a0f4d108b75ba24d187e10a74e3009c307d77d 0.0s done
+#13 exporting config sha256:6b7213fed39bc26723bd1af6ecafa7bd79561fb882ef0fa2702a7f1178ce9c45 0.0s done
+#13 exporting attestation manifest sha256:958b0f2c093991663a33650c1c48e8a62e8b5055da7d76a7bc085d6710901d4d 0.0s done
+#13 exporting manifest list sha256:c7c4c810564c22c4f93f3e3308d16cf13c01bf1706f90865e2e478403b6a3530
+#13 exporting manifest list sha256:c7c4c810564c22c4f93f3e3308d16cf13c01bf1706f90865e2e478403b6a3530 0.0s done
+#13 naming to docker.io/library/ojw2reliabilityclose1206-probe:latest done
+#13 unpacking to docker.io/library/ojw2reliabilityclose1206-probe:latest
+#13 unpacking to docker.io/library/ojw2reliabilityclose1206-probe:latest 0.2s done
+#13 DONE 1.5s
+
+ 1 warning found (use docker --debug to expand):
+ - InvalidDefaultArgInFrom: Default value for ARG ${BACKEND_IMAGE} results in empty or invalid base image name (line 2)
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/sgfuqwgdwvpvg1rqhnqn4v163
+time="2026-12-06T13:26:53+08:00" level=warning msg="Found orphan containers (ojw2reliabilityclose1206-outbox-c, ojw2reliabilityclose1206-outbox-b) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container ojw2reliabilityclose1206-backend-1 Recreate 
+ Container ojw2reliabilityclose1206-backend-1 Recreated 
+ Container ojw2reliabilityclose1206-backend-1 Starting 
+ Container ojw2reliabilityclose1206-backend-1 Started 
+ Container ojw2reliabilityclose1206-backend-1 Waiting 
+ Container ojw2reliabilityclose1206-backend-1 Healthy 

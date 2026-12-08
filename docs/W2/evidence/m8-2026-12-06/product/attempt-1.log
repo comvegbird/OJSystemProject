@@ -1,0 +1,24 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/admin/users", "status": 201}
+{"event": "API", "method": "GET", "path": "/me", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/admin/courses", "status": 201}
+Traceback (most recent call last):
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-m8-product.py", line 300, in <module>
+    main()
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-m8-product.py", line 296, in main
+    exercise(browser, args.base, args.output)
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-m8-product.py", line 190, in exercise
+    username, course = setup_course(admin, teacher, suffix, output)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-m8-product.py", line 38, in setup_course
+    course = oj.submit_dialog(admin, "保存", "POST", "/admin/courses")
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-workspaces.py", line 57, in submit_dialog
+    result = expect_write(page, modal.get_by_role('button', name=button, exact=True), method, path, status)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-workspaces.py", line 38, in expect_write
+    assert response.status == status, response.text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {"code":0,"message":"ok","data":{"id":3,"code":"M8-674a2","title":"算法设计与分析 M8 674a2","description":"","teacherId":3,"createdAt":"2026-12-06T13:06:07.868221786"}}

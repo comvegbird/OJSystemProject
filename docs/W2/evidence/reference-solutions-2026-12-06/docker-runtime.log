@@ -1,0 +1,113 @@
+judge-worker-1  | 2026-12-06 11:55:24,291 INFO Pika version 1.3.2 connecting to ('172.20.0.5', 5672)
+judge-worker-1  | 2026-12-06 11:55:24,291 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.20.0.7', 48522), raddr=('172.20.0.5', 5672)>
+judge-worker-1  | 2026-12-06 11:55:24,292 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7d4947123230>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7d4947123230> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 11:55:24,295 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7d4947123230> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+backend-1       | 
+backend-1       |   .   ____          _            __ _ _
+judge-worker-1  | 2026-12-06 11:55:24,295 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7d4947123230> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+backend-1       |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+backend-1       | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+judge-worker-1  | 2026-12-06 11:55:24,295 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7d4947123230> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+backend-1       |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+judge-worker-1  | 2026-12-06 11:55:24,296 INFO Created channel=1
+backend-1       |   '  |____| .__|_| |_|_| |_\__, | / / / /
+judge-worker-1  | 2026-12-06 11:55:24,298 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 11:58:09,381 INFO Completed job=1 attempt=0 verdict=WA
+backend-1       |  =========|_|==============|___/=/_/_/_/
+judge-worker-1  | 2026-12-06 11:58:17,390 INFO Completed job=2 attempt=0 verdict=AC
+backend-1       | 
+backend-1       |  :: Spring Boot ::                (v3.3.5)
+backend-1       | 
+backend-1       | 2026-12-06T11:55:14.017Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : Starting OjApplication v0.2.0-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+backend-1       | 2026-12-06T11:55:14.019Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : No active profile set, falling back to 1 default profile: "default"
+backend-1       | 2026-12-06T11:55:14.597Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+backend-1       | 2026-12-06T11:55:14.598Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+backend-1       | 2026-12-06T11:55:14.614Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 13 ms. Found 0 MongoDB repository interfaces.
+backend-1       | 2026-12-06T11:55:14.626Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+backend-1       | 2026-12-06T11:55:14.627Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+backend-1       | 2026-12-06T11:55:14.634Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 0 Redis repository interfaces.
+backend-1       | 2026-12-06T11:55:15.149Z  INFO 1 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+backend-1       | 2026-12-06T11:55:15.157Z  INFO 1 --- [oj-system] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+backend-1       | 2026-12-06T11:55:15.157Z  INFO 1 --- [oj-system] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+backend-1       | 2026-12-06T11:55:15.189Z  INFO 1 --- [oj-system] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+backend-1       | 2026-12-06T11:55:15.190Z  INFO 1 --- [oj-system] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1139 ms
+backend-1       | 2026-12-06T11:55:15.385Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+backend-1       | 2026-12-06T11:55:15.676Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@37bda983
+backend-1       | 2026-12-06T11:55:15.678Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+backend-1       | 2026-12-06T11:55:15.720Z  INFO 1 --- [oj-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/oj (MySQL 8.0)
+backend-1       | 2026-12-06T11:55:15.766Z  INFO 1 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `oj`.`flyway_schema_history` does not exist yet
+backend-1       | 2026-12-06T11:55:15.769Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.017s)
+backend-1       | 2026-12-06T11:55:15.788Z  INFO 1 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `oj`.`flyway_schema_history` ...
+backend-1       | 2026-12-06T11:55:15.958Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `oj`: << Empty Schema >>
+backend-1       | 2026-12-06T11:55:15.984Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "1 - init"
+backend-1       | 2026-12-06T11:55:16.385Z  WARN 1 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+backend-1       | 2026-12-06T11:55:16.501Z  WARN 1 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+backend-1       | 2026-12-06T11:55:16.719Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "2 - teaching"
+backend-1       | 2026-12-06T11:55:17.688Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "3 - judge recovery"
+backend-1       | 2026-12-06T11:55:17.981Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "4 - admin authority"
+backend-1       | 2026-12-06T11:55:18.092Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "5 - reference solutions"
+backend-1       | 2026-12-06T11:55:18.666Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 5 migrations to schema `oj`, now at version v5 (execution time 00:02.558s)
+backend-1       | 2026-12-06T11:55:19.084Z  INFO 1 --- [oj-system] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "5.0.1"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/21.0.13.1+2-LTS", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@13ebccd, com.mongodb.Jep395RecordCodecProvider@4e80960a, com.mongodb.KotlinCodecProvider@2a0c244e]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[mongodb:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='3000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null}
+backend-1       | 2026-12-06T11:55:19.096Z  INFO 1 --- [oj-system] [}-mongodb:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=mongodb:27017, type=STANDALONE, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=21, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=17325894}
+backend-1       | 2026-12-06T11:55:19.749Z  WARN 1 --- [oj-system] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+backend-1       | 
+backend-1       | Using generated security password: 2fa45535-dc9f-4b68-8dd8-48195e0574c1
+backend-1       | 
+backend-1       | This generated password is for development use only. Your security configuration must be updated before running your application in production.
+backend-1       | 
+backend-1       | 2026-12-06T11:55:19.754Z  INFO 1 --- [oj-system] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+backend-1       | 2026-12-06T11:55:20.163Z  INFO 1 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+backend-1       | 2026-12-06T11:55:20.177Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : Started OjApplication in 6.449 seconds (process running for 6.922)
+backend-1       | 2026-12-06T11:55:23.344Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+backend-1       | 2026-12-06T11:55:23.344Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+backend-1       | 2026-12-06T11:55:23.345Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+backend-1       | 2026-12-06T11:55:23.597Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [rabbitmq:5672]
+backend-1       | 2026-12-06T11:55:23.633Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.a.r.c.CachingConnectionFactory       : Created new connection: rabbitConnectionFactory#38968752:0/SimpleConnection@211c49c9 [delegate=amqp://oj@172.20.0.5:5672/, localPort=47582]
+backend-1       | 2026-12-06T12:00:54.104Z  INFO 1 --- [oj-system] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown initiated...
+backend-1       | 2026-12-06T12:00:54.110Z  INFO 1 --- [oj-system] [ionShutdownHook] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Shutdown completed.
+backend-1       | 
+backend-1       |   .   ____          _            __ _ _
+backend-1       |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+backend-1       | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+backend-1       |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+backend-1       |   '  |____| .__|_| |_|_| |_\__, | / / / /
+backend-1       |  =========|_|==============|___/=/_/_/_/
+backend-1       | 
+backend-1       |  :: Spring Boot ::                (v3.3.5)
+backend-1       | 
+backend-1       | 2026-12-06T12:01:02.564Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : Starting OjApplication v0.2.0-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+backend-1       | 2026-12-06T12:01:02.566Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : No active profile set, falling back to 1 default profile: "default"
+backend-1       | 2026-12-06T12:01:03.412Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+backend-1       | 2026-12-06T12:01:03.413Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+backend-1       | 2026-12-06T12:01:03.440Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 21 ms. Found 0 MongoDB repository interfaces.
+backend-1       | 2026-12-06T12:01:03.459Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+backend-1       | 2026-12-06T12:01:03.460Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+backend-1       | 2026-12-06T12:01:03.468Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 2 ms. Found 0 Redis repository interfaces.
+backend-1       | 2026-12-06T12:01:04.068Z  INFO 1 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+backend-1       | 2026-12-06T12:01:04.079Z  INFO 1 --- [oj-system] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+backend-1       | 2026-12-06T12:01:04.079Z  INFO 1 --- [oj-system] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+backend-1       | 2026-12-06T12:01:04.123Z  INFO 1 --- [oj-system] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+backend-1       | 2026-12-06T12:01:04.125Z  INFO 1 --- [oj-system] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1517 ms
+backend-1       | 2026-12-06T12:01:04.405Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+backend-1       | 2026-12-06T12:01:04.702Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@37bda983
+backend-1       | 2026-12-06T12:01:04.704Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+backend-1       | 2026-12-06T12:01:04.749Z  INFO 1 --- [oj-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/oj (MySQL 8.0)
+backend-1       | 2026-12-06T12:01:04.817Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.037s)
+backend-1       | 2026-12-06T12:01:04.831Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `oj`: 5
+backend-1       | 2026-12-06T12:01:04.835Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Schema `oj` is up to date. No migration necessary.
+backend-1       | 2026-12-06T12:01:05.376Z  INFO 1 --- [oj-system] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "5.0.1"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/21.0.13.1+2-LTS", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@7e1fb22c, com.mongodb.Jep395RecordCodecProvider@38fc34fd, com.mongodb.KotlinCodecProvider@7178d811]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[mongodb:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='3000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null}
+backend-1       | 2026-12-06T12:01:05.384Z  INFO 1 --- [oj-system] [}-mongodb:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=mongodb:27017, type=STANDALONE, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=21, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=17035916}
+backend-1       | 2026-12-06T12:01:06.077Z  WARN 1 --- [oj-system] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+backend-1       | 
+backend-1       | Using generated security password: c6b72391-2ec0-4ca3-a1b4-584318d4c3d6
+backend-1       | 
+backend-1       | This generated password is for development use only. Your security configuration must be updated before running your application in production.
+backend-1       | 
+backend-1       | 2026-12-06T12:01:06.082Z  INFO 1 --- [oj-system] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+backend-1       | 2026-12-06T12:01:06.492Z  INFO 1 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+backend-1       | 2026-12-06T12:01:06.505Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : Started OjApplication in 4.254 seconds (process running for 4.645)
+backend-1       | 2026-12-06T12:01:06.926Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+backend-1       | 2026-12-06T12:01:06.926Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+backend-1       | 2026-12-06T12:01:06.927Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 1 ms
+backend-1       | 2026-12-06T12:01:07.186Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [rabbitmq:5672]
+backend-1       | 2026-12-06T12:01:07.219Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.a.r.c.CachingConnectionFactory       : Created new connection: rabbitConnectionFactory#fa11fda:0/SimpleConnection@7850cf98 [delegate=amqp://oj@172.20.0.5:5672/, localPort=46434]

@@ -1,0 +1,51 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108", "model": "mock"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "PUT", "path": "/problems/2/knowledge-points", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/1", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 1, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/mistakes?verdict=WA&knowledgePointId=1", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/mistakes?verdict=TLE", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 403, "expected": 403}
+{"event": "API", "method": "POST", "path": "/me/submissions/1/analysis", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 403, "expected": 403}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/2", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 2, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/1/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/2", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/me/submissions/1/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/3", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 3, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "API", "method": "PATCH", "path": "/problems/2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "PATCH", "path": "/problems/2", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/4", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 4, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/me/submissions/4/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/4/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/4/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/5", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 5, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/me/submissions/5/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/5/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/5/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/5/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/6", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 6, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 200, "expected": 200}
+{"event": "PASS complete workflow", "problem": 1, "wrong": 1, "correct": 2, "recommended": 2, "practice": 3, "mode": "mock", "lastWrong": 5}

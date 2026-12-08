@@ -1,0 +1,17 @@
+{
+  "provider": "deepseek",
+  "model": "deepseek-flash",
+  "attempts": 1,
+  "retries": 0,
+  "inputTokens": 515,
+  "inputCacheHitTokens": 0,
+  "outputTokens": 232,
+  "totalTokens": 747,
+  "durationMs": 1438,
+  "status": "SUCCESS",
+  "estimatedCny": "0.001443",
+  "auditEstimatedPeakUsd": "0.000432900",
+  "billingPeriod": "official China off-peak list prices",
+  "startedAt": "2026-12-06T20:49:31.765+08:00",
+  "pricingSource": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/"
+}

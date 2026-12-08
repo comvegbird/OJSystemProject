@@ -1,0 +1,14 @@
+services:
+  mysql:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  mongodb:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  backend:
+    ports: !override
+      - "127.0.0.1:${OJ_MISTAKES_PORT:-28188}:8080"
+  judge-worker:
+    scale: 1

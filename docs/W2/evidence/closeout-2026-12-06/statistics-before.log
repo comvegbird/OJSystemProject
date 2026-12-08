@@ -1,0 +1,40 @@
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+2026-12-06T05:26:17.878+00:00 HTTP {"method": "GET", "path": "/courses", "status": 200}
+2026-12-06T05:26:17.887+00:00 HTTP {"method": "GET", "path": "/courses/1/chapters", "status": 200}
+2026-12-06T05:26:17.934+00:00 HTTP {"method": "POST", "path": "/classes", "status": 200}
+2026-12-06T05:26:17.939+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:26:17.976+00:00 HTTP {"method": "POST", "path": "/classes/3/students", "status": 200}
+2026-12-06T05:26:17.994+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:26:18.027+00:00 HTTP {"method": "POST", "path": "/classes/3/students", "status": 200}
+2026-12-06T05:26:18.082+00:00 HTTP {"method": "POST", "path": "/assignments", "status": 200}
+2026-12-06T05:26:18.122+00:00 HTTP {"method": "POST", "path": "/assignments/3/publish", "status": 200}
+2026-12-06T05:26:18.147+00:00 HTTP {"method": "GET", "path": "/assignments/3", "status": 403}
+2026-12-06T05:26:18.201+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:26:22.666+00:00 HTTP {"method": "GET", "path": "/assignments/3/statistics", "status": 200}
+2026-12-06T05:26:22.676+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 0.0, "acceptedStudents": 0, "studentCount": 2, "submissionCount": 1}, "matched": false, "stats": {"acceptanceRate": 50.0, "acceptedStudents": 1, "assignmentId": 3, "studentCount": 2, "submissionCount": 1}, "submission": 245}
+2026-12-06T05:26:22.700+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:26:26.000+00:00 HTTP {"method": "GET", "path": "/assignments/3/statistics", "status": 200}
+2026-12-06T05:26:26.000+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 0.0, "acceptedStudents": 0, "studentCount": 2, "submissionCount": 2}, "matched": false, "stats": {"acceptanceRate": 50.0, "acceptedStudents": 1, "assignmentId": 3, "studentCount": 2, "submissionCount": 2}, "submission": 246}
+2026-12-06T05:26:26.051+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:26:28.311+00:00 HTTP {"method": "GET", "path": "/assignments/3/statistics", "status": 200}
+2026-12-06T05:26:28.311+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 50.0, "acceptedStudents": 1, "studentCount": 2, "submissionCount": 3}, "matched": true, "stats": {"acceptanceRate": 50.0, "acceptedStudents": 1, "assignmentId": 3, "studentCount": 2, "submissionCount": 3}, "submission": 247}
+2026-12-06T05:26:28.351+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:26:32.051+00:00 HTTP {"method": "GET", "path": "/assignments/3/statistics", "status": 200}
+2026-12-06T05:26:32.051+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 50.0, "acceptedStudents": 1, "studentCount": 2, "submissionCount": 4}, "matched": false, "stats": {"acceptanceRate": 100.0, "acceptedStudents": 2, "assignmentId": 3, "studentCount": 2, "submissionCount": 4}, "submission": 248}
+2026-12-06T05:26:32.067+00:00 HTTP {"method": "GET", "path": "/assignments/3", "status": 200}
+2026-12-06T05:26:32.091+00:00 HTTP {"method": "GET", "path": "/assignments/3", "status": 200}
+2026-12-06T05:26:32.110+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:26:32.139+00:00 HTTP {"method": "DELETE", "path": "/classes/3/students/34", "status": 200}
+2026-12-06T05:26:32.156+00:00 HTTP {"method": "GET", "path": "/assignments/3/statistics", "status": 200}
+2026-12-06T05:26:32.156+00:00 statistics after member removal {"expected": {"acceptanceRate": 0.0, "acceptedStudents": 0, "studentCount": 1, "submissionCount": 4}, "matched": false, "stats": {"acceptanceRate": 200.0, "acceptedStudents": 2, "assignmentId": 3, "studentCount": 1, "submissionCount": 4}}
+Traceback (most recent call last):
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-business.py", line 192, in <module>
+    main()
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-business.py", line 185, in main
+    statistics_story()
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-business.py", line 171, in statistics_story
+    assert all(expected), 'Statistics must count members who passed every assigned problem'
+           ^^^^^^^^^^^^^
+AssertionError: Statistics must count members who passed every assigned problem

@@ -1,0 +1,83 @@
+> docker compose --progress plain build backend
+ Image ojw2reliability1206-backend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 606B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.07kB done
+#2 DONE 0.0s
+
+#3 [auth] library/maven:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#5 DONE 1.7s
+
+#6 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#6 DONE 4.3s
+
+#7 [internal] load build context
+#7 transferring context: 13.89kB 0.0s done
+#7 DONE 0.0s
+
+#8 [stage-3 1/6] FROM docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443
+#8 resolve docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 0.1s done
+#8 DONE 0.1s
+
+#9 [source 1/6] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#9 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.1s done
+#9 DONE 0.1s
+
+#10 [source 2/6] WORKDIR /build
+#10 CACHED
+
+#11 [source 3/6] COPY backend/pom.xml .
+#11 CACHED
+
+#12 [source 4/6] COPY backend/.mvn .mvn
+#12 CACHED
+
+#13 [source 5/6] RUN mvn -q -s .mvn/settings.xml -Pintegration -DskipTests dependency:go-offline
+#13 CACHED
+
+#14 [source 6/6] COPY backend/src ./src
+#14 DONE 0.1s
+
+#15 [build 1/1] RUN mvn -q -s .mvn/settings.xml -DskipTests package
+#15 DONE 9.8s
+
+#16 [stage-3 2/6] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#16 CACHED
+
+#17 [stage-3 3/6] WORKDIR /app
+#17 CACHED
+
+#18 [stage-3 4/6] COPY --from=build /build/target/oj-system-0.2.0-SNAPSHOT.jar /app/app.jar
+#18 DONE 0.1s
+
+#19 [stage-3 5/6] COPY frontend/student /app/frontend/student
+#19 DONE 0.1s
+
+#20 [stage-3 6/6] COPY frontend/shared /app/frontend/shared
+#20 DONE 0.1s
+
+#21 exporting to image
+#21 exporting layers
+#21 exporting layers 1.4s done
+#21 exporting manifest sha256:1152e1852a52a90e8975492969b9962029c97be3933eda6ca869caf9265aa3ac 0.0s done
+#21 exporting config sha256:acb07ddb589c45b2189e52fc8aa11fa86f4e05d5945382549446ad345e93578d 0.0s done
+#21 exporting attestation manifest sha256:36f223c5b3decaa1903bde5ea930b212ac8f5742b485298b1c72c39ab0565dd4 0.0s done
+#21 exporting manifest list sha256:f0e5e33adca93b6c1f8795b8709faff76375574c1dfc4021d9308c17dd4d42fd
+#21 exporting manifest list sha256:f0e5e33adca93b6c1f8795b8709faff76375574c1dfc4021d9308c17dd4d42fd 0.0s done
+#21 naming to docker.io/library/ojw2reliability1206-backend:latest done
+#21 unpacking to docker.io/library/ojw2reliability1206-backend:latest
+#21 unpacking to docker.io/library/ojw2reliability1206-backend:latest 0.3s done
+#21 DONE 1.9s
+
+#22 resolving provenance for metadata file
+#22 DONE 0.0s
+ Image ojw2reliability1206-backend Built 

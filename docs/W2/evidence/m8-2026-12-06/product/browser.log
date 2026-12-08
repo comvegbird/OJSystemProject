@@ -1,0 +1,154 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/admin/users", "status": 201}
+{"event": "API", "method": "GET", "path": "/me", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/admin/courses", "status": 201}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "POST", "path": "/chapters", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/knowledge-points", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/problems", "status": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/5/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/6/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/7/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/8/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/9/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/10/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/11/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/12/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/13/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/14/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/problems", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/15/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/16/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/classes", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/classes", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/classes/4/students", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/classes/5/students", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/assignments", "status": 200}
+{"event": "API", "method": "GET", "path": "/assignments/4", "actual": 404, "expected": 404}
+{"event": "browser write", "method": "POST", "path": "/assignments/4/publish", "status": 200}
+{"event": "API", "method": "GET", "path": "/assignments/4", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/problems/5?assignmentId=4", "actual": 403, "expected": 403}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/7", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 7, "assignment": 4, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": false}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/8", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 8, "assignment": 4, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": false}
+{"event": "API", "method": "GET", "path": "/assignments/4/statistics", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/submissions/7", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/submissions/7/diagnostics", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/assignments/4/solution-candidates?problemId=5", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/assignments/4/solution-candidates?problemId=5", "actual": 403, "expected": 403}
+{"event": "browser write", "method": "POST", "path": "/solutions", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/solutions/1/publish", "status": 200}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=4", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=4", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/problems/5/solutions?assignmentId=4", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/9", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 9, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/10", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 10, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/11", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 11, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/12", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 12, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/13", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 13, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/14", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 14, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/15", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 15, "initial": "PENDING", "final": "TLE"}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/16", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 16, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/17", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 17, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/18", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 18, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=4", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=4", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/7/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "real model report", "case": "binary", "state": "READY", "failure": null}
+{"event": "API", "method": "POST", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/19", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 19, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 403, "expected": 403}
+{"event": "API", "method": "POST", "path": "/me/submissions/7/analysis", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 403, "expected": 403}
+{"event": "API", "method": "PATCH", "path": "/problems/6", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/6", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "PATCH", "path": "/problems/6", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/9/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/9/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/9/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/9/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/9/analysis", "actual": 200, "expected": 200}
+{"event": "real model report", "case": "dp", "state": "READY", "failure": null}
+{"event": "API", "method": "POST", "path": "/me/submissions/9/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/11/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/11/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/11/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/11/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/11/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/11/analysis", "actual": 200, "expected": 200}
+{"event": "real model report", "case": "knapsack", "state": "READY", "failure": null}
+{"event": "API", "method": "POST", "path": "/me/submissions/11/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/13/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/13/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/13/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/13/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/13/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/13/analysis", "actual": 200, "expected": 200}
+{"event": "real model report", "case": "greedy", "state": "READY", "failure": null}
+{"event": "API", "method": "POST", "path": "/me/submissions/13/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/15/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/15/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/15/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/15/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/15/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/15/analysis", "actual": 200, "expected": 200}
+{"event": "real model report", "case": "sort", "state": "READY", "failure": null}
+{"event": "API", "method": "POST", "path": "/me/submissions/15/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/17/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/17/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/17/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/17/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/17/analysis", "actual": 200, "expected": 200}
+{"event": "real model report", "case": "graph", "state": "READY", "failure": null}
+{"event": "API", "method": "POST", "path": "/me/submissions/17/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "DELETE", "path": "/solutions/1", "status": 200}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=4", "actual": 404, "expected": 404}
+{"event": "PASS workflow and six judged error/correction pairs", "problem": 5, "wrong": 7, "correct": 8, "candidate": 6, "expected": "WA", "student": "m8-student-90c4f", "assignment": 4, "solution": 1, "cases": {"binary": {"problem": 5, "wrong": 7, "correct": 8, "candidate": 6, "expected": "WA"}, "dp": {"problem": 7, "wrong": 9, "correct": 10, "candidate": 8, "expected": "WA"}, "knapsack": {"problem": 9, "wrong": 11, "correct": 12, "candidate": 10, "expected": "WA"}, "greedy": {"problem": 11, "wrong": 13, "correct": 14, "candidate": 12, "expected": "WA"}, "sort": {"problem": 13, "wrong": 15, "correct": 16, "candidate": 14, "expected": "TLE"}, "graph": {"problem": 15, "wrong": 17, "correct": 18, "candidate": 16, "expected": "WA"}}, "practice": 19}

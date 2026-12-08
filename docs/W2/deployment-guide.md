@@ -1,5 +1,7 @@
 # W2 部署与测试复现
 
+原生 Linux 发布准备及 Docker Desktop 预检采用 [M8 部署手册](m8-linux-deployment.md)。下文用于开发与阶段测试复现。
+
 使用 Linux Docker 或提供 Linux 容器的 Docker Desktop，以及 Docker Compose v2.24.4 或更高版本。后端以 Java 21 构建。宿主机直接运行 Maven 测试时同样使用 JDK 21。
 
 ## 开发环境

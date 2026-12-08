@@ -1,0 +1,38 @@
+/ojw2reference1206-backend-1 2026-12-06T11:55:13.025813846Z
+/ojw2reference1206-mysql-1 2026-12-06T11:48:47.534647412Z
+ Container ojw2reference1206-backend-1 Stopping 
+ Container ojw2reference1206-backend-1 Stopped 
+ Container ojw2reference1206-mysql-1 Restarting 
+ Container ojw2reference1206-mysql-1 Started 
+ Container ojw2reference1206-judge-worker-1 Running 
+ Container ojw2reference1206-mysql-1 Running 
+ Container ojw2reference1206-redis-1 Running 
+ Container ojw2reference1206-mongodb-1 Running 
+ Container ojw2reference1206-rabbitmq-1 Running 
+ Container ojw2reference1206-mongodb-1 Waiting 
+ Container ojw2reference1206-redis-1 Waiting 
+ Container ojw2reference1206-rabbitmq-1 Waiting 
+ Container ojw2reference1206-mysql-1 Waiting 
+ Container ojw2reference1206-redis-1 Healthy 
+ Container ojw2reference1206-rabbitmq-1 Healthy 
+ Container ojw2reference1206-mongodb-1 Healthy 
+ Container ojw2reference1206-mysql-1 Healthy 
+ Container ojw2reference1206-backend-1 Starting 
+ Container ojw2reference1206-backend-1 Started 
+ Container ojw2reference1206-backend-1 Waiting 
+ Container ojw2reference1206-backend-1 Healthy 
+ Container ojw2reference1206-redis-1 Waiting 
+ Container ojw2reference1206-mongodb-1 Waiting 
+ Container ojw2reference1206-rabbitmq-1 Waiting 
+ Container ojw2reference1206-backend-1 Waiting 
+ Container ojw2reference1206-judge-worker-1 Waiting 
+ Container ojw2reference1206-mysql-1 Waiting 
+ Container ojw2reference1206-backend-1 Healthy 
+ Container ojw2reference1206-mongodb-1 Healthy 
+ Container ojw2reference1206-redis-1 Healthy 
+ Container ojw2reference1206-judge-worker-1 Healthy 
+ Container ojw2reference1206-rabbitmq-1 Healthy 
+ Container ojw2reference1206-mysql-1 Healthy 
+/ojw2reference1206-backend-1 2026-12-06T12:01:01.663052292Z
+/ojw2reference1206-mysql-1 2026-12-06T12:00:55.952333149Z
+PASS database snapshot unchanged after restart

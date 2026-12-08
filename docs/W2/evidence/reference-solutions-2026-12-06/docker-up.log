@@ -1,0 +1,171 @@
+ Image ojw2reference1206-judge-worker Building 
+ Image ojw2reference1206-backend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.16kB 0.0s done
+#1 DONE 0.0s
+
+#2 [judge-worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 236B done
+#2 DONE 0.0s
+
+#3 [backend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.16kB done
+#3 DONE 0.0s
+
+#4 [judge-worker internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#4 DONE 0.1s
+
+#5 [judge-worker internal] load .dockerignore
+#5 transferring context:
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [judge-worker internal] load build context
+#6 transferring context: 61B done
+#6 DONE 0.0s
+
+#7 [judge-worker 1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#7 resolve docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c 0.1s done
+#7 DONE 0.1s
+
+#8 [judge-worker 2/4] RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
+#8 CACHED
+
+#9 [judge-worker 3/4] WORKDIR /app
+#9 CACHED
+
+#10 [judge-worker 4/4] COPY worker.py sandbox.py /app/
+#10 CACHED
+
+#11 [judge-worker] exporting to image
+#11 exporting layers done
+#11 exporting manifest sha256:be3c3257746bac04e09fa39408f459985a729be66a94b3c7bcde6b3b84564b7f 0.0s done
+#11 exporting config sha256:012ffa4f53248c894f28231bdd838bdbd6db26b07bf94e7ed287110f281cb7c0
+#11 exporting config sha256:012ffa4f53248c894f28231bdd838bdbd6db26b07bf94e7ed287110f281cb7c0 0.0s done
+#11 exporting attestation manifest sha256:a98e40167fb91f5a474c92eb297250f0010726ee645e82defc60aa11700d7609 0.0s done
+#11 exporting manifest list sha256:15185c3fdc83dded6b884209fe18fdd51ce981437e537725a4c91635557b46b8 0.0s done
+#11 naming to docker.io/library/ojw2reference1206-judge-worker:latest
+#11 naming to docker.io/library/ojw2reference1206-judge-worker:latest done
+#11 unpacking to docker.io/library/ojw2reference1206-judge-worker:latest 0.0s done
+#11 DONE 0.2s
+
+#12 [backend internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#12 ...
+
+#13 [judge-worker] resolving provenance for metadata file
+#13 DONE 0.0s
+
+#14 [backend internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#14 DONE 0.8s
+
+#12 [backend internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#12 ...
+
+#15 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#15 DONE 0.0s
+
+#12 [backend internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#12 DONE 3.9s
+
+#16 [backend internal] load build context
+#16 transferring context: 106.12kB 0.0s done
+#16 DONE 0.1s
+
+#17 [backend source 1/6] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#17 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.1s done
+#17 DONE 0.1s
+
+#18 [backend stage-3 1/8] FROM docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443
+#18 resolve docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 0.1s done
+#18 DONE 0.1s
+
+#19 [backend source 3/6] COPY backend/pom.xml .
+#19 CACHED
+
+#20 [backend source 4/6] COPY backend/.mvn .mvn
+#20 CACHED
+
+#21 [backend source 2/6] WORKDIR /build
+#21 CACHED
+
+#22 [backend source 5/6] RUN mvn -q -s .mvn/settings.xml -Pintegration -DskipTests dependency:go-offline
+#22 CACHED
+
+#23 [backend source 6/6] COPY backend/src ./src
+#23 CACHED
+
+#24 [backend build 1/1] RUN mvn -q -s .mvn/settings.xml -DskipTests package
+#24 DONE 7.4s
+
+#25 [backend stage-3 2/8] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#25 CACHED
+
+#26 [backend stage-3 3/8] WORKDIR /app
+#26 CACHED
+
+#27 [backend stage-3 4/8] COPY --from=build /build/target/oj-system-0.2.0-SNAPSHOT.jar /app/app.jar
+#27 DONE 0.1s
+
+#28 [backend stage-3 5/8] COPY frontend/student /app/frontend/student
+#28 DONE 0.1s
+
+#29 [backend stage-3 6/8] COPY frontend/shared /app/frontend/shared
+#29 DONE 0.1s
+
+#30 [backend stage-3 7/8] COPY frontend/teacher /app/frontend/teacher
+#30 DONE 0.1s
+
+#31 [backend stage-3 8/8] COPY frontend/admin /app/frontend/admin
+#31 DONE 0.1s
+
+#32 [backend] exporting to image
+#32 exporting layers
+#32 exporting layers 1.2s done
+#32 exporting manifest sha256:4cc408ae680982f8ef72cfc0e022ce352218e63a0c89a2e7764e7c23efe531fd 0.0s done
+#32 exporting config sha256:517da85d93a879603e919fe90bc3c1c6f9015d29a6b625730e95f616cf81f299 0.0s done
+#32 exporting attestation manifest sha256:665ae277d3fe5df934e69998789edbd5d518887691376d835881eacaaa3984ec 0.0s done
+#32 exporting manifest list sha256:44028f1ec074a6527e94db1a40e0b6b8e46064727b4d6bebb2b630b6f354d153
+#32 exporting manifest list sha256:44028f1ec074a6527e94db1a40e0b6b8e46064727b4d6bebb2b630b6f354d153 0.0s done
+#32 naming to docker.io/library/ojw2reference1206-backend:latest done
+#32 unpacking to docker.io/library/ojw2reference1206-backend:latest
+#32 unpacking to docker.io/library/ojw2reference1206-backend:latest 0.3s done
+#32 DONE 1.8s
+
+#33 [backend] resolving provenance for metadata file
+#33 DONE 0.0s
+ Image ojw2reference1206-backend Built 
+ Image ojw2reference1206-judge-worker Built 
+ Container ojw2reference1206-mongodb-1 Running 
+ Container ojw2reference1206-rabbitmq-1 Running 
+ Container ojw2reference1206-mysql-1 Running 
+ Container ojw2reference1206-redis-1 Running 
+ Container ojw2reference1206-backend-1 Creating 
+ Container ojw2reference1206-backend-1 Created 
+ Container ojw2reference1206-judge-worker-1 Creating 
+ Container ojw2reference1206-judge-worker-1 Created 
+ Container ojw2reference1206-mysql-1 Waiting 
+ Container ojw2reference1206-rabbitmq-1 Waiting 
+ Container ojw2reference1206-redis-1 Waiting 
+ Container ojw2reference1206-mongodb-1 Waiting 
+ Container ojw2reference1206-rabbitmq-1 Healthy 
+ Container ojw2reference1206-redis-1 Healthy 
+ Container ojw2reference1206-mysql-1 Healthy 
+ Container ojw2reference1206-mongodb-1 Healthy 
+ Container ojw2reference1206-backend-1 Starting 
+ Container ojw2reference1206-backend-1 Started 
+ Container ojw2reference1206-backend-1 Waiting 
+ Container ojw2reference1206-backend-1 Healthy 
+ Container ojw2reference1206-judge-worker-1 Starting 
+ Container ojw2reference1206-judge-worker-1 Started 
+ Container ojw2reference1206-mysql-1 Waiting 
+ Container ojw2reference1206-redis-1 Waiting 
+ Container ojw2reference1206-mongodb-1 Waiting 
+ Container ojw2reference1206-rabbitmq-1 Waiting 
+ Container ojw2reference1206-backend-1 Waiting 
+ Container ojw2reference1206-judge-worker-1 Waiting 
+ Container ojw2reference1206-redis-1 Healthy 
+ Container ojw2reference1206-mysql-1 Healthy 
+ Container ojw2reference1206-judge-worker-1 Healthy 
+ Container ojw2reference1206-backend-1 Healthy 
+ Container ojw2reference1206-rabbitmq-1 Healthy 
+ Container ojw2reference1206-mongodb-1 Healthy 

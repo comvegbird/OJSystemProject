@@ -1,0 +1,48 @@
+{
+  "analysis": {
+    "hypotheses": [
+      {
+        "summary": "代码未读取输入，直接输出固定值 0，未实现两数求和",
+        "evidenceRefs": [
+          "attempt",
+          "problem"
+        ],
+        "verification": "用样例 1 2 自测，期望输出 3；再试 0 0、-1 5 等输入确认读取与计算正确"
+      },
+      {
+        "summary": "可能未掌握用 input().split() 配合 map(int, ...) 解析一行两个整数",
+        "evidenceRefs": [
+          "attempt",
+          "problem"
+        ],
+        "verification": "先单独打印解析出的两个整数，确认读取无误后再求和输出"
+      }
+    ],
+    "practiceFocus": [
+      {
+        "reason": "练习从输入解析整数并计算，避免硬编码输出",
+        "knowledgeRef": "kp-1"
+      }
+    ],
+    "schemaVersion": "1.0",
+    "knowledgeSummaries": [
+      {
+        "summary": "巩固读取一行多个整数并做表达式求和的写法，注意不要输出固定值",
+        "knowledgeRef": "kp-1"
+      }
+    ]
+  },
+  "knowledgeLabels": {
+    "kp-1": "Python 整数输入与表达式计算"
+  },
+  "recommendations": [
+    {
+      "problemId": 2,
+      "title": "判断奇数",
+      "difficulty": 1,
+      "reason": "同样需要读取整数并做表达式判断，可巩固输入解析与计算",
+      "feedback": []
+    }
+  ],
+  "readyAt": "2026-12-06T12:49:33.236"
+}

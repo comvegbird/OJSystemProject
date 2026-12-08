@@ -1,0 +1,980 @@
+> docker compose logs --no-color judge-worker
+judge-worker-1  | 2026-12-06 03:38:45,945 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:38:45,946 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 55106), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:38:46,049 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:38:45,946 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x748d91fcfe60>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x748d91fcfe60> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:38:45,952 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x748d91fcfe60> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:38:45,952 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x748d91fcfe60> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:38:46,049 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 56476), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:38:46,050 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a16bec8b30>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a16bec8b30> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-2  | 2026-12-06 03:38:46,052 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a16bec8b30> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:38:46,052 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a16bec8b30> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:38:45,952 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x748d91fcfe60> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:38:45,952 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:38:45,954 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 03:40:33,994 INFO Completed job=1 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:38:46,052 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a16bec8b30> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:38:46,052 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:40:39,269 INFO Ignored duplicate or stale delivery for job=1 attempt=0
+judge-worker-2  | 2026-12-06 03:38:46,054 INFO Judge worker ready
+judge-worker-2  | 2026-12-06 03:40:23,266 INFO Ignored duplicate or stale delivery for job=1 attempt=0
+judge-worker-1  | 2026-12-06 03:40:40,162 INFO Aborting transport connection: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 55106)>
+judge-worker-2  | 2026-12-06 03:40:40,162 INFO Aborting transport connection: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 56476)>
+judge-worker-2  | 2026-12-06 03:40:40,162 INFO _AsyncTransportBase._initate_abort(): Initiating abrupt asynchronous transport shutdown: state=1; error=None; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 56476)>
+judge-worker-2  | 2026-12-06 03:40:40,162 INFO Deactivating transport: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 56476)>
+judge-worker-2  | 2026-12-06 03:40:40,162 INFO AMQP stack terminated, failed to connect, or aborted: opened=True, error-arg=None; pending-error=ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  | 2026-12-06 03:40:40,162 INFO Stack terminated due to ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  | 2026-12-06 03:40:40,163 INFO Closing transport socket and unlinking: state=3; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 56476)>
+judge-worker-2  | 2026-12-06 03:40:40,163 ERROR Unexpected connection close detected: ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  | 2026-12-06 03:40:40,162 INFO _AsyncTransportBase._initate_abort(): Initiating abrupt asynchronous transport shutdown: state=1; error=None; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 55106)>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 251, in main
+judge-worker-1  | 2026-12-06 03:40:40,162 INFO Deactivating transport: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 55106)>
+judge-worker-2  |     consume(connection)
+judge-worker-2  |   File "/app/worker.py", line 239, in consume
+judge-worker-2  |     channel.start_consuming()
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 1883, in start_consuming
+judge-worker-2  |     self._process_data_events(time_limit=None)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 2044, in _process_data_events
+judge-worker-2  |     self.connection.process_data_events(time_limit=time_limit)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 842, in process_data_events
+judge-worker-2  |     self._flush_output(common_terminator)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 523, in _flush_output
+judge-worker-2  |     raise self._closed_result.value.error
+judge-worker-2  | pika.exceptions.ConnectionClosedByBroker: (320, "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'")
+judge-worker-2  | 2026-12-06 03:40:40,766 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:40:40,766 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 48272)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:40:40,767 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:40:40,767 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:40:40,767 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:40:40,162 INFO AMQP stack terminated, failed to connect, or aborted: opened=True, error-arg=None; pending-error=ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  | 2026-12-06 03:40:40,767 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:40,767 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:40,767 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  | 2026-12-06 03:40:40,162 INFO Stack terminated due to ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-1  | 2026-12-06 03:40:40,162 INFO Closing transport socket and unlinking: state=3; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 55106)>
+judge-worker-1  | 2026-12-06 03:40:40,163 ERROR Unexpected connection close detected: ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 251, in main
+judge-worker-1  |     consume(connection)
+judge-worker-1  |   File "/app/worker.py", line 239, in consume
+judge-worker-1  |     channel.start_consuming()
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 1883, in start_consuming
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |     self._process_data_events(time_limit=None)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 2044, in _process_data_events
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  |     self.connection.process_data_events(time_limit=time_limit)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 842, in process_data_events
+judge-worker-2  | 2026-12-06 03:40:41,338 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  |     self._flush_output(common_terminator)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 523, in _flush_output
+judge-worker-1  |     raise self._closed_result.value.error
+judge-worker-1  | pika.exceptions.ConnectionClosedByBroker: (320, "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'")
+judge-worker-1  | 2026-12-06 03:40:40,797 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:40:40,798 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 36204)>; error=111 (Connection refused)
+judge-worker-1  | 2026-12-06 03:40:40,798 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:40:40,798 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:40:40,798 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:40:40,798 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:40,798 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:40,798 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:40:41,354 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:40:41,354 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 36212)>; error=111 (Connection refused)
+judge-worker-1  | 2026-12-06 03:40:41,354 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:40:41,354 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:40:41,354 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:40:41,354 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:41,354 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:41,354 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | 2026-12-06 03:40:41,338 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 48280)>; error=111 (Connection refused)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  | 2026-12-06 03:40:41,338 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:40:41,338 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:40:50,129 ERROR Address resolution failed: gaierror(-3, 'Temporary failure in name resolution')
+judge-worker-2  | 2026-12-06 03:40:41,338 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:40:50,130 ERROR getaddrinfo failed: gaierror(-3, 'Temporary failure in name resolution').
+judge-worker-1  | 2026-12-06 03:40:50,130 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-3, 'Temporary failure in name resolution'); first exception - None.
+judge-worker-2  | 2026-12-06 03:40:41,338 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:41,338 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:41,338 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  | 2026-12-06 03:40:50,130 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-3, 'Temporary failure in name resolution'); first exception - None
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  | 2026-12-06 03:40:50,130 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-3, 'Temporary failure in name resolution'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:50,130 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-1  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-1  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  | socket.gaierror: [Errno -3] Temporary failure in name resolution
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:40:50,114 ERROR Address resolution failed: gaierror(-3, 'Temporary failure in name resolution')
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  | 2026-12-06 03:40:50,114 ERROR getaddrinfo failed: gaierror(-3, 'Temporary failure in name resolution').
+judge-worker-2  | 2026-12-06 03:40:50,114 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-3, 'Temporary failure in name resolution'); first exception - None.
+judge-worker-2  | 2026-12-06 03:40:50,114 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-3, 'Temporary failure in name resolution'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:50,115 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-3, 'Temporary failure in name resolution'); first exception - None
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  | 2026-12-06 03:40:50,115 ERROR Error in _create_connection().
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-1  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-1  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-1  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-1  | socket.gaierror: [Errno -3] Temporary failure in name resolution
+judge-worker-2  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | 2026-12-06 03:40:55,940 ERROR Address resolution failed: gaierror(-2, 'Name or service not known')
+judge-worker-1  | 2026-12-06 03:40:55,941 ERROR getaddrinfo failed: gaierror(-2, 'Name or service not known').
+judge-worker-2  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-2  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-1  | 2026-12-06 03:40:55,941 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-2, 'Name or service not known'); first exception - None.
+judge-worker-1  | 2026-12-06 03:40:55,941 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-2, 'Name or service not known'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:55,941 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-2, 'Name or service not known'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:55,941 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-1  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-1  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-1  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-1  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | socket.gaierror: [Errno -2] Name or service not known
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  | socket.gaierror: [Errno -3] Temporary failure in name resolution
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-1  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-1  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-1  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-1  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  | socket.gaierror: [Errno -2] Name or service not known
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | 2026-12-06 03:40:57,931 INFO Pika version 1.3.2 connecting to ('172.18.0.8', 5672)
+judge-worker-1  | 2026-12-06 03:40:57,931 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 33974)>; error=111 (Connection refused)
+judge-worker-1  | 2026-12-06 03:40:57,932 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.8', 5672))
+judge-worker-1  | 2026-12-06 03:40:57,932 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:40:57,932 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:40:57,932 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:57,932 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:40:57,932 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-2  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-2  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-2  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | socket.gaierror: [Errno -3] Temporary failure in name resolution
+judge-worker-2  | 2026-12-06 03:40:55,959 ERROR Address resolution failed: gaierror(-2, 'Name or service not known')
+judge-worker-2  | 2026-12-06 03:40:55,959 ERROR getaddrinfo failed: gaierror(-2, 'Name or service not known').
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | 2026-12-06 03:40:55,959 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-2, 'Name or service not known'); first exception - None.
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  | 2026-12-06 03:40:55,959 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-2, 'Name or service not known'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:55,960 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - gaierror(-2, 'Name or service not known'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:55,960 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-1  | 2026-12-06 03:41:01,504 INFO Pika version 1.3.2 connecting to ('172.18.0.8', 5672)
+judge-worker-1  | 2026-12-06 03:41:01,504 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.5', 39116)>; error=111 (Connection refused)
+judge-worker-2  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-1  | 2026-12-06 03:41:01,504 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.8', 5672))
+judge-worker-2  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | 2026-12-06 03:41:01,504 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:41:01,504 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:41:01,504 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:01,504 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:01,504 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-2  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-1  |     main()
+judge-worker-2  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | socket.gaierror: [Errno -2] Name or service not known
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  | 2026-12-06 03:41:08,320 INFO Pika version 1.3.2 connecting to ('172.18.0.8', 5672)
+judge-worker-1  | 2026-12-06 03:41:08,320 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 45450), raddr=('172.18.0.8', 5672)>
+judge-worker-1  | 2026-12-06 03:41:08,321 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dfeb3891550>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dfeb3891550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:41:08,324 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dfeb3891550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:41:08,324 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dfeb3891550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:41:08,324 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dfeb3891550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:41:08,324 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:41:08,325 INFO Judge worker ready
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | 2026-12-06 03:41:43,194 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/utils/selector_ioloop_adapter.py", line 565, in _resolve
+judge-worker-2  |     result = socket.getaddrinfo(self._host, self._port, self._family,
+judge-worker-2  |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/socket.py", line 978, in getaddrinfo
+judge-worker-2  |     for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+judge-worker-2  |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | socket.gaierror: [Errno -2] Name or service not known
+judge-worker-1  | 2026-12-06 03:41:43,194 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 37972)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:40:57,919 INFO Pika version 1.3.2 connecting to ('172.18.0.8', 5672)
+judge-worker-2  | 2026-12-06 03:40:57,920 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.5', 39100)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:40:57,920 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.8', 5672))
+judge-worker-1  | 2026-12-06 03:41:43,194 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:41:43,194 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:41:43,194 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:41:43,194 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:43,194 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:57,920 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:40:57,920 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:40:57,920 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:57,920 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:40:57,920 ERROR Error in _create_connection().
+judge-worker-1  | 2026-12-06 03:41:43,194 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:41:01,528 INFO Pika version 1.3.2 connecting to ('172.18.0.8', 5672)
+judge-worker-2  | 2026-12-06 03:41:01,528 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 33976)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:41:01,528 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.8', 5672))
+judge-worker-2  | 2026-12-06 03:41:01,528 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:41:01,528 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:41:01,528 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:01,528 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:01,528 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  | 2026-12-06 03:41:08,289 INFO Pika version 1.3.2 connecting to ('172.18.0.8', 5672)
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  | 2026-12-06 03:41:08,289 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.5', 49638), raddr=('172.18.0.8', 5672)>
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:41:43,758 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:41:43,758 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 37982)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:41:08,290 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x74bf1d01acf0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x74bf1d01acf0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:41:43,758 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:41:43,758 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:41:43,759 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:41:08,293 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x74bf1d01acf0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:41:43,759 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:08,293 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x74bf1d01acf0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:41:08,293 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x74bf1d01acf0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:41:08,294 INFO Created channel=1
+judge-worker-2  | 2026-12-06 03:41:08,295 INFO Judge worker ready
+judge-worker-2  | 2026-12-06 03:41:10,073 INFO Completed job=2 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:41:21,263 INFO Completed job=3 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:41:43,418 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:41:43,759 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:43,759 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-2  | 2026-12-06 03:41:43,418 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 53528)>; error=111 (Connection refused)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-2  | 2026-12-06 03:41:43,418 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:41:43,418 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:41:43,418 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:41:43,418 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:43,418 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  | 2026-12-06 03:41:43,418 ERROR Error in _create_connection().
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:41:44,373 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:41:44,373 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 37984)>; error=111 (Connection refused)
+judge-worker-1  | 2026-12-06 03:41:44,374 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:41:44,374 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:41:44,374 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:41:44,374 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:44,374 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:44,374 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  | 2026-12-06 03:41:45,133 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  | 2026-12-06 03:41:45,133 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 38000)>; error=111 (Connection refused)
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | 2026-12-06 03:41:45,134 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:41:45,134 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:41:43,981 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:41:43,981 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 53538)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:41:43,981 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:41:45,134 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:41:45,134 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:45,134 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:41:45,134 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-2  | 2026-12-06 03:41:43,981 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:41:43,981 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:41:43,981 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:43,982 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:43,982 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:41:44,545 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:41:46,251 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:41:46,252 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 38012), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:41:44,545 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 53554)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:41:44,545 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:41:44,545 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:41:44,545 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:41:44,546 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:44,546 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:44,546 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:41:46,252 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x79c7e9ceffb0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x79c7e9ceffb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:41:46,255 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x79c7e9ceffb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:41:46,255 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x79c7e9ceffb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:41:46,255 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x79c7e9ceffb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:41:46,255 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:41:46,256 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 03:41:48,039 INFO Completed job=4 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:42:00,236 INFO Aborting transport connection: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 38012)>
+judge-worker-1  | 2026-12-06 03:42:00,237 INFO _AsyncTransportBase._initate_abort(): Initiating abrupt asynchronous transport shutdown: state=1; error=None; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 38012)>
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-1  | 2026-12-06 03:42:00,238 INFO Deactivating transport: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 38012)>
+judge-worker-1  | 2026-12-06 03:42:00,238 INFO AMQP stack terminated, failed to connect, or aborted: opened=True, error-arg=None; pending-error=ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-1  | 2026-12-06 03:42:00,239 INFO Stack terminated due to ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-1  | 2026-12-06 03:42:00,239 INFO Closing transport socket and unlinking: state=3; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 38012)>
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-1  | 2026-12-06 03:42:00,240 ERROR Unexpected connection close detected: ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | 2026-12-06 03:42:06,686 INFO Completed job=5 attempt=0 verdict=AC
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  | 2026-12-06 03:42:06,687 INFO Broker connection closed before delivery acknowledgement
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     main()
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:41:45,296 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:41:45,297 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 53560)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:41:45,297 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  |   File "/app/worker.py", line 251, in main
+judge-worker-2  | 2026-12-06 03:41:45,297 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:41:45,297 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:41:45,297 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:45,297 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:41:45,297 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     consume(connection)
+judge-worker-1  |   File "/app/worker.py", line 239, in consume
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  |     channel.start_consuming()
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 1883, in start_consuming
+judge-worker-1  |     self._process_data_events(time_limit=None)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 2044, in _process_data_events
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     self.connection.process_data_events(time_limit=time_limit)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 842, in process_data_events
+judge-worker-1  |     self._flush_output(common_terminator)
+judge-worker-2  |     main()
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 523, in _flush_output
+judge-worker-1  |     raise self._closed_result.value.error
+judge-worker-1  | pika.exceptions.ConnectionClosedByBroker: (320, "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'")
+judge-worker-1  | 2026-12-06 03:42:07,239 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:42:07,239 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 48644)>; error=111 (Connection refused)
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  | 2026-12-06 03:42:07,239 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:42:07,240 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:42:07,240 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:42:07,240 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:07,240 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:07,240 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:42:07,816 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:42:07,817 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 48656)>; error=111 (Connection refused)
+judge-worker-1  | 2026-12-06 03:42:07,817 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:42:07,817 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:42:07,817 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:42:07,817 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:07,817 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:07,817 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:41:46,436 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:41:46,437 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 59902), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:41:46,437 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7a4d7769bfb0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7a4d7769bfb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-2  | 2026-12-06 03:41:46,440 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7a4d7769bfb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:41:46,441 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7a4d7769bfb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:41:46,441 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7a4d7769bfb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:41:46,441 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:42:08,581 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:41:46,442 INFO Judge worker ready
+judge-worker-2  | 2026-12-06 03:42:00,237 INFO Aborting transport connection: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 59902)>
+judge-worker-2  | 2026-12-06 03:42:00,237 INFO _AsyncTransportBase._initate_abort(): Initiating abrupt asynchronous transport shutdown: state=1; error=None; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 59902)>
+judge-worker-2  | 2026-12-06 03:42:00,237 INFO Deactivating transport: state=1; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 59902)>
+judge-worker-2  | 2026-12-06 03:42:00,237 INFO AMQP stack terminated, failed to connect, or aborted: opened=True, error-arg=None; pending-error=ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  | 2026-12-06 03:42:00,237 INFO Stack terminated due to ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-1  | 2026-12-06 03:42:08,581 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 48672)>; error=111 (Connection refused)
+judge-worker-1  | 2026-12-06 03:42:08,581 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:42:08,581 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:42:08,581 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:42:08,581 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:08,581 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:00,237 INFO Closing transport socket and unlinking: state=3; <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 59902)>
+judge-worker-1  | 2026-12-06 03:42:08,581 ERROR Error in _create_connection().
+judge-worker-2  | 2026-12-06 03:42:00,237 ERROR Unexpected connection close detected: ConnectionClosedByBroker: (320) "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'"
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-1  |     main()
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |   File "/app/worker.py", line 251, in main
+judge-worker-2  |     consume(connection)
+judge-worker-2  |   File "/app/worker.py", line 239, in consume
+judge-worker-2  |     channel.start_consuming()
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 1883, in start_consuming
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |     self._process_data_events(time_limit=None)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:42:09,734 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 2044, in _process_data_events
+judge-worker-2  |     self.connection.process_data_events(time_limit=time_limit)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 842, in process_data_events
+judge-worker-2  |     self._flush_output(common_terminator)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 523, in _flush_output
+judge-worker-2  |     raise self._closed_result.value.error
+judge-worker-2  | pika.exceptions.ConnectionClosedByBroker: (320, "CONNECTION_FORCED - broker forced connection closure with reason 'shutdown'")
+judge-worker-2  | 2026-12-06 03:42:01,533 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:01,533 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 52182)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:42:01,533 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-1  | 2026-12-06 03:42:09,735 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 49338)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:42:01,533 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:42:01,533 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:42:01,533 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:01,533 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:09,735 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:42:01,533 ERROR Error in _create_connection().
+judge-worker-1  | 2026-12-06 03:42:09,735 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-1  | 2026-12-06 03:42:09,735 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-1  | 2026-12-06 03:42:09,735 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:09,735 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-1  | 2026-12-06 03:42:09,735 ERROR Error in _create_connection().
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     main()
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-1  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-1  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-1  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-1  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-1  | pika.exceptions.AMQPConnectionError
+judge-worker-1  | 2026-12-06 03:42:11,687 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:42:11,687 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 48690), raddr=('172.18.0.5', 5672)>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-1  | 2026-12-06 03:42:11,688 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7ab6f90d1520>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7ab6f90d1520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:42:11,690 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7ab6f90d1520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:42:11,690 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7ab6f90d1520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:42:11,690 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7ab6f90d1520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:42:11,691 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:42:11,692 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 03:42:11,698 INFO Ignored duplicate or stale delivery for job=5 attempt=0
+judge-worker-1  | 2026-12-06 03:42:39,309 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:42:39,310 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 59850), raddr=('172.18.0.5', 5672)>
+judge-worker-1  | 2026-12-06 03:42:39,310 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7aec55d97fb0>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7aec55d97fb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:42:39,314 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7aec55d97fb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:42:39,314 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7aec55d97fb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:42:39,314 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7aec55d97fb0> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:42:39,314 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:42:39,316 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 03:42:41,030 INFO Completed job=6 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:42:50,284 INFO Completed job=7 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:43:13,000 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:43:13,000 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 49448), raddr=('172.18.0.5', 5672)>
+judge-worker-1  | 2026-12-06 03:43:13,001 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f0c760ad760>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f0c760ad760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:43:13,004 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f0c760ad760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:43:13,004 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f0c760ad760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:43:13,004 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7f0c760ad760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:43:13,004 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:43:13,005 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 03:43:15,336 INFO Completed job=8 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:44:31,842 INFO Completed job=9 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:45:29,468 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-1  | 2026-12-06 03:45:29,469 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 40142), raddr=('172.18.0.5', 5672)>
+judge-worker-1  | 2026-12-06 03:45:29,469 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7126a13d9760>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7126a13d9760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-1  | 2026-12-06 03:45:29,472 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7126a13d9760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:45:29,472 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7126a13d9760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:45:29,472 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7126a13d9760> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-1  | 2026-12-06 03:45:29,472 INFO Created channel=1
+judge-worker-1  | 2026-12-06 03:45:29,474 INFO Judge worker ready
+judge-worker-1  | 2026-12-06 03:45:29,479 INFO Ignored duplicate or stale delivery for job=10 attempt=0
+judge-worker-1  | 2026-12-06 03:45:42,885 INFO Completed job=10 attempt=1 verdict=AC
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:42:02,116 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:02,116 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 52196)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:42:02,116 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:42:02,116 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:42:02,116 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:42:02,116 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:02,117 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:02,117 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:42:02,893 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:02,894 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 52212)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:42:02,894 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:42:02,894 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:42:02,894 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:42:02,894 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:02,894 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:02,894 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:42:04,025 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:04,025 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 52218)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:42:04,025 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:42:04,026 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:42:04,026 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:42:04,026 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:04,026 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:04,026 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:42:06,041 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:06,041 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 52224)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:42:06,041 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:42:06,041 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:42:06,042 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:42:06,042 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:06,042 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:06,042 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:42:09,574 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:09,575 ERROR Socket failed to connect: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.7', 48680)>; error=111 (Connection refused)
+judge-worker-2  | 2026-12-06 03:42:09,575 ERROR TCP Connection attempt failed: ConnectionRefusedError(111, 'Connection refused'); dest=(<AddressFamily.AF_INET: 2>, <SocketKind.SOCK_STREAM: 1>, 6, '', ('172.18.0.5', 5672))
+judge-worker-2  | 2026-12-06 03:42:09,575 ERROR AMQPConnector - reporting failure: AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused')
+judge-worker-2  | 2026-12-06 03:42:09,575 ERROR AMQP connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None.
+judge-worker-2  | 2026-12-06 03:42:09,575 ERROR AMQPConnectionWorkflow - reporting failure: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:09,575 ERROR Connection workflow failed: AMQPConnectionWorkflowFailed: 1 exceptions in all; last exception - AMQPConnectorSocketConnectError: ConnectionRefusedError(111, 'Connection refused'); first exception - None
+judge-worker-2  | 2026-12-06 03:42:09,575 ERROR Error in _create_connection().
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/app/worker.py", line 255, in <module>
+judge-worker-2  |     main()
+judge-worker-2  |   File "/app/worker.py", line 250, in main
+judge-worker-2  |     with pika.BlockingConnection(parameters) as connection:
+judge-worker-2  |          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 360, in __init__
+judge-worker-2  |     self._impl = self._create_connection(parameters, _impl_class)
+judge-worker-2  |                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/pika/adapters/blocking_connection.py", line 451, in _create_connection
+judge-worker-2  |     raise self._reap_last_connection_workflow_error(error)
+judge-worker-2  | pika.exceptions.AMQPConnectionError
+judge-worker-2  | 2026-12-06 03:42:16,287 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:16,288 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 49340), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:42:16,288 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7e21fd931520>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7e21fd931520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-2  | 2026-12-06 03:42:16,291 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7e21fd931520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:42:16,291 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7e21fd931520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:42:16,291 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7e21fd931520> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:42:16,291 INFO Created channel=1
+judge-worker-2  | 2026-12-06 03:42:16,292 INFO Judge worker ready
+judge-worker-2  | 2026-12-06 03:42:39,517 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:42:39,517 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 48688), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:42:39,517 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a63fe45550>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a63fe45550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-2  | 2026-12-06 03:42:39,522 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a63fe45550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:42:39,522 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a63fe45550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:42:39,522 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x70a63fe45550> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:42:39,522 INFO Created channel=1
+judge-worker-2  | 2026-12-06 03:42:39,524 INFO Judge worker ready
+judge-worker-2  | 2026-12-06 03:43:13,197 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:43:13,197 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 56884), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:43:13,198 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7742dbfea900>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7742dbfea900> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-2  | 2026-12-06 03:43:13,200 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7742dbfea900> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:43:13,200 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7742dbfea900> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:43:13,200 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7742dbfea900> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:43:13,200 INFO Created channel=1
+judge-worker-2  | 2026-12-06 03:43:13,202 INFO Judge worker ready
+judge-worker-2  | 2026-12-06 03:45:29,688 INFO Pika version 1.3.2 connecting to ('172.18.0.5', 5672)
+judge-worker-2  | 2026-12-06 03:45:29,689 INFO Socket connected: <socket.socket fd=6, family=2, type=1, proto=6, laddr=('172.18.0.8', 46064), raddr=('172.18.0.5', 5672)>
+judge-worker-2  | 2026-12-06 03:45:29,689 INFO Streaming transport linked up: (<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dc195d04560>, _StreamingProtocolShim: <SelectConnection PROTOCOL transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dc195d04560> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>).
+judge-worker-2  | 2026-12-06 03:45:29,692 INFO AMQPConnector - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dc195d04560> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:45:29,692 INFO AMQPConnectionWorkflow - reporting success: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dc195d04560> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:45:29,692 INFO Connection workflow succeeded: <SelectConnection OPEN transport=<pika.adapters.utils.io_services_utils._AsyncPlaintextTransport object at 0x7dc195d04560> params=<ConnectionParameters host=rabbitmq port=5672 virtual_host=/ ssl=False>>
+judge-worker-2  | 2026-12-06 03:45:29,692 INFO Created channel=1
+judge-worker-2  | 2026-12-06 03:45:29,693 INFO Judge worker ready

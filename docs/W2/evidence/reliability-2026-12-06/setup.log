@@ -1,0 +1,207 @@
+$env:COMPOSE_PROJECT_NAME=ojw2reliability1206
+$env:COMPOSE_FILE=docker-compose.yml;deploy/compose.w2-reliability.yml
+$env:JUDGE_LEASE_SECONDS=30
+$env:JUDGE_RECOVERY_POLL_MS=1000
+> docker info --format engine
+> docker compose ls --all
+Server=29.10.1 Kernel=6.18.58.1-microsoft-standard-WSL2 CPUs=32 MemBytes=8157061120 Cgroup=2
+NAME                STATUS              CONFIG FILES
+> docker image inspect python:3.12.12-slim-bookworm --format {{.Id}}
+sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+> docker compose --env-file .env.example --progress plain up -d --build --scale judge-worker=2 --wait --wait-timeout 180
+ Image ojw2reliability1206-judge-worker Building 
+ Image ojw2reliability1206-backend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.16kB 0.0s done
+#1 DONE 0.0s
+
+#2 [judge-worker internal] load build definition from Dockerfile
+#2 transferring dockerfile: 236B 0.5s done
+#2 DONE 0.6s
+
+#3 [backend internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.07kB 0.5s done
+#3 DONE 0.6s
+
+#4 [judge-worker internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#4 DONE 0.0s
+
+#5 [backend internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#5 ...
+
+#6 [judge-worker internal] load .dockerignore
+#6 transferring context: 2B done
+#6 DONE 0.0s
+
+#7 [judge-worker internal] load build context
+#7 transferring context: 61B done
+#7 DONE 0.0s
+
+#8 [judge-worker 1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#8 resolve docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c 0.0s done
+#8 DONE 0.0s
+
+#9 [judge-worker 2/4] RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
+#9 CACHED
+
+#10 [judge-worker 3/4] WORKDIR /app
+#10 CACHED
+
+#11 [judge-worker 4/4] COPY worker.py sandbox.py /app/
+#11 CACHED
+
+#12 [judge-worker] exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:8bc1233e86c7ceeb722051a5be7241baf668bf779d7172b447a6e1436fe53064 0.0s done
+#12 exporting config sha256:17ffd97184f3682e52cd621cdf1cf337224b3023d0015cd03b428ee0c0ca4d8b 0.0s done
+#12 exporting attestation manifest sha256:7b4dfa8b74c5b6a476acf33ca606b0b53ca42376812c295114a2174db2e9b1a4 0.0s done
+#12 exporting manifest list sha256:c9a1504215b567bab95c6780063ba8eddc42c62d6eddb5b081eb76bd13c98c9c 0.0s done
+#12 naming to docker.io/library/ojw2reliability1206-judge-worker:latest
+#12 naming to docker.io/library/ojw2reliability1206-judge-worker:latest done
+#12 unpacking to docker.io/library/ojw2reliability1206-judge-worker:latest 0.0s done
+#12 DONE 0.2s
+
+#13 [backend internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#13 ...
+
+#14 [judge-worker] resolving provenance for metadata file
+#14 DONE 0.0s
+
+#5 [backend internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#5 ...
+
+#15 [auth] library/eclipse-temurin:pull token for registry-1.docker.io
+#15 DONE 0.0s
+
+#16 [auth] library/maven:pull token for registry-1.docker.io
+#16 DONE 0.0s
+
+#13 [backend internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#13 ...
+
+#5 [backend internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#5 DONE 2.5s
+
+#13 [backend internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#13 DONE 2.5s
+
+#17 [backend internal] load build context
+#17 transferring context: 5.64kB done
+#17 DONE 0.0s
+
+#18 [backend source 1/6] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#18 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.1s done
+#18 DONE 0.1s
+
+#19 [backend stage-3 1/6] FROM docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443
+#19 resolve docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 0.1s done
+#19 DONE 0.1s
+
+#20 [backend stage-3 5/6] COPY frontend/student /app/frontend/student
+#20 CACHED
+
+#21 [backend source 3/6] COPY backend/pom.xml .
+#21 CACHED
+
+#22 [backend stage-3 2/6] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#22 CACHED
+
+#23 [backend source 5/6] RUN mvn -q -s .mvn/settings.xml -Pintegration -DskipTests dependency:go-offline
+#23 CACHED
+
+#24 [backend source 6/6] COPY backend/src ./src
+#24 CACHED
+
+#25 [backend stage-3 3/6] WORKDIR /app
+#25 CACHED
+
+#26 [backend source 4/6] COPY backend/.mvn .mvn
+#26 CACHED
+
+#27 [backend build 1/1] RUN mvn -q -s .mvn/settings.xml -DskipTests package
+#27 CACHED
+
+#28 [backend source 2/6] WORKDIR /build
+#28 CACHED
+
+#29 [backend stage-3 4/6] COPY --from=build /build/target/oj-system-0.2.0-SNAPSHOT.jar /app/app.jar
+#29 CACHED
+
+#30 [backend stage-3 6/6] COPY frontend/shared /app/frontend/shared
+#30 CACHED
+
+#31 [backend] exporting to image
+#31 exporting layers done
+#31 exporting manifest sha256:2665e15e2fd51d43a1508a412e817745e605da32080d2fce25a7d3cb6e7679d9 0.0s done
+#31 exporting config sha256:92ea6082d1877b9ef74b91d98d1791a227ff1b9ce2c18c0b8b410fb3f529737c 0.0s done
+#31 exporting attestation manifest sha256:7cd74134c7a2a601c0639ae0a2eeb056770fd5b33b7a9d1ba15d7522ed42b3c4
+#31 exporting attestation manifest sha256:7cd74134c7a2a601c0639ae0a2eeb056770fd5b33b7a9d1ba15d7522ed42b3c4 0.0s done
+#31 exporting manifest list sha256:1e34837fe90633d48e2179afe65029976ba074bbf0eb017fd149efa008d7cbf7 0.0s done
+#31 naming to docker.io/library/ojw2reliability1206-backend:latest done
+#31 unpacking to docker.io/library/ojw2reliability1206-backend:latest 0.0s done
+#31 DONE 0.2s
+
+#32 [backend] resolving provenance for metadata file
+#32 DONE 0.0s
+ Image ojw2reliability1206-backend Built 
+ Image ojw2reliability1206-judge-worker Built 
+ Volume ojw2reliability1206_rabbit-data Creating 
+ Volume ojw2reliability1206_mysql-data Creating 
+ Network ojw2reliability1206_default Creating 
+ Volume ojw2reliability1206_mongo-data Creating 
+ Volume ojw2reliability1206_rabbit-data Created 
+ Volume ojw2reliability1206_mongo-data Created 
+ Volume ojw2reliability1206_mysql-data Created 
+ Network ojw2reliability1206_default Created 
+ Container ojw2reliability1206-mysql-1 Creating 
+ Container ojw2reliability1206-redis-1 Creating 
+ Container ojw2reliability1206-rabbitmq-1 Creating 
+ Container ojw2reliability1206-mongodb-1 Creating 
+ Container ojw2reliability1206-mysql-1 Created 
+ Container ojw2reliability1206-mongodb-1 Created 
+ Container ojw2reliability1206-rabbitmq-1 Created 
+ Container ojw2reliability1206-redis-1 Created 
+ Container ojw2reliability1206-backend-1 Creating 
+ Container ojw2reliability1206-backend-1 Created 
+ Container ojw2reliability1206-judge-worker-2 Creating 
+ Container ojw2reliability1206-judge-worker-1 Creating 
+ Container ojw2reliability1206-judge-worker-1 Created 
+ Container ojw2reliability1206-judge-worker-2 Created 
+ Container ojw2reliability1206-redis-1 Starting 
+ Container ojw2reliability1206-mysql-1 Starting 
+ Container ojw2reliability1206-mongodb-1 Starting 
+ Container ojw2reliability1206-rabbitmq-1 Starting 
+ Container ojw2reliability1206-mongodb-1 Started 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Started 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-redis-1 Started 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-rabbitmq-1 Started 
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-backend-1 Starting 
+ Container ojw2reliability1206-backend-1 Started 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+ Container ojw2reliability1206-judge-worker-1 Starting 
+ Container ojw2reliability1206-judge-worker-1 Started 
+ Container ojw2reliability1206-judge-worker-2 Starting 
+ Container ojw2reliability1206-judge-worker-2 Started 
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-judge-worker-2 Waiting 
+ Container ojw2reliability1206-judge-worker-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-backend-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-judge-worker-2 Healthy 
+ Container ojw2reliability1206-judge-worker-1 Healthy 

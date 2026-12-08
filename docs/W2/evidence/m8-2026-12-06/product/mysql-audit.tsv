@@ -1,0 +1,9 @@
+id	submission_id	provider	model	input_tokens	cached_input_tokens	output_tokens	duration_ms	status	estimated_usd
+1	7	deepseek	deepseek-flash	743	128	306	1708	SUCCESS	0.000552468
+2	9	deepseek	deepseek-flash	651	128	296	1399	SUCCESS	0.000512868
+3	11	deepseek	deepseek-flash	728	128	260	1316	SUCCESS	0.000492768
+4	13	deepseek	deepseek-flash	720	128	277	1546	SUCCESS	0.000510768
+5	15	deepseek	deepseek-flash	649	128	283	1363	SUCCESS	0.000496668
+6	17	deepseek	deepseek-flash	837	128	259	1280	SUCCESS	0.000524268
+scope	attempts
+real	6

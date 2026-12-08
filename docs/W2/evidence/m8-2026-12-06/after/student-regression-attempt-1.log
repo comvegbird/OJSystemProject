@@ -1,0 +1,37 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108"}
+Middleware {'status': 'UP', 'database': 'UP', 'redis': 'UP', 'mongodb': 'UP', 'rabbitmq': 'UP'}
+PASS browser course/class/assignment overview and two real knowledge-point filters
+PASS browser closed assignment and real private-class/draft/submission authorization
+PASS browser PENDING → RUNNING → AC, navigation cancels polling, refresh resumes, final stops polling; real public MongoDB diagnostic submission=32 assignment=10
+Traceback (most recent call last):
+  File "<stdin>", line 9, in <module>
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage5.py", line 184, in check_normal
+    page.get_by_label('状态').select_option('AC')
+  File "D:\Programs\Python312\Lib\site-packages\playwright\sync_api\_generated.py", line 13201, in select_option
+    self._sync(
+  File "D:\Programs\Python312\Lib\site-packages\playwright\_impl\_sync_base.py", line 124, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\site-packages\playwright\_impl\locator.py", line 779, in select_option
+    return await self._frame.select_option(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\site-packages\playwright\_impl\frame.py", line 1051, in select_option
+    await self._channel.selectOption(
+  File "D:\Programs\Python312\Lib\site-packages\playwright\_impl\channel_owner.py", line 398, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\site-packages\playwright\_impl\channel_owner.py", line 387, in finish
+    raise e from None
+  File "D:\Programs\Python312\Lib\site-packages\playwright\_impl\channel_owner.py", line 352, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\site-packages\playwright\_impl\utils\zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Locator.select_option: Error: strict mode violation: get_by_label("状态") resolved to 2 elements:
+    1) <select name="status">…</select> aka get_by_label("状态全部状态PENDING · 等待判题RUNNING")
+    2) <div tabindex="0" role="region" class="table-wrap" aria-label="提交编号、题目、提交来源、状态、提交时间">…</div> aka get_by_role("region", name="提交编号、题目、提交来源、状态、提交时间")
+
+Call log:
+  - waiting for get_by_label("状态")
+

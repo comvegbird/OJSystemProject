@@ -1,0 +1,42 @@
+{
+  "state": "READY",
+  "available": true,
+  "analysis": {
+    "hypotheses": [
+      {
+        "summary": "一维 0-1 背包的容量循环方向写反，正序更新会让同一物品被重复使用，等价于完全背包，导致答案偏大。",
+        "evidenceRefs": [
+          "attempt",
+          "sample-1"
+        ],
+        "verification": "用两件物品如 (2,3)、(3,4)、容量 4 手算，正序会得到 6 而正确为 4；把内层改为 range(capacity, weight-1, -1) 后重测。"
+      }
+    ],
+    "practiceFocus": [
+      {
+        "reason": "对比正序与倒序循环在小样例上的 dp 变化，理解为何倒序对应每件物品至多选一次。",
+        "knowledgeRef": "kp-1"
+      }
+    ],
+    "schemaVersion": "1.0",
+    "knowledgeSummaries": [
+      {
+        "summary": "一维 0-1 背包必须倒序枚举容量，保证 dp[c-weight] 来自上一轮物品，避免同一物品被多次选取。",
+        "knowledgeRef": "kp-1"
+      }
+    ]
+  },
+  "knowledgeLabels": {
+    "kp-1": "0-1 背包一维压缩与倒序容量"
+  },
+  "recommendations": [
+    {
+      "problemId": 10,
+      "title": "每种砝码一枚能否恰好称重 90c4f",
+      "difficulty": 3,
+      "reason": "同样使用一维 0-1 背包的倒序容量更新，可巩固每件物品至多选一次的处理。",
+      "feedback": []
+    }
+  ],
+  "readyAt": "2026-12-06T13:10:18.714"
+}

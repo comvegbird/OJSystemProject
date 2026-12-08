@@ -1,0 +1,9 @@
+services:
+  backend:
+    image: ${COMPOSE_PROJECT_NAME}-probe:latest
+    environment:
+      W2_OUTBOX_PAUSE: ${W2_OUTBOX_PAUSE:-}
+      W2_OUTBOX_EVENT: ${W2_OUTBOX_EVENT:-}
+  judge-worker:
+    environment:
+      JUDGE_PROFILE: '1'

@@ -1,0 +1,123 @@
+judge-worker-2  | 2026-12-06 03:59:06,258 INFO Completed job=78 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:08,392 INFO Completed job=76 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:10,688 INFO Completed job=73 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:12,908 INFO Completed job=72 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:12,964 WARNING Judge API failed for job=80 with HTTP 404
+judge-worker-2  | 2026-12-06 03:59:15,210 INFO Completed job=81 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:17,379 INFO Completed job=85 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:19,266 WARNING Could not clean expired judge sandboxes
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 275, in _raise_for_status
+judge-worker-1  | 2026-12-06 03:59:06,151 INFO Completed job=75 attempt=0 verdict=AC
+judge-worker-2  |     response.raise_for_status()
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/requests/models.py", line 1024, in raise_for_status
+judge-worker-2  |     raise HTTPError(http_error_msg, response=self)
+judge-worker-2  | requests.exceptions.HTTPError: 404 Client Error: Not Found for url: http+docker://localhost/v1.57/containers/25d38f64ed0481114f00ee7b0684d3c4a862bdd164bbc9b88f0779a616ba41bd/json
+judge-worker-2  | 
+judge-worker-2  | The above exception was the direct cause of the following exception:
+judge-worker-1  | 2026-12-06 03:59:08,431 INFO Completed job=79 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:10,682 INFO Completed job=77 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:12,990 INFO Completed job=74 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:15,180 INFO Completed job=82 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:17,217 INFO Completed job=83 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:19,282 INFO Completed job=84 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:21,333 INFO Completed job=86 attempt=0 verdict=AC
+judge-worker-2  | 
+judge-worker-1  | 2026-12-06 03:59:23,510 INFO Completed job=89 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:25,690 INFO Completed job=91 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:27,782 INFO Completed job=93 attempt=0 verdict=AC
+judge-worker-2  | Traceback (most recent call last):
+judge-worker-1  | 2026-12-06 03:59:29,831 INFO Completed job=99 attempt=0 verdict=AC
+judge-worker-2  |   File "/app/worker.py", line 66, in reap_sandboxes
+judge-worker-1  | 2026-12-06 03:59:31,898 INFO Completed job=96 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:34,115 INFO Completed job=101 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:36,866 INFO Completed job=97 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:38,947 INFO Completed job=103 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:41,065 INFO Completed job=107 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:43,221 INFO Completed job=105 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:45,287 INFO Completed job=112 attempt=0 verdict=AC
+judge-worker-2  |     clean_expired_sandboxes(client)
+judge-worker-2  |   File "/app/worker.py", line 56, in clean_expired_sandboxes
+judge-worker-2  |     for container in client.containers.list(all=True, filters={'label': f'{SCOPE_LABEL}={SANDBOX_SCOPE}'}):
+judge-worker-2  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/models/containers.py", line 1018, in list
+judge-worker-2  |     containers.append(self.get(r['Id']))
+judge-worker-2  |                       ^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/models/containers.py", line 954, in get
+judge-worker-2  |     resp = self.client.api.inspect_container(container_id)
+judge-worker-2  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/utils/decorators.py", line 19, in wrapped
+judge-worker-2  |     return f(self, resource_id, *args, **kwargs)
+judge-worker-2  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/api/container.py", line 793, in inspect_container
+judge-worker-1  | 2026-12-06 03:59:47,419 INFO Completed job=111 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:49,461 INFO Completed job=113 attempt=0 verdict=AC
+judge-worker-2  |     return self._result(
+judge-worker-2  |            ^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 281, in _result
+judge-worker-2  |     self._raise_for_status(response)
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 277, in _raise_for_status
+judge-worker-2  |     raise create_api_error_from_http_exception(e) from e
+judge-worker-2  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-2  |   File "/usr/local/lib/python3.12/site-packages/docker/errors.py", line 39, in create_api_error_from_http_exception
+judge-worker-2  |     raise cls(e, response=response, explanation=explanation) from e
+judge-worker-2  | docker.errors.NotFound: 404 Client Error for http+docker://localhost/v1.57/containers/25d38f64ed0481114f00ee7b0684d3c4a862bdd164bbc9b88f0779a616ba41bd/json: Not Found ("No such container: 25d38f64ed0481114f00ee7b0684d3c4a862bdd164bbc9b88f0779a616ba41bd")
+judge-worker-1  | 2026-12-06 03:59:49,996 WARNING Could not clean expired judge sandboxes
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-2  | 2026-12-06 03:59:19,457 INFO Completed job=87 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:21,571 INFO Completed job=88 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:23,680 INFO Completed job=90 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:25,848 INFO Completed job=92 attempt=0 verdict=AC
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 275, in _raise_for_status
+judge-worker-2  | 2026-12-06 03:59:27,964 INFO Completed job=94 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:30,103 INFO Completed job=98 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:32,321 INFO Completed job=100 attempt=0 verdict=AC
+judge-worker-1  |     response.raise_for_status()
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/requests/models.py", line 1024, in raise_for_status
+judge-worker-2  | 2026-12-06 03:59:34,572 INFO Completed job=95 attempt=0 verdict=AC
+judge-worker-1  |     raise HTTPError(http_error_msg, response=self)
+judge-worker-2  | 2026-12-06 03:59:37,271 INFO Completed job=102 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:39,354 INFO Completed job=104 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:41,536 INFO Completed job=108 attempt=0 verdict=AC
+judge-worker-1  | requests.exceptions.HTTPError: 404 Client Error: Not Found for url: http+docker://localhost/v1.57/containers/db5bc36e1e33925cd6f40e7a2940b6f8fce2fe5b25c339bd5218efe1a2f99aa8/json
+judge-worker-1  | 
+judge-worker-1  | The above exception was the direct cause of the following exception:
+judge-worker-1  | 
+judge-worker-2  | 2026-12-06 03:59:43,613 INFO Completed job=106 attempt=0 verdict=AC
+judge-worker-1  | Traceback (most recent call last):
+judge-worker-1  |   File "/app/worker.py", line 66, in reap_sandboxes
+judge-worker-1  |     clean_expired_sandboxes(client)
+judge-worker-2  | 2026-12-06 03:59:45,677 INFO Completed job=110 attempt=0 verdict=AC
+judge-worker-1  |   File "/app/worker.py", line 56, in clean_expired_sandboxes
+judge-worker-1  |     for container in client.containers.list(all=True, filters={'label': f'{SCOPE_LABEL}={SANDBOX_SCOPE}'}):
+judge-worker-1  |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/models/containers.py", line 1018, in list
+judge-worker-1  |     containers.append(self.get(r['Id']))
+judge-worker-1  |                       ^^^^^^^^^^^^^^^^^
+judge-worker-2  | 2026-12-06 03:59:47,868 INFO Completed job=109 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:49,932 INFO Completed job=114 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:52,075 INFO Completed job=117 attempt=0 verdict=AC
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/models/containers.py", line 954, in get
+judge-worker-2  | 2026-12-06 03:59:54,228 INFO Completed job=118 attempt=0 verdict=AC
+judge-worker-1  |     resp = self.client.api.inspect_container(container_id)
+judge-worker-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/utils/decorators.py", line 19, in wrapped
+judge-worker-1  |     return f(self, resource_id, *args, **kwargs)
+judge-worker-2  | 2026-12-06 03:59:56,322 INFO Completed job=120 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 03:59:58,448 INFO Completed job=80 attempt=1 verdict=AC
+judge-worker-1  |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/api/container.py", line 793, in inspect_container
+judge-worker-1  |     return self._result(
+judge-worker-1  |            ^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 281, in _result
+judge-worker-1  |     self._raise_for_status(response)
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 277, in _raise_for_status
+judge-worker-1  |     raise create_api_error_from_http_exception(e) from e
+judge-worker-1  |           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+judge-worker-1  |   File "/usr/local/lib/python3.12/site-packages/docker/errors.py", line 39, in create_api_error_from_http_exception
+judge-worker-1  |     raise cls(e, response=response, explanation=explanation) from e
+judge-worker-1  | docker.errors.NotFound: 404 Client Error for http+docker://localhost/v1.57/containers/db5bc36e1e33925cd6f40e7a2940b6f8fce2fe5b25c339bd5218efe1a2f99aa8/json: Not Found ("No such container: db5bc36e1e33925cd6f40e7a2940b6f8fce2fe5b25c339bd5218efe1a2f99aa8")
+judge-worker-1  | 2026-12-06 03:59:51,669 INFO Completed job=115 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:53,785 INFO Completed job=116 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:55,910 INFO Completed job=119 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 03:59:58,022 INFO Completed job=121 attempt=0 verdict=AC

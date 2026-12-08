@@ -1,6 +1,7 @@
 package com.oj.dto;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -40,12 +41,27 @@ public final class ApiDtos {
             @NotBlank @Size(max = 200) String title,
             @NotBlank @Size(max = 20000) String statement,
             @Min(1) @Max(4) Integer difficulty,
-            @Size(max = 10) List<String> tags,
-            @NotEmpty @Size(max = 10) List<SampleRequest> samples,
-            @Size(max = 50) List<HiddenCaseRequest> hiddenTestCases,
-            String visibility,
+            @Size(max = 10) List<@NotBlank @Size(max = 20) String> tags,
+            @NotEmpty @Size(max = 10) List<@NotNull @Valid SampleRequest> samples,
+            @Size(max = 50) List<@NotNull @Valid HiddenCaseRequest> hiddenTestCases,
+            @Pattern(regexp = "public|class|hidden") String visibility,
             @Min(100) @Max(10000) Integer timeLimitMs,
             @Min(1024) @Max(1048576) Integer memoryLimitKb
+    ) {}
+
+    public record ProblemUpdateRequest(
+            @Size(min = 1, max = 200) String title,
+            @Size(min = 1, max = 20000) String statement,
+            @Min(1) @Max(4) Integer difficulty,
+            @Size(max = 10) List<@NotBlank @Size(max = 20) String> tags,
+            @Pattern(regexp = "public|class|hidden") String visibility,
+            @Min(100) @Max(10000) Integer timeLimitMs,
+            @Min(1024) @Max(1048576) Integer memoryLimitKb
+    ) {}
+
+    public record ProblemTestCasesRequest(
+            @NotEmpty @Size(max = 10) List<@NotNull @Valid SampleRequest> samples,
+            @NotNull @Size(max = 50) List<@NotNull @Valid HiddenCaseRequest> hiddenTestCases
     ) {}
 
     public record ProblemDto(
@@ -72,10 +88,21 @@ public final class ApiDtos {
             @NotNull @Positive Long problemId,
             @NotBlank @Size(max = 200000) String code,
             @Size(max = 32) String language,
-            @Positive Long assignmentId
-    ) {}
+            @Positive Long assignmentId,
+            boolean practice
+    ) {
+        public SubmissionCreateRequest(Long problemId, String code, String language, Long assignmentId) {
+            this(problemId, code, language, assignmentId, false);
+        }
+    }
 
     public record SubmissionCreated(Long id, String status, LocalDateTime createdAt) {}
+
+    public record StaffSubmissionItem(
+            Long id, Long userId, String username, String displayName,
+            Long problemId, String problemTitle, Long assignmentId, Boolean isPractice, String language, String status,
+            Integer timeUsedMs, Integer memoryKb, String errorMessage, LocalDateTime createdAt, LocalDateTime finishedAt
+    ) {}
 
     public record SubmissionDto(
             Long id,

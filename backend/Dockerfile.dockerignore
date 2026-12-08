@@ -5,8 +5,16 @@
 !backend/.mvn/**
 !backend/src/
 !backend/src/**
+!docs/
+!docs/W2/
+!docs/W2/contracts/
+!docs/W2/contracts/*.json
 !frontend/
 !frontend/student/
 !frontend/student/**
 !frontend/shared/
 !frontend/shared/**
+!frontend/teacher/
+!frontend/teacher/**
+!frontend/admin/
+!frontend/admin/**

@@ -1,0 +1,188 @@
+docker compose --progress plain build judge-worker
+ Image ojw2desktop1206-judge-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.13kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 236B done
+#2 DONE 0.1s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 DONE 4.0s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.1s
+
+#6 [1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 resolve docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c 0.1s done
+#6 ...
+
+#7 [internal] load build context
+#7 transferring context: 13.12kB done
+#7 DONE 0.1s
+
+#6 [1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 DONE 0.3s
+
+#6 [1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 sha256:dbeb2af0e7bd53c2dff6896f9bde583874dc48fbb85d8cda0e9040dec5424ca8 0B / 249B 0.2s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 0B / 13.67MB 0.2s
+#6 sha256:2e8ff2a71e9573673dd17ca594722bd27eed7eb917debc0fb74ff9eb5d522ad1 0B / 3.52MB 0.2s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 0B / 28.24MB 0.2s
+#6 sha256:dbeb2af0e7bd53c2dff6896f9bde583874dc48fbb85d8cda0e9040dec5424ca8 249B / 249B 1.0s done
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 2.10MB / 28.24MB 4.7s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 0B / 13.67MB 5.3s
+#6 sha256:2e8ff2a71e9573673dd17ca594722bd27eed7eb917debc0fb74ff9eb5d522ad1 1.05MB / 3.52MB 5.3s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 4.19MB / 28.24MB 5.7s
+#6 sha256:2e8ff2a71e9573673dd17ca594722bd27eed7eb917debc0fb74ff9eb5d522ad1 2.10MB / 3.52MB 6.2s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 6.29MB / 28.24MB 7.8s
+#6 sha256:2e8ff2a71e9573673dd17ca594722bd27eed7eb917debc0fb74ff9eb5d522ad1 3.15MB / 3.52MB 8.4s
+#6 sha256:2e8ff2a71e9573673dd17ca594722bd27eed7eb917debc0fb74ff9eb5d522ad1 3.52MB / 3.52MB 8.8s done
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 9.44MB / 28.24MB 8.8s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 11.53MB / 28.24MB 9.6s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 0B / 13.67MB 10.3s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 13.63MB / 28.24MB 10.5s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 16.78MB / 28.24MB 11.2s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 18.87MB / 28.24MB 12.1s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 22.02MB / 28.24MB 12.7s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 24.12MB / 28.24MB 13.5s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 26.21MB / 28.24MB 14.1s
+#6 sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 28.24MB / 28.24MB 14.2s done
+#6 extracting sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c
+#6 extracting sha256:84a2afebaf4de2e8eb885634a69abd0087b79c947c53fa4f0481235d6dfadc6c 0.9s done
+#6 extracting sha256:2e8ff2a71e9573673dd17ca594722bd27eed7eb917debc0fb74ff9eb5d522ad1 0.2s done
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 0B / 13.67MB 15.4s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 1.05MB / 13.67MB 19.2s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 1.05MB / 13.67MB 24.3s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 2.10MB / 13.67MB 25.3s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 3.15MB / 13.67MB 29.2s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 4.19MB / 13.67MB 32.1s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 5.24MB / 13.67MB 35.4s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 6.29MB / 13.67MB 37.5s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 7.34MB / 13.67MB 39.4s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 8.39MB / 13.67MB 42.3s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 9.44MB / 13.67MB 43.8s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 10.49MB / 13.67MB 45.3s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 11.53MB / 13.67MB 46.2s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 12.58MB / 13.67MB 47.3s
+#6 sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 13.67MB / 13.67MB 48.2s done
+#6 extracting sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e
+#6 extracting sha256:f9f25941dc135427be9d16894ce71a921adff16e2d43060139ed05c33fcd668e 0.5s done
+#6 DONE 49.1s
+
+#6 [1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 extracting sha256:dbeb2af0e7bd53c2dff6896f9bde583874dc48fbb85d8cda0e9040dec5424ca8 0.0s done
+#6 DONE 49.1s
+
+#8 [2/4] RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
+#8 2.050 Collecting docker==7.1.0
+#8 2.580   Downloading docker-7.1.0-py3-none-any.whl.metadata (3.8 kB)
+#8 2.884 Collecting pika==1.3.2
+#8 3.138   Downloading pika-1.3.2-py3-none-any.whl.metadata (13 kB)
+#8 3.719 Collecting requests==2.32.3
+#8 4.006   Downloading requests-2.32.3-py3-none-any.whl.metadata (4.6 kB)
+#8 6.551 Collecting urllib3>=1.26.0 (from docker==7.1.0)
+#8 7.381   Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+#8 10.98 Collecting charset-normalizer<4,>=2 (from requests==2.32.3)
+#8 11.23   Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+#8 17.23 Collecting idna<4,>=2.5 (from requests==2.32.3)
+#8 18.33   Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+#8 18.82 Collecting certifi>=2017.4.17 (from requests==2.32.3)
+#8 20.37   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#8 21.47 Downloading docker-7.1.0-py3-none-any.whl (147 kB)
+#8 37.96 Downloading pika-1.3.2-py3-none-any.whl (155 kB)
+#8 43.00 Downloading requests-2.32.3-py3-none-any.whl (64 kB)
+#8 45.40 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#8 49.03 Downloading charset_normalizer-3.5.3-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (257 kB)
+#8 52.59 Downloading idna-3.21-py3-none-any.whl (69 kB)
+#8 52.84 Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+#8 54.72 Installing collected packages: urllib3, pika, idna, charset-normalizer, certifi, requests, docker
+#8 55.20 Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 docker-7.1.0 idna-3.21 pika-1.3.2 requests-2.32.3 urllib3-2.8.0
+#8 55.20 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#8 56.46 
+#8 56.46 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#8 56.46 [notice] To update, run: pip install --upgrade pip
+#8 DONE 56.8s
+
+#9 [3/4] WORKDIR /app
+#9 DONE 0.1s
+
+#10 [4/4] COPY worker.py sandbox.py /app/
+#10 DONE 0.2s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.8s done
+#11 exporting manifest sha256:7163bafbbc1035c1b6da842006c4057f39bc1c14886038f45e0bd3c4ed169fb6 0.0s done
+#11 exporting config sha256:35a6a0364c869ec557ab39cd0bd6c70b3aa1e3fdee548ccaea8e7ce2588723ef 0.0s done
+#11 exporting attestation manifest sha256:48c9edd549314fc864eb357b7c4651baec1d51f4c1bb0f913244ee4391d4f22d
+#11 exporting attestation manifest sha256:48c9edd549314fc864eb357b7c4651baec1d51f4c1bb0f913244ee4391d4f22d 0.1s done
+#11 exporting manifest list sha256:3f157a6e608b8bc3d252d274c1ccc0d9b401024bb9833b702e610778a3597062
+#11 exporting manifest list sha256:3f157a6e608b8bc3d252d274c1ccc0d9b401024bb9833b702e610778a3597062 0.1s done
+#11 naming to docker.io/library/ojw2desktop1206-judge-worker:latest 0.0s done
+#11 unpacking to docker.io/library/ojw2desktop1206-judge-worker:latest
+#11 unpacking to docker.io/library/ojw2desktop1206-judge-worker:latest 1.7s done
+#11 DONE 2.8s
+
+#12 resolving provenance for metadata file
+#12 DONE 0.0s
+ Image ojw2desktop1206-judge-worker Built 
+--- Rebuild with explicit anonymous /work volume ---
+ Image ojw2desktop1206-judge-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.13kB 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 236B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 DONE 0.0s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 resolve docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c 0.1s done
+#6 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 10.40kB 0.0s done
+#5 DONE 0.0s
+
+#7 [2/4] RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
+#7 CACHED
+
+#8 [3/4] WORKDIR /app
+#8 CACHED
+
+#9 [4/4] COPY worker.py sandbox.py /app/
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers 0.1s done
+#10 exporting manifest sha256:b2335182b10ac6ee9e7c920ebb36849fed5c352575dafcdb00c5fc52b50ea2c3 0.0s done
+#10 exporting config sha256:d96f875cd6b39c43422cef1cd6a394bf3cbd47247cbcabfcd725502ed84cd7e8 0.0s done
+#10 exporting attestation manifest sha256:960ac55f898432553a36c385d065680acc0fc1b3bb1c5b6e2813a8e29de673fb 0.0s done
+#10 exporting manifest list sha256:d7844a6f4af245f60ed2e1a5edaa66156cc7cf4b5c7b500c188c3ca86b11b8b9
+#10 exporting manifest list sha256:d7844a6f4af245f60ed2e1a5edaa66156cc7cf4b5c7b500c188c3ca86b11b8b9 0.0s done
+#10 naming to docker.io/library/ojw2desktop1206-judge-worker:latest done
+#10 unpacking to docker.io/library/ojw2desktop1206-judge-worker:latest 0.0s done
+#10 DONE 0.4s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image ojw2desktop1206-judge-worker Built 

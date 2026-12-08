@@ -1,0 +1,5 @@
+GET /api/admin/users -> 404
+GET /api/admin/submissions -> 404
+GET /api/assignments/1/submissions -> 404
+GET /ui/teacher/ -> 404
+GET /ui/admin/ -> 404

@@ -1,0 +1,3 @@
+PASS real WA→AC aggregate submission=1 and Draft 2020-12 contracts
+PASS input rejects internal references, unexpected diagnostic fields and SYSTEM_ERROR
+PASS output fixture rejects direct problem IDs; no model was called

@@ -1,0 +1,6 @@
+> python - (independent CSV, JSON and Docker event reconciliation)
+PASS 10: 10 requests, AC, dual workers, ACK, 30 sandbox/volume pairs
+PASS 30: 30 requests, AC, dual workers, ACK, 90 sandbox/volume pairs
+PASS 50: 50 requests, AC, dual workers, ACK, 150 sandbox/volume pairs
+PASS 100: 100 requests, AC, dual workers, ACK, 300 sandbox/volume pairs
+PASS total: 190 submissions, 570 sandboxes, 570 volumes

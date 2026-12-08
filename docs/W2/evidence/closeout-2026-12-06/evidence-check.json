@@ -1,0 +1,174 @@
+[
+  {
+    "mode": "scale",
+    "workers": 1,
+    "unique_http_and_store_rows": 60,
+    "first_to_last_http_start_s": 0.008,
+    "api_mean_ms": 318.46,
+    "api_p95_ms": 396.717,
+    "expired_redis_at_final_check": 0,
+    "sample_count": 54,
+    "last_queue_sample": {
+      "messages_ready": 0,
+      "messages_unacknowledged": 1,
+      "consumers": 1,
+      "ack": 60,
+      "publish": 60,
+      "redeliver": 0,
+      "deliver_get": 60
+    },
+    "disk_percent": [],
+    "vm_first_mib": 2610.7,
+    "vm_last_mib": 2671.5,
+    "peak_outstanding_sql": 60,
+    "service_memory_and_pids": {}
+  },
+  {
+    "mode": "scale",
+    "workers": 2,
+    "unique_http_and_store_rows": 60,
+    "first_to_last_http_start_s": 0.007,
+    "api_mean_ms": 117.096,
+    "api_p95_ms": 194.051,
+    "expired_redis_at_final_check": 0,
+    "sample_count": 32,
+    "last_queue_sample": {
+      "messages_ready": 2,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 118,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 120
+    },
+    "disk_percent": [],
+    "vm_first_mib": 2670.2,
+    "vm_last_mib": 2735.7,
+    "peak_outstanding_sql": 60,
+    "service_memory_and_pids": {}
+  },
+  {
+    "mode": "scale",
+    "workers": 4,
+    "unique_http_and_store_rows": 60,
+    "first_to_last_http_start_s": 0.011,
+    "api_mean_ms": 112.573,
+    "api_p95_ms": 180.07,
+    "expired_redis_at_final_check": 0,
+    "sample_count": 20,
+    "last_queue_sample": {
+      "messages_ready": 4,
+      "messages_unacknowledged": 4,
+      "consumers": 4,
+      "ack": 175,
+      "publish": 180,
+      "redeliver": 0,
+      "deliver_get": 179
+    },
+    "disk_percent": [],
+    "vm_first_mib": 2831.7,
+    "vm_last_mib": 2787.4,
+    "peak_outstanding_sql": 60,
+    "service_memory_and_pids": {}
+  },
+  {
+    "mode": "scale",
+    "workers": 8,
+    "unique_http_and_store_rows": 60,
+    "first_to_last_http_start_s": 0.011,
+    "api_mean_ms": 99.128,
+    "api_p95_ms": 156.358,
+    "expired_redis_at_final_check": 0,
+    "sample_count": 16,
+    "last_queue_sample": {
+      "messages_ready": 4,
+      "messages_unacknowledged": 8,
+      "consumers": 8,
+      "ack": 240,
+      "publish": 240,
+      "redeliver": 0,
+      "deliver_get": 240
+    },
+    "disk_percent": [],
+    "vm_first_mib": 2858.4,
+    "vm_last_mib": 2945.7,
+    "peak_outstanding_sql": 60,
+    "service_memory_and_pids": {}
+  },
+  {
+    "mode": "soak",
+    "workers": 2,
+    "unique_http_and_store_rows": 450,
+    "first_to_last_http_start_s": 900.337,
+    "api_mean_ms": 36.15,
+    "api_p95_ms": 49.437,
+    "expired_redis_at_final_check": 154,
+    "sample_count": 426,
+    "last_queue_sample": {
+      "messages_ready": 0,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 701,
+      "publish": 701,
+      "redeliver": 0,
+      "deliver_get": 701
+    },
+    "disk_percent": [
+      1
+    ],
+    "vm_first_mib": 2694.3,
+    "vm_last_mib": 2733.1,
+    "peak_outstanding_sql": 3,
+    "service_memory_and_pids": {
+      "backend-1": {
+        "early_mem_mib": 391.6,
+        "late_mem_mib": 473.9,
+        "min_pids": 76,
+        "max_pids": 86,
+        "last_pids": 76
+      },
+      "judge-worker-1": {
+        "early_mem_mib": 24.5,
+        "late_mem_mib": 24.6,
+        "min_pids": 3,
+        "max_pids": 4,
+        "last_pids": 4
+      },
+      "judge-worker-2": {
+        "early_mem_mib": 24.6,
+        "late_mem_mib": 24.5,
+        "min_pids": 3,
+        "max_pids": 4,
+        "last_pids": 4
+      },
+      "mongodb-1": {
+        "early_mem_mib": 191.8,
+        "late_mem_mib": 192.9,
+        "min_pids": 38,
+        "max_pids": 51,
+        "last_pids": 38
+      },
+      "mysql-1": {
+        "early_mem_mib": 528.0,
+        "late_mem_mib": 532.7,
+        "min_pids": 48,
+        "max_pids": 48,
+        "last_pids": 48
+      },
+      "rabbitmq-1": {
+        "early_mem_mib": 191.8,
+        "late_mem_mib": 193.7,
+        "min_pids": 88,
+        "max_pids": 172,
+        "last_pids": 88
+      },
+      "redis-1": {
+        "early_mem_mib": 8.8,
+        "late_mem_mib": 8.9,
+        "min_pids": 6,
+        "max_pids": 7,
+        "last_pids": 6
+      }
+    }
+  }
+]

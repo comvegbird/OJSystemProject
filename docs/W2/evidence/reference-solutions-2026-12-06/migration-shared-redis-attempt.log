@@ -1,0 +1,220 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< com.oj:oj-system >--------------------------
+[INFO] Building OJ System W2 0.2.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- jacoco:0.8.16:prepare-agent (default) @ oj-system ---
+[INFO] argLine set to -javaagent:/root/.m2/repository/org/jacoco/org.jacoco.agent/0.8.16/org.jacoco.agent-0.8.16-runtime.jar=destfile=/build/target/jacoco.exec,append=true
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ oj-system ---
+[INFO] Copying 1 resource from src/main/resources to target/classes
+[INFO] Copying 5 resources from src/main/resources to target/classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ oj-system ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 52 source files with javac [debug parameters release 21] to target/classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] /build/src/main/java/com/oj/security/JwtService.java: /build/src/main/java/com/oj/security/JwtService.java uses or overrides a deprecated API.
+[INFO] /build/src/main/java/com/oj/security/JwtService.java: Recompile with -Xlint:deprecation for details.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ oj-system ---
+[INFO] Copying 1 resource from src/test/resources to target/test-classes
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ oj-system ---
+[INFO] Recompiling the module because of changed dependency.
+[INFO] Compiling 4 source files with javac [debug parameters release 21] to target/test-classes
+[INFO] Annotation processing is enabled because one or more processors were found
+  on the class path. A future release of javac may disable annotation processing
+  unless at least one processor is specified by name (-processor), or a search
+  path is specified (--processor-path, --processor-module-path), or annotation
+  processing is enabled explicitly (-proc:only, -proc:full).
+  Use -Xlint:-options to suppress this message.
+  Use -proc:none to disable annotation processing.
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ oj-system ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.oj.service.LegacyCompatiblePasswordEncoderTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.554 s -- in com.oj.service.LegacyCompatiblePasswordEncoderTest
+[INFO] Running com.oj.service.AuthServiceTest
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.532 s -- in com.oj.service.AuthServiceTest
+[INFO] Running com.oj.controller.AuthControllerTest
+11:59:11.156 [main] INFO org.hibernate.validator.internal.util.Version -- HV000001: Hibernate Validator 8.0.1.Final
+11:59:11.804 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+11:59:11.805 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+11:59:11.808 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 2 ms
+11:59:12.117 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+11:59:12.117 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+11:59:12.117 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+11:59:12.156 [main] INFO org.springframework.mock.web.MockServletContext -- Initializing Spring TestDispatcherServlet ''
+11:59:12.157 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Initializing Servlet ''
+11:59:12.157 [main] INFO org.springframework.test.web.servlet.TestDispatcherServlet -- Completed initialization in 0 ms
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.497 s -- in com.oj.controller.AuthControllerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jar:3.4.2:jar (default-jar) @ oj-system ---
+[INFO] Building jar: /build/target/oj-system-0.2.0-SNAPSHOT.jar
+[INFO] 
+[INFO] --- spring-boot:3.3.5:repackage (repackage) @ oj-system ---
+[INFO] Replacing main artifact /build/target/oj-system-0.2.0-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+[INFO] The original artifact has been renamed to /build/target/oj-system-0.2.0-SNAPSHOT.jar.original
+[INFO] 
+[INFO] --- failsafe:3.2.5:integration-test (default) @ oj-system ---
+[INFO] Using auto detected provider org.apache.maven.surefire.junitplatform.JUnitPlatformProvider
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running com.oj.integration.RealStackIT
+11:59:13.955 [main] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [com.oj.integration.RealStackIT]: RealStackIT does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+11:59:14.075 [main] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration com.oj.OjApplication for test class com.oj.integration.RealStackIT
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-12-06T11:59:14.604Z  INFO 216 --- [oj-system] [           main] com.oj.integration.RealStackIT           : Starting RealStackIT using Java 21.0.7 with PID 216 (started by root in /build)
+2026-12-06T11:59:14.605Z  INFO 216 --- [oj-system] [           main] com.oj.integration.RealStackIT           : The following 1 profile is active: "test"
+2026-12-06T11:59:15.526Z  INFO 216 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06T11:59:15.528Z  INFO 216 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+2026-12-06T11:59:15.556Z  INFO 216 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 21 ms. Found 0 MongoDB repository interfaces.
+2026-12-06T11:59:15.569Z  INFO 216 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+2026-12-06T11:59:15.571Z  INFO 216 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+2026-12-06T11:59:15.583Z  INFO 216 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 4 ms. Found 0 Redis repository interfaces.
+2026-12-06T11:59:16.444Z  INFO 216 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+2026-12-06T11:59:16.459Z  INFO 216 --- [oj-system] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-06T11:59:16.460Z  INFO 216 --- [oj-system] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+2026-12-06T11:59:16.503Z  INFO 216 --- [oj-system] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+2026-12-06T11:59:16.504Z  INFO 216 --- [oj-system] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1880 ms
+2026-12-06T11:59:16.835Z  INFO 216 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-06T11:59:17.193Z  INFO 216 --- [oj-system] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@4d52119c
+2026-12-06T11:59:17.197Z  INFO 216 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-06T11:59:17.266Z  INFO 216 --- [oj-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/oj_w2_test (MySQL 8.0)
+2026-12-06T11:59:17.319Z  INFO 216 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `oj_w2_test`.`flyway_schema_history` does not exist yet
+2026-12-06T11:59:17.323Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.021s)
+2026-12-06T11:59:17.359Z  INFO 216 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `oj_w2_test`.`flyway_schema_history` ...
+2026-12-06T11:59:17.513Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `oj_w2_test`: << Empty Schema >>
+2026-12-06T11:59:17.527Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_test` to version "1 - init"
+2026-12-06T11:59:17.790Z  WARN 216 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-06T11:59:18.038Z  WARN 216 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-06T11:59:18.325Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_test` to version "2 - teaching"
+2026-12-06T11:59:19.247Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_test` to version "3 - judge recovery"
+2026-12-06T11:59:19.510Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_test` to version "4 - admin authority"
+2026-12-06T11:59:19.613Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_test` to version "5 - reference solutions"
+2026-12-06T11:59:20.168Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 5 migrations to schema `oj_w2_test`, now at version v5 (execution time 00:02.528s)
+2026-12-06T11:59:20.969Z  INFO 216 --- [oj-system] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "5.0.1"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/21.0.7+6-LTS", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@726ff63d, com.mongodb.Jep395RecordCodecProvider@467fe45, com.mongodb.KotlinCodecProvider@31986d2d]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[mongodb:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='3000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null}
+2026-12-06T11:59:20.986Z  INFO 216 --- [oj-system] [}-mongodb:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=mongodb:27017, type=STANDALONE, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=21, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=23362597}
+2026-12-06T11:59:21.506Z  WARN 216 --- [oj-system] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+
+Using generated security password: 431561f2-a006-487e-8994-f95f84f748dd
+
+This generated password is for development use only. Your security configuration must be updated before running your application in production.
+
+2026-12-06T11:59:21.514Z  INFO 216 --- [oj-system] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+2026-12-06T11:59:22.003Z  INFO 216 --- [oj-system] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring TestDispatcherServlet ''
+2026-12-06T11:59:22.004Z  INFO 216 --- [oj-system] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Initializing Servlet ''
+2026-12-06T11:59:22.005Z  INFO 216 --- [oj-system] [           main] o.s.t.web.servlet.TestDispatcherServlet  : Completed initialization in 1 ms
+2026-12-06T11:59:22.056Z  INFO 216 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+2026-12-06T11:59:22.066Z  INFO 216 --- [oj-system] [           main] com.oj.integration.RealStackIT           : Started RealStackIT in 7.829 seconds (process running for 9.141)
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+WARNING: A Java agent has been loaded dynamically (/root/.m2/repository/net/bytebuddy/byte-buddy-agent/1.14.19/byte-buddy-agent-1.14.19.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+2026-12-06T11:59:22.836Z  INFO 216 --- [oj-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/oj_w2_migration_test (MySQL 8.0)
+2026-12-06T11:59:22.845Z  INFO 216 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `oj_w2_migration_test`.`flyway_schema_history` does not exist yet
+2026-12-06T11:59:22.846Z  INFO 216 --- [oj-system] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped pre-schema database level objects (execution time 00:00.001s)
+2026-12-06T11:59:22.853Z  INFO 216 --- [oj-system] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `oj_w2_migration_test` (execution time 00:00.005s)
+2026-12-06T11:59:22.859Z  INFO 216 --- [oj-system] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully cleaned schema `oj_w2_migration_test` (execution time 00:00.004s)
+2026-12-06T11:59:22.860Z  INFO 216 --- [oj-system] [           main] o.f.c.i.command.clean.CleanExecutor      : Successfully dropped post-schema database level objects (execution time 00:00.000s)
+2026-12-06T11:59:22.886Z  INFO 216 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `oj_w2_migration_test`.`flyway_schema_history` does not exist yet
+2026-12-06T11:59:22.887Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.004s)
+2026-12-06T11:59:22.894Z  INFO 216 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `oj_w2_migration_test`.`flyway_schema_history` ...
+2026-12-06T11:59:23.117Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `oj_w2_migration_test`: << Empty Schema >>
+2026-12-06T11:59:23.125Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_migration_test` to version "1 - init"
+2026-12-06T11:59:23.505Z  WARN 216 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-06T11:59:23.625Z  WARN 216 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+2026-12-06T11:59:23.843Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema `oj_w2_migration_test`, now at version v1 (execution time 00:00.700s)
+2026-12-06T11:59:23.883Z  INFO 216 --- [oj-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/oj_w2_migration_test (MySQL 8.0)
+2026-12-06T11:59:23.891Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.003s)
+2026-12-06T11:59:23.896Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `oj_w2_migration_test`: 1
+2026-12-06T11:59:23.901Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_migration_test` to version "2 - teaching"
+2026-12-06T11:59:24.902Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_migration_test` to version "3 - judge recovery"
+2026-12-06T11:59:25.187Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_migration_test` to version "4 - admin authority"
+2026-12-06T11:59:25.290Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `oj_w2_migration_test`, now at version v4 (execution time 00:01.335s)
+2026-12-06T11:59:25.357Z  INFO 216 --- [oj-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/oj_w2_migration_test (MySQL 8.0)
+2026-12-06T11:59:25.366Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 5 migrations (execution time 00:00.004s)
+2026-12-06T11:59:25.370Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `oj_w2_migration_test`: 4
+2026-12-06T11:59:25.373Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj_w2_migration_test` to version "5 - reference solutions"
+2026-12-06T11:59:25.933Z  INFO 216 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 1 migration to schema `oj_w2_migration_test`, now at version v5 (execution time 00:00.544s)
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0, Time elapsed: 12.81 s <<< FAILURE! -- in com.oj.integration.RealStackIT
+[ERROR] com.oj.integration.RealStackIT.mysqlMigrationUpgradeAndTransactionalRollback -- Time elapsed: 4.390 s <<< FAILURE!
+org.opentest4j.AssertionFailedError: 
+
+expected: null
+ but was: {"status"="WA", "updatedAt"="2026-12-06T11:58:09.377292379Z", "version"=2}
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:502)
+	at com.oj.integration.RealStackIT.mysqlMigrationUpgradeAndTransactionalRollback(RealStackIT.java:337)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+
+[INFO] 
+[INFO] Results:
+[INFO] 
+[ERROR] Failures: 
+[ERROR]   RealStackIT.mysqlMigrationUpgradeAndTransactionalRollback:337 
+expected: null
+ but was: {"status"="WA", "updatedAt"="2026-12-06T11:58:09.377292379Z", "version"=2}
+[INFO] 
+[ERROR] Tests run: 1, Failures: 1, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] --- jacoco:0.8.16:report (report) @ oj-system ---
+[INFO] Loading execution data file /build/target/jacoco.exec
+[INFO] Analyzed bundle 'OJ System W2' with 94 classes
+[INFO] 
+[INFO] --- failsafe:3.2.5:verify (default) @ oj-system ---
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  25.685 s
+[INFO] Finished at: 2026-12-06T11:59:27Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.apache.maven.plugins:maven-failsafe-plugin:3.2.5:verify (default) on project oj-system: There are test failures.
+[ERROR] 
+[ERROR] Please refer to /build/target/failsafe-reports for the individual test results.
+[ERROR] Please refer to dump files (if any exist) [date].dump, [date]-jvmRun[N].dump and [date].dumpstream.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoFailureException

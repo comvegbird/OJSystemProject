@@ -1,0 +1,40 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/1", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/assignments/2", "actual": 200, "expected": 200}
+{"event": "layout", "page": "student-courses", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-assignments", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-problems", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1120, "content": 1120, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-records", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1120, "content": 1120, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-mistakes", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1120, "content": 1120, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-editor", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [], "editorHighlight": true, "markedDifferences": 0}
+{"event": "layout", "page": "student-analysis", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1120, "content": 1120, "focusable": true}], "editorHighlight": false, "markedDifferences": 4}
+{"event": "layout", "page": "student-submission", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-courses", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-assignments", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-problems", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 334, "content": 334, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-records", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 334, "content": 383, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-mistakes", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 334, "content": 474, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "student-editor", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [], "editorHighlight": true, "markedDifferences": 0}
+{"event": "layout", "page": "student-analysis", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 334, "content": 334, "focusable": true}], "editorHighlight": false, "markedDifferences": 4}
+{"event": "layout", "page": "student-submission", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-courses", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-classes", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-problems", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-assignments", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-statistics", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}, {"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-solutions", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-courses", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-classes", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-problems", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-assignments", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-statistics", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 338, "focusable": true}, {"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "teacher-solutions", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "admin-users", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "admin-judging", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "admin-courses", "size": "desktop", "viewport": 1430, "pageWidth": 1430, "tables": [{"width": 1118, "content": 1118, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "admin-users", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "admin-judging", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}
+{"event": "layout", "page": "admin-courses", "size": "narrow", "viewport": 390, "pageWidth": 390, "tables": [{"width": 338, "content": 592, "focusable": true}], "editorHighlight": false, "markedDifferences": 0}

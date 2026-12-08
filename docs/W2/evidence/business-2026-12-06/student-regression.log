@@ -1,0 +1,7 @@
+Chrome 158.0.8127.108 student regression
+Middleware {'status': 'UP', 'database': 'UP', 'redis': 'UP', 'mongodb': 'UP', 'rabbitmq': 'UP'}
+PASS browser course/class/assignment overview and two real knowledge-point filters
+PASS browser closed assignment and real private-class/draft/submission authorization
+PASS browser PENDING → RUNNING → AC, navigation cancels polling, refresh resumes, final stops polling; real public MongoDB diagnostic submission=8 assignment=5
+PASS browser assignment progress 1/1 and filtered submission history survives reload submission=8
+PASS browser real practice WA submission=9, 390px viewport, HTTP 401 session reset

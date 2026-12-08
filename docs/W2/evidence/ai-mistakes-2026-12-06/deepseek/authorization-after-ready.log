@@ -1,0 +1,5 @@
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 403, "expected": 403}
+{"event": "API", "method": "POST", "path": "/me/submissions/1/analysis", "actual": 403, "expected": 403}
+{"event": "PASS stored real report protected from another student"}

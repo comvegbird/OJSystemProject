@@ -89,6 +89,10 @@ class RealStackIT {
     void weekOneAuthenticationProblemVisibilityAndSubmissionHistory() throws Exception {
         Account student = newAccount("STUDENT");
         Account other = newAccount("STUDENT");
+        // W1 FastAPI PBKDF2-HMAC-SHA256 using its default 120,000 iterations.
+        String w1Hash = "pbkdf2_sha256$120000$0123456789abcdeffedcba9876543210"
+                + "$53020ce8a0d34eed28d31be2db374e21c0358a02e99c7318a675656fc8f6bc9a";
+        db.update("UPDATE app_user SET password_hash=? WHERE id=?", w1Hash, student.id());
         String teacher = login("teacher1");
         String admin = login("admin");
         String studentToken = login(student.username());
@@ -132,7 +136,7 @@ class RealStackIT {
         response(getJson("/api/submissions/" + id + "/diagnostics", otherToken), 403);
         db.update("UPDATE app_user SET status='DISABLED' WHERE id=?", student.id());
         mvc.perform(get("/api/me").header("Authorization", bearer(studentToken))).andExpect(status().isUnauthorized());
-        System.out.printf("PASS W1 regression practice submission=%d status=WA; login, roles, hidden cases and history%n", id);
+        System.out.printf("PASS W1 regression practice submission=%d status=WA; legacy PBKDF2 login, roles, hidden cases and history%n", id);
     }
 
     @Test
@@ -161,6 +165,7 @@ class RealStackIT {
         response(postJson(members, teacher, Map.of("studentId", learner.id())), 200);
         response(postJson(members, teacher, Map.of("studentId", learner.id())), 409);
         response(getJson(members, strangerToken), 403);
+        response(getJson(members, studentToken), 403);
         assertThat(getData(members, teacher).get(0).path("id").asLong()).isEqualTo(learner.id());
         response(mvc.perform(delete(members + "/" + learner.id()).header("Authorization", bearer(teacher))), 200);
         assertThat(getData(members, teacher).size()).isZero();
@@ -182,9 +187,13 @@ class RealStackIT {
         response(postJson("/api/submissions", studentToken,
                 Map.of("problemId", problem, "assignmentId", assignment, "code", CORRECT)), 404);
         assertThat(data(postJson(assignmentUrl + "/publish", teacher, Map.of())).path("status").asText()).isEqualTo("PUBLISHED");
+        response(mvc.perform(put(assignmentUrl).header("Authorization", bearer(teacher))
+                .contentType("application/json").content(json.writeValueAsString(request))), 409);
         response(getJson(assignmentUrl, outsiderToken), 403);
         response(getJson(assignmentUrl + "/statistics", studentToken), 403);
         response(getJson(assignmentUrl + "/statistics", strangerToken), 403);
+        response(getJson(assignmentUrl + "/submissions", studentToken), 403);
+        response(getJson(assignmentUrl + "/submissions", strangerToken), 403);
         response(postJson("/api/submissions", outsiderToken,
                 Map.of("problemId", problem, "assignmentId", assignment, "code", CORRECT)), 403);
 
@@ -194,6 +203,11 @@ class RealStackIT {
         data(postJson("/api/assignments/" + expired + "/publish", teacher, Map.of()));
         response(postJson("/api/submissions", studentToken,
                 Map.of("problemId", problem, "assignmentId", expired, "code", CORRECT)), 409);
+        long practice = data(postJson("/api/submissions", studentToken,
+                Map.of("problemId", problem, "assignmentId", expired, "code", CORRECT, "practice", true))).path("id").asLong();
+        assertThat(waitForVerdict(studentToken, practice, "AC").path("isPractice").asBoolean()).isTrue();
+        response(getJson("/api/submissions/" + practice, teacher), 403);
+        assertThat(getData("/api/assignments/" + expired + "/statistics", teacher).path("submissionCount").asInt()).isZero();
 
         long wrong = submit(studentToken, problem, assignment, WRONG);
         waitForVerdict(studentToken, wrong, "WA");
@@ -209,12 +223,76 @@ class RealStackIT {
         assertThat(stats.path("acceptedStudents").asLong()).isEqualTo(1);
         assertThat(stats.path("studentCount").asLong()).isEqualTo(1);
         assertThat(stats.path("submissionCount").asLong()).isEqualTo(3);
+        JsonNode filtered = getData(assignmentUrl + "/submissions?status=WA&pageSize=1&studentId=" + learner.id(), teacher);
+        assertThat(filtered.path("total").asInt()).isEqualTo(2);
+        assertThat(filtered.path("items").get(0).path("id").asLong()).isEqualTo(retry);
+        assertThat(filtered.path("items").get(0).has("code")).isFalse();
+        assertThat(filtered.path("items").get(0).has("errorMessage")).isFalse();
+        assertThat(getData(assignmentUrl + "/students", teacher).get(0).path("acceptedProblems").asInt()).isEqualTo(1);
         assertThat(getData("/api/submissions/" + wrong + "/diagnostics", studentToken).path("judgeResult").asText()).isEqualTo("WA");
         assertThat(getData("/api/submissions/" + correct + "/diagnostics", studentToken).path("judgeResult").asText()).isEqualTo("AC");
+        String diagnosticPath = "/api/submissions/" + correct + "/diagnostics";
+        var collection = mongo.getCollection("judge_diagnostics");
+        collection.updateOne(new Document("submissionId", correct), new Document("$set",
+                new Document("testCases.1.expectedOutput", "historical hidden value")
+                        .append("diagnostics.internalTrace", "historical service detail")));
+        JsonNode teacherReport = getData(diagnosticPath, teacher);
+        assertThat(teacherReport.has("jobId")).isFalse();
+        assertThat(teacherReport.path("testCases").get(1).path("hidden").asBoolean()).isTrue();
+        assertThat(teacherReport.path("testCases").get(1).has("expectedOutput")).isFalse();
+        assertThat(teacherReport.path("diagnostics").has("internalTrace")).isFalse();
+        JsonNode studentReport = getData(diagnosticPath, studentToken);
+        assertThat(studentReport.has("jobId")).isFalse();
+        assertThat(studentReport.path("testCases").size()).isEqualTo(1);
+        assertThat(getData(diagnosticPath, login("admin")).path("diagnostics").has("internalTrace")).isTrue();
+        System.out.println("PASS diagnostics keep historical internal fields scoped to admins");
         Files.writeString(Path.of("target/stage6-smoke.json"), json.writeValueAsString(
                 Map.of("student", learner.username(), "assignment", assignment, "WA", wrong, "AC", correct)));
         System.out.printf("PASS teaching chain chapter=%d point=%d class=%d assignment=%d student=%d WA=%d AC=%d WA=%d progress=AC stats=%s%n",
                 chapter, point, group, assignment, learner.id(), wrong, correct, retry, stats);
+    }
+
+    @Test
+    void adminAccountPermissionsAndDiagnosticScope() throws Exception {
+        String admin = login("admin");
+        String teacher = login("teacher1");
+        String username = "account-" + suffix();
+        String path = "/api/admin/users";
+        response(getJson(path, teacher), 403);
+        response(getJson("/api/admin/submissions", teacher), 403);
+        var created = postJson(path, admin, Map.of("username", username, "displayName", "W2 回归",
+                "password", "123456", "role", "student")).andExpect(status().isCreated()).andExpect(jsonPath("$.code").value(0));
+        long id = json.readTree(created.andReturn().getResponse().getContentAsByteArray()).path("data").path("id").asLong();
+        String token = login(username);
+        String account = path + "/" + id;
+        response(mvc.perform(patch(account).header("Authorization", bearer(admin)).contentType("application/json")
+                .content("{\"status\":\"DISABLED\"}")), 200);
+        getJson("/api/me", token).andExpect(status().isUnauthorized());
+        response(mvc.perform(patch(account).header("Authorization", bearer(admin)).contentType("application/json")
+                .content("{\"status\":\"ACTIVE\",\"role\":\"TEACHER\"}")), 200);
+        assertThat(getData("/api/me", token).path("role").asText()).isEqualTo("TEACHER");
+        JsonNode listed = getData(path + "?keyword=" + username + "&role=teacher&pageSize=1", admin);
+        assertThat(listed.path("total").asInt()).isEqualTo(1);
+        assertThat(listed.path("items").get(0).has("passwordHash")).isFalse();
+        long rootId = getData("/api/me", admin).path("id").asLong();
+        response(mvc.perform(patch(path + "/" + rootId).header("Authorization", bearer(admin))
+                .contentType("application/json").content("{\"status\":\"DISABLED\"}")), 400);
+        response(postJson("/api/admin/transfer-super", admin, Map.of("userId", id)), 400);
+        response(mvc.perform(patch(account).header("Authorization", bearer(admin)).contentType("application/json")
+                .content("{\"role\":\"ADMIN\"}")), 200);
+        response(postJson("/api/admin/transfer-super", token, Map.of("userId", rootId)), 403);
+        assertThat(data(postJson("/api/admin/transfer-super", admin, Map.of("userId", id))).path("isSuper").asBoolean()).isTrue();
+        try {
+            response(mvc.perform(patch(account).header("Authorization", bearer(admin)).contentType("application/json")
+                    .content("{\"status\":\"DISABLED\"}")), 403);
+            response(mvc.perform(delete(account).header("Authorization", bearer(admin))), 403);
+        } finally {
+            assertThat(data(postJson("/api/admin/transfer-super", token, Map.of("userId", rootId)))
+                    .path("isSuper").asBoolean()).isTrue();
+        }
+        response(mvc.perform(delete(account).header("Authorization", bearer(admin))), 200);
+        getJson("/api/me", token).andExpect(status().isUnauthorized());
+        System.out.println("PASS administrator authentication, immediate role and status changes, authority transfer and protection");
     }
 
     @Test
@@ -228,12 +306,35 @@ class RealStackIT {
         before.clean();
         before.migrate();
         migrationDb.update("UPDATE problem SET title='retained before V2' WHERE id=1");
+        Flyway versionFour = Flyway.configure().dataSource(migrationUrl, username, password)
+                .locations("classpath:db/migration").target("4").load();
+        assertThat(versionFour.migrate().migrationsExecuted).isEqualTo(3);
+        long assignmentProblems = migrationDb.queryForObject("SELECT COUNT(*) FROM assignment_problem", Long.class);
+        Flyway versionFive = Flyway.configure().dataSource(migrationUrl, username, password)
+                .locations("classpath:db/migration").target("5").load();
+        assertThat(versionFive.migrate().migrationsExecuted).isEqualTo(1);
+        migrationDb.update("""
+                INSERT INTO submission(user_id, problem_id, language, code, status, created_at)
+                VALUES (1, 1, 'python', 'print(0)', 'WA', '2026-01-01 00:00:00'),
+                       (1, 1, 'python', 'print(sum(map(int,input().split())))', 'AC', '2026-01-01 00:00:01')
+                """);
         Flyway after = Flyway.configure().dataSource(migrationUrl, username, password)
                 .locations("classpath:db/migration").load();
-        assertThat(after.migrate().migrationsExecuted).isEqualTo(2);
+        assertThat(after.migrate().migrationsExecuted).isEqualTo(1);
+        assertThat(after.info().current().getVersion().getVersion()).isEqualTo("6");
         assertThat(migrationDb.queryForObject("SELECT title FROM problem WHERE id=1", String.class))
                 .isEqualTo("retained before V2");
         assertThat(migrationDb.queryForObject("SELECT COUNT(*) FROM course", Long.class)).isPositive();
+        assertThat(migrationDb.queryForObject("SELECT COUNT(*) FROM assignment_problem", Long.class))
+                .isEqualTo(assignmentProblems);
+        assertThat(migrationDb.queryForObject("SELECT COUNT(*) FROM reference_solution", Long.class)).isZero();
+        assertThat(migrationDb.queryForList("SELECT status FROM submission ORDER BY created_at,id", String.class))
+                .containsExactly("WA", "AC");
+        assertThat(migrationDb.queryForObject("SELECT COUNT(*) FROM ai_mistake_analysis", Long.class)).isZero();
+        assertThat(migrationDb.queryForObject("SELECT attempts FROM ai_call_budget WHERE scope='real'", Integer.class))
+                .isZero();
+        assertThat(migrationDb.queryForObject("SELECT user_id FROM admin_authority WHERE singleton_id=1", Long.class))
+                .isEqualTo(migrationDb.queryForObject("SELECT id FROM app_user WHERE username='admin'", Long.class));
 
         Account learner = newAccount("STUDENT");
         long[] ids = new long[1];
@@ -247,7 +348,7 @@ class RealStackIT {
         assertThat(count("SELECT COUNT(*) FROM judge_job WHERE submission_id=?", ids[0])).isZero();
         assertThat(count("SELECT COUNT(*) FROM outbox_event WHERE aggregate_id=?", ids[0])).isZero();
         assertThat(statusCache.getStatus(ids[0])).isNull();
-        System.out.printf("PASS MySQL Flyway V1→V3 retained data; rollback removed submission/job/outbox id=%d%n", ids[0]);
+        System.out.printf("PASS MySQL Flyway V1→V4→V5→V6 retained data and WA/AC; rollback removed submission/job/outbox id=%d%n", ids[0]);
     }
 
     @Test

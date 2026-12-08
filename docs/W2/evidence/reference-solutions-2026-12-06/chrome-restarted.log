@@ -1,0 +1,7 @@
+{"event": "browser", "version": "158.0.8127.108", "channel": "chrome"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=2", "actual": 404, "expected": 404}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/solutions/2/revisions", "actual": 200, "expected": 200}
+{"event": "PASS persistence after backend and MySQL restart in new Chrome sessions", "problem": 3, "assignment": 2, "first": 2, "second": 3, "private": 1, "wa": 1, "ac": 2}

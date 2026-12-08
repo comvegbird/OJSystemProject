@@ -1,0 +1,71 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Backend.Dockerfile
+#1 transferring dockerfile: 498B 0.0s done
+#1 WARN: InvalidDefaultArgInFrom: Default value for ARG ${BACKEND_IMAGE} results in empty or invalid base image name (line 2)
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/ojw2reliabilityclose1206-backend:latest
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#3 DONE 0.8s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 DONE 0.0s
+
+#6 [probe 1/5] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#6 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.1s done
+#6 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 2.78kB 0.0s done
+#5 DONE 0.1s
+
+#7 [probe 2/5] WORKDIR /probe
+#7 DONE 0.1s
+
+#8 [base 1/1] FROM docker.io/library/ojw2reliabilityclose1206-backend:latest@sha256:3ba19977046f97d654031cd0320e10290612d8ae27de898a2d0a726767b59d3c
+#8 resolve docker.io/library/ojw2reliabilityclose1206-backend:latest@sha256:3ba19977046f97d654031cd0320e10290612d8ae27de898a2d0a726767b59d3c 0.1s done
+#8 DONE 0.2s
+
+#9 [probe 3/5] COPY --from=base /app/app.jar .
+#9 DONE 0.1s
+
+#10 [probe 4/5] COPY deploy/w2-closeout/OutboxProbe.java .
+#10 DONE 0.1s
+
+#11 [probe 5/5] RUN jar xf app.jar BOOT-INF/lib BOOT-INF/classes &&     javac -cp 'BOOT-INF/classes:BOOT-INF/lib/*' -d BOOT-INF/classes OutboxProbe.java &&     jar uf app.jar BOOT-INF/classes/com/oj/outbox/OutboxProbe.class
+#11 0.872 Note: Annotation processing is enabled because one or more processors were found
+#11 0.872   on the class path. A future release of javac may disable annotation processing
+#11 0.872   unless at least one processor is specified by name (-processor), or a search
+#11 0.872   path is specified (--processor-path, --processor-module-path), or annotation
+#11 0.872   processing is enabled explicitly (-proc:only, -proc:full).
+#11 0.872   Use -Xlint:-options to suppress this message.
+#11 0.872   Use -proc:none to disable annotation processing.
+#11 DONE 1.8s
+
+#12 [stage-2 1/1] COPY --from=probe /probe/app.jar /app/app.jar
+#12 DONE 0.1s
+
+#13 exporting to image
+#13 exporting layers
+#13 exporting layers 1.0s done
+#13 exporting manifest sha256:7f94248d74cfc4f0de2a71b1e5cbad702633a741cb9f96f4a37ab10a298c8bfa 0.0s done
+#13 exporting config sha256:4f6187ce67fe3783b79f3da83e53fa3244b18de30b6d4d1c1543eae1eae1fa1a 0.0s done
+#13 exporting attestation manifest sha256:ad3c21ba2972a9a56595e2f9872204c15d74b2a06d60e1d2dfecae785f127198 0.0s done
+#13 exporting manifest list sha256:e2367f9030642f35427aa100dbe05a93f2c1a92f5fbb8dcf67b68e1389307aad
+#13 exporting manifest list sha256:e2367f9030642f35427aa100dbe05a93f2c1a92f5fbb8dcf67b68e1389307aad 0.0s done
+#13 naming to docker.io/library/ojw2reliabilityclose1206-probe:latest done
+#13 unpacking to docker.io/library/ojw2reliabilityclose1206-probe:latest
+#13 unpacking to docker.io/library/ojw2reliabilityclose1206-probe:latest 0.2s done
+#13 DONE 1.4s
+
+ 1 warning found (use docker --debug to expand):
+ - InvalidDefaultArgInFrom: Default value for ARG ${BACKEND_IMAGE} results in empty or invalid base image name (line 2)
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/13cdyt6pw1qpnocbmo6tp64n7

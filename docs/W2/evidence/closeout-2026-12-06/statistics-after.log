@@ -1,0 +1,32 @@
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+2026-12-06T05:27:02.616+00:00 HTTP {"method": "GET", "path": "/courses", "status": 200}
+2026-12-06T05:27:02.643+00:00 HTTP {"method": "GET", "path": "/courses/1/chapters", "status": 200}
+2026-12-06T05:27:02.700+00:00 HTTP {"method": "POST", "path": "/classes", "status": 200}
+2026-12-06T05:27:02.715+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:27:02.739+00:00 HTTP {"method": "POST", "path": "/classes/4/students", "status": 200}
+2026-12-06T05:27:02.761+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:27:02.785+00:00 HTTP {"method": "POST", "path": "/classes/4/students", "status": 200}
+2026-12-06T05:27:02.844+00:00 HTTP {"method": "POST", "path": "/assignments", "status": 200}
+2026-12-06T05:27:02.885+00:00 HTTP {"method": "POST", "path": "/assignments/4/publish", "status": 200}
+2026-12-06T05:27:02.911+00:00 HTTP {"method": "GET", "path": "/assignments/4", "status": 403}
+2026-12-06T05:27:03.016+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:27:06.750+00:00 HTTP {"method": "GET", "path": "/assignments/4/statistics", "status": 200}
+2026-12-06T05:27:06.751+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 0.0, "acceptedStudents": 0, "studentCount": 2, "submissionCount": 1}, "matched": true, "stats": {"acceptanceRate": 0.0, "acceptedStudents": 0, "assignmentId": 4, "studentCount": 2, "submissionCount": 1}, "submission": 249}
+2026-12-06T05:27:06.788+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:27:09.755+00:00 HTTP {"method": "GET", "path": "/assignments/4/statistics", "status": 200}
+2026-12-06T05:27:09.755+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 0.0, "acceptedStudents": 0, "studentCount": 2, "submissionCount": 2}, "matched": true, "stats": {"acceptanceRate": 0.0, "acceptedStudents": 0, "assignmentId": 4, "studentCount": 2, "submissionCount": 2}, "submission": 250}
+2026-12-06T05:27:09.781+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:27:12.373+00:00 HTTP {"method": "GET", "path": "/assignments/4/statistics", "status": 200}
+2026-12-06T05:27:12.373+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 50.0, "acceptedStudents": 1, "studentCount": 2, "submissionCount": 3}, "matched": true, "stats": {"acceptanceRate": 50.0, "acceptedStudents": 1, "assignmentId": 4, "studentCount": 2, "submissionCount": 3}, "submission": 251}
+2026-12-06T05:27:12.402+00:00 HTTP {"method": "POST", "path": "/submissions", "status": 200}
+2026-12-06T05:27:16.104+00:00 HTTP {"method": "GET", "path": "/assignments/4/statistics", "status": 200}
+2026-12-06T05:27:16.104+00:00 statistics story checkpoint {"expected": {"acceptanceRate": 50.0, "acceptedStudents": 1, "studentCount": 2, "submissionCount": 4}, "matched": true, "stats": {"acceptanceRate": 50.0, "acceptedStudents": 1, "assignmentId": 4, "studentCount": 2, "submissionCount": 4}, "submission": 252}
+2026-12-06T05:27:16.114+00:00 HTTP {"method": "GET", "path": "/assignments/4", "status": 200}
+2026-12-06T05:27:16.130+00:00 HTTP {"method": "GET", "path": "/assignments/4", "status": 200}
+2026-12-06T05:27:16.142+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:27:16.178+00:00 HTTP {"method": "DELETE", "path": "/classes/4/students/37", "status": 200}
+2026-12-06T05:27:16.197+00:00 HTTP {"method": "GET", "path": "/assignments/4/statistics", "status": 200}
+2026-12-06T05:27:16.197+00:00 statistics after member removal {"expected": {"acceptanceRate": 0.0, "acceptedStudents": 0, "studentCount": 1, "submissionCount": 4}, "matched": true, "stats": {"acceptanceRate": 0.0, "acceptedStudents": 0, "assignmentId": 4, "studentCount": 1, "submissionCount": 4}}
+2026-12-06T05:27:16.197+00:00 PASS W2 two-problem statistics story {"assignment": 4}

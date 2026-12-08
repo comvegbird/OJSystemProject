@@ -6,6 +6,7 @@ import com.oj.entity.ClassGroup;
 import com.oj.entity.Course;
 import com.oj.entity.KnowledgePoint;
 import com.oj.dto.TeachingDtos.AssignmentProblemProgress;
+import com.oj.dto.TeachingDtos.AssignmentStudentProgress;
 import org.apache.ibatis.annotations.*;
 
 import java.util.List;
@@ -23,6 +24,13 @@ public interface TeachingMapper {
     @Select("SELECT * FROM course WHERE id = #{id}")
     Course findCourse(@Param("id") Long id);
 
+    @Insert("""
+            INSERT INTO course(code, title, description, teacher_id, created_at)
+            VALUES(#{code}, #{title}, #{description}, #{teacherId}, #{createdAt})
+            """)
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insertCourse(Course course);
+
     @Select("SELECT * FROM chapter WHERE course_id = #{courseId} ORDER BY sort_order, id")
     List<Chapter> listChapters(@Param("courseId") Long courseId);
 
@@ -32,6 +40,9 @@ public interface TeachingMapper {
     @Insert("INSERT INTO chapter(course_id, title, sort_order, created_at) VALUES(#{courseId}, #{title}, #{sortOrder}, #{createdAt})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertChapter(Chapter chapter);
+
+    @Update("UPDATE chapter SET title=#{title}, sort_order=#{sortOrder} WHERE id=#{id}")
+    int updateChapter(Chapter chapter);
 
     @Select("SELECT * FROM knowledge_point WHERE chapter_id = #{chapterId} ORDER BY id")
     List<KnowledgePoint> listKnowledgePoints(@Param("chapterId") Long chapterId);
@@ -45,9 +56,15 @@ public interface TeachingMapper {
     @Insert("INSERT INTO problem_knowledge_point(problem_id, knowledge_point_id) VALUES(#{problemId}, #{pointId})")
     void addProblemKnowledgePoint(@Param("problemId") Long problemId, @Param("pointId") Long pointId);
 
+    @Select("SELECT knowledge_point_id FROM problem_knowledge_point WHERE problem_id=#{id} ORDER BY knowledge_point_id")
+    List<Long> listProblemKnowledgePointIds(Long id);
+
     @Insert("INSERT INTO knowledge_point(chapter_id, title, description, created_at) VALUES(#{chapterId}, #{title}, #{description}, #{createdAt})")
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertKnowledgePoint(KnowledgePoint knowledgePoint);
+
+    @Update("UPDATE knowledge_point SET title=#{title}, description=#{description} WHERE id=#{id}")
+    int updateKnowledgePoint(KnowledgePoint knowledgePoint);
 
     @Select("<script>" +
             "SELECT * FROM class_group WHERE 1=1 " +
@@ -64,6 +81,9 @@ public interface TeachingMapper {
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertClass(ClassGroup classGroup);
 
+    @Update("UPDATE class_group SET name=#{name} WHERE id=#{id}")
+    int updateClass(ClassGroup classGroup);
+
     @Select("SELECT u.* FROM app_user u JOIN class_student cs ON cs.student_id = u.id WHERE cs.class_id = #{classId} ORDER BY u.id")
     List<com.oj.entity.User> listStudents(@Param("classId") Long classId);
 
@@ -78,7 +98,7 @@ public interface TeachingMapper {
 
     @Select("<script>" +
             "SELECT * FROM assignment WHERE 1=1 " +
-            "<if test='role == \"TEACHER\"'>AND created_by = #{userId}</if>" +
+            "<if test='role == \"TEACHER\"'>AND class_id IN (SELECT id FROM class_group WHERE teacher_id = #{userId})</if>" +
             "<if test='role == \"STUDENT\"'>AND status IN ('PUBLISHED','CLOSED') AND class_id IN (SELECT class_id FROM class_student WHERE student_id = #{userId})</if>" +
             "ORDER BY id DESC" +
             "</script>")
@@ -86,6 +106,9 @@ public interface TeachingMapper {
 
     @Select("SELECT * FROM assignment WHERE id = #{id}")
     Assignment findAssignment(@Param("id") Long id);
+
+    @Select("SELECT * FROM assignment WHERE id = #{id} FOR UPDATE")
+    Assignment lockAssignment(@Param("id") Long id);
 
     @Insert("INSERT INTO assignment(class_id, chapter_id, title, description, status, deadline, created_by, created_at, updated_at) " +
             "VALUES(#{classId}, #{chapterId}, #{title}, #{description}, #{status}, #{deadline}, #{createdBy}, #{createdAt}, #{updatedAt})")
@@ -99,6 +122,9 @@ public interface TeachingMapper {
     @Insert("INSERT INTO assignment_problem(assignment_id, problem_id, sort_order) VALUES(#{assignmentId}, #{problemId}, #{sortOrder})")
     int addAssignmentProblem(@Param("assignmentId") Long assignmentId, @Param("problemId") Long problemId, @Param("sortOrder") int sortOrder);
 
+    @Delete("DELETE FROM assignment_problem WHERE assignment_id = #{assignmentId}")
+    void removeAssignmentProblems(@Param("assignmentId") Long assignmentId);
+
     @Select("SELECT p.* FROM problem p JOIN assignment_problem ap ON ap.problem_id = p.id WHERE ap.assignment_id = #{assignmentId} ORDER BY ap.sort_order, p.id")
     List<com.oj.entity.Problem> listAssignmentProblems(@Param("assignmentId") Long assignmentId);
 
@@ -107,20 +133,46 @@ public interface TeachingMapper {
                                       WHEN MAX(status = 'RUNNING') THEN 'RUNNING'
                                       WHEN MAX(status = 'PENDING') THEN 'PENDING'
                                       ELSE 'ATTEMPTED' END AS status
-            FROM submission WHERE assignment_id = #{assignmentId} AND user_id = #{userId}
+            FROM submission WHERE assignment_id = #{assignmentId} AND user_id = #{userId} AND is_practice = 0
             GROUP BY problem_id
             """)
     List<AssignmentProblemProgress> assignmentProgress(@Param("assignmentId") Long assignmentId, @Param("userId") Long userId);
 
-    @Select("SELECT COUNT(*) FROM assignment_problem WHERE assignment_id = #{assignmentId}")
-    int countAssignmentProblems(@Param("assignmentId") Long assignmentId);
-
     @Select("SELECT COUNT(*) FROM class_student WHERE class_id = #{classId}")
     long countStudents(@Param("classId") Long classId);
 
-    @Select("SELECT COUNT(*) FROM submission WHERE assignment_id = #{assignmentId}")
+    @Select("SELECT COUNT(*) FROM submission WHERE assignment_id = #{assignmentId} AND is_practice = 0")
     long countSubmissions(@Param("assignmentId") Long assignmentId);
 
-    @Select("SELECT COUNT(DISTINCT user_id) FROM submission WHERE assignment_id = #{assignmentId} AND status = 'AC'")
+    @Select("""
+            SELECT COUNT(*) FROM (
+                SELECT s.user_id
+                FROM submission s
+                JOIN assignment a ON a.id = s.assignment_id
+                JOIN class_student cs ON cs.class_id = a.class_id AND cs.student_id = s.user_id
+                JOIN assignment_problem ap ON ap.assignment_id = a.id AND ap.problem_id = s.problem_id
+                WHERE s.assignment_id = #{assignmentId} AND s.is_practice = 0 AND s.status = 'AC'
+                    AND (a.deadline IS NULL OR s.created_at < a.deadline)
+                GROUP BY s.user_id
+                HAVING COUNT(DISTINCT s.problem_id) = (
+                    SELECT COUNT(*) FROM assignment_problem WHERE assignment_id = #{assignmentId}
+                )
+            ) completed
+            """)
     long countAcceptedStudents(@Param("assignmentId") Long assignmentId);
+
+    @Select("""
+            SELECT u.id AS student_id, u.username, u.display_name, COUNT(DISTINCT ap.problem_id) AS accepted_problems,
+                (SELECT COUNT(*) FROM assignment_problem WHERE assignment_id = #{id}) AS total_problems
+            FROM assignment a
+            JOIN class_student cs ON cs.class_id = a.class_id
+            JOIN app_user u ON u.id = cs.student_id
+            LEFT JOIN submission s ON s.assignment_id = a.id AND s.user_id = u.id
+                AND s.is_practice = 0 AND s.status = 'AC' AND (a.deadline IS NULL OR s.created_at < a.deadline)
+            LEFT JOIN assignment_problem ap ON ap.assignment_id = a.id AND ap.problem_id = s.problem_id
+            WHERE a.id = #{id}
+            GROUP BY u.id, u.username, u.display_name
+            ORDER BY u.id
+            """)
+    List<AssignmentStudentProgress> assignmentStudentProgress(Long id);
 }

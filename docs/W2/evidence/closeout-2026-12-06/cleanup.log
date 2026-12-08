@@ -1,0 +1,121 @@
+> docker compose ps --all
+NAME                                      IMAGE                                                                     COMMAND                  SERVICE        CREATED          STATUS                        PORTS
+ojw2reliabilityclose1206-backend-1        ojw2reliabilityclose1206-probe:latest                                     "java -jar /app/app.…"   backend        16 minutes ago   Up 16 minutes (healthy)       127.0.0.1:28080->8080/tcp
+ojw2reliabilityclose1206-judge-worker-1   ojw2reliabilityclose1206-judge-worker                                     "python /app/worker.…"   judge-worker   27 minutes ago   Up 17 minutes                 
+ojw2reliabilityclose1206-judge-worker-2   ojw2reliabilityclose1206-judge-worker                                     "python /app/worker.…"   judge-worker   23 minutes ago   Up 17 minutes                 
+ojw2reliabilityclose1206-mongodb-1        mongo:7.0.48                                                              "docker-entrypoint.s…"   mongodb        30 minutes ago   Up 30 minutes (healthy)       27017/tcp
+ojw2reliabilityclose1206-mysql-1          mysql:8.0.46                                                              "docker-entrypoint.s…"   mysql          30 minutes ago   Up 30 minutes (healthy)       3306/tcp, 33060/tcp
+ojw2reliabilityclose1206-outbox-b         sha256:e2367f9030642f35427aa100dbe05a93f2c1a92f5fbb8dcf67b68e1389307aad   "java -jar /app/app.…"   backend        19 minutes ago   Exited (137) 19 minutes ago   
+ojw2reliabilityclose1206-outbox-c         sha256:e2367f9030642f35427aa100dbe05a93f2c1a92f5fbb8dcf67b68e1389307aad   "java -jar /app/app.…"   backend        19 minutes ago   Exited (143) 17 minutes ago   
+ojw2reliabilityclose1206-rabbitmq-1       rabbitmq:3.13.7-management                                                "docker-entrypoint.s…"   rabbitmq       30 minutes ago   Up 30 minutes (healthy)       127.0.0.1:25672->15672/tcp
+ojw2reliabilityclose1206-redis-1          redis:7.4.12-alpine                                                       "docker-entrypoint.s…"   redis          30 minutes ago   Up 30 minutes (healthy)       6379/tcp
+> docker compose exec MySQL final counts and code hashes
+AC	702
+AC	2	0	702
+CODE_JUDGE	SENT	0	702
+JUDGE_DIAGNOSTICS	SENT	0	702
+w2load450	450	1
+w2load60	240	1
+> docker compose exec MongoDB final count and publisher diagnostics
+{
+  total: 702,
+  publisher243: 1
+}
+> RabbitMQ management queue state
+{
+  "messages": 0,
+  "messages_ready": 0,
+  "messages_unacknowledged": 0,
+  "consumers": 2,
+  "message_stats": {
+    "ack": 703,
+    "ack_details": {
+      "rate": 0.0
+    },
+    "deliver": 703,
+    "deliver_details": {
+      "rate": 0.0
+    },
+    "deliver_get": 703,
+    "deliver_get_details": {
+      "rate": 0.0
+    },
+    "deliver_no_ack": 0,
+    "deliver_no_ack_details": {
+      "rate": 0.0
+    },
+    "get": 0,
+    "get_details": {
+      "rate": 0.0
+    },
+    "get_empty": 0,
+    "get_empty_details": {
+      "rate": 0.0
+    },
+    "get_no_ack": 0,
+    "get_no_ack_details": {
+      "rate": 0.0
+    },
+    "publish": 703,
+    "publish_details": {
+      "rate": 0.0
+    },
+    "redeliver": 0,
+    "redeliver_details": {
+      "rate": 0.0
+    }
+  }
+}
+list before cleanup: judge_sandbox=0
+> docker compose down --volumes --remove-orphans
+ Container ojw2reliabilityclose1206-judge-worker-1 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-2 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-2 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-2 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-2 Removed 
+ Container ojw2reliabilityclose1206-judge-worker-1 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-1 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-1 Removed 
+ Container ojw2reliabilityclose1206-outbox-b Stopping 
+ Container ojw2reliabilityclose1206-outbox-c Stopping 
+ Container ojw2reliabilityclose1206-backend-1 Stopping 
+ Container ojw2reliabilityclose1206-outbox-c Stopped 
+ Container ojw2reliabilityclose1206-outbox-c Removing 
+ Container ojw2reliabilityclose1206-outbox-b Stopped 
+ Container ojw2reliabilityclose1206-outbox-b Removing 
+ Container ojw2reliabilityclose1206-outbox-b Removed 
+ Container ojw2reliabilityclose1206-outbox-c Removed 
+ Container ojw2reliabilityclose1206-backend-1 Stopped 
+ Container ojw2reliabilityclose1206-backend-1 Removing 
+ Container ojw2reliabilityclose1206-backend-1 Removed 
+ Container ojw2reliabilityclose1206-mongodb-1 Stopping 
+ Container ojw2reliabilityclose1206-mysql-1 Stopping 
+ Container ojw2reliabilityclose1206-rabbitmq-1 Stopping 
+ Container ojw2reliabilityclose1206-redis-1 Stopping 
+ Container ojw2reliabilityclose1206-redis-1 Stopped 
+ Container ojw2reliabilityclose1206-redis-1 Removing 
+ Container ojw2reliabilityclose1206-redis-1 Removed 
+ Container ojw2reliabilityclose1206-mongodb-1 Stopped 
+ Container ojw2reliabilityclose1206-mongodb-1 Removing 
+ Container ojw2reliabilityclose1206-mongodb-1 Removed 
+ Container ojw2reliabilityclose1206-rabbitmq-1 Stopped 
+ Container ojw2reliabilityclose1206-rabbitmq-1 Removing 
+ Container ojw2reliabilityclose1206-rabbitmq-1 Removed 
+ Container ojw2reliabilityclose1206-mysql-1 Stopped 
+ Container ojw2reliabilityclose1206-mysql-1 Removing 
+ Container ojw2reliabilityclose1206-mysql-1 Removed 
+ Container ojw2reliabilityclose1206-outbox-b Stopping 
+ Container ojw2reliabilityclose1206-outbox-c Stopping 
+ Container ojw2reliabilityclose1206-outbox-c Error Error while Stopping
+ Container ojw2reliabilityclose1206-outbox-c Removed 
+ Container ojw2reliabilityclose1206-outbox-b Error Error while Stopping
+ Container ojw2reliabilityclose1206-outbox-b Removed 
+ Volume ojw2reliabilityclose1206_mysql-data Removing 
+ Volume ojw2reliabilityclose1206_mongo-data Removing 
+ Volume ojw2reliabilityclose1206_rabbit-data Removing 
+ Network ojw2reliabilityclose1206_default Removing 
+ Volume ojw2reliabilityclose1206_mysql-data Removed 
+ Volume ojw2reliabilityclose1206_rabbit-data Removed 
+ Volume ojw2reliabilityclose1206_mongo-data Removed 
+ Network ojw2reliabilityclose1206_default Removed 
+project_containers=0 project_volumes=0 project_networks=0 judge_sandboxes=0 engine_dangling_volumes=0

@@ -1,0 +1,294 @@
+> python -u deploy/verify-w2-reliability.py duplicate outbox-outage outbox-route broker-ready broker-inflight redis mysql mongo worker-exit
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+2026-12-06T03:40:19.976+00:00 START {"check": "duplicate"}
+2026-12-06T03:40:35.486+00:00 final {"code_outbox": [["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 1, "retries": 0, "status": "AC", "version": 2}, "mysql": ["AC", "5026", "13828"], "submission": 1}
+PASS duplicate RabbitMQ delivery and repeated result are idempotent job=1
+2026-12-06T03:40:39.879+00:00 broker duplicate and ACK {"after": {"ack": 2, "consumers": 2, "deliver_get": 2, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 1, "redeliver": 0}, "before": {"ack": 0, "consumers": 2, "deliver_get": 0, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 0, "redeliver": 0}, "submission": 1}
+2026-12-06T03:40:39.879+00:00 PASS {"check": "duplicate"}
+2026-12-06T03:40:39.879+00:00 START {"check": "outbox-outage"}
+PASS RabbitMQ outage outbox=PENDING retries=1, recovery outbox=SENT submission=2 verdict=AC
+2026-12-06T03:41:11.380+00:00 PASS {"check": "outbox-outage"}
+2026-12-06T03:41:11.380+00:00 START {"check": "outbox-route"}
+PASS unroutable publish retained outbox retries=1, restored route submission=3
+2026-12-06T03:41:24.015+00:00 PASS {"check": "outbox-route"}
+2026-12-06T03:41:24.015+00:00 START {"check": "broker-ready"}
+> docker compose stop judge-worker
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+> docker compose restart rabbitmq
+ Container ojw2reliability1206-rabbitmq-1 Restarting 
+ Container ojw2reliability1206-rabbitmq-1 Started 
+> docker compose start judge-worker
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+ Container ojw2reliability1206-judge-worker-1 Starting 
+ Container ojw2reliability1206-judge-worker-1 Started 
+ Container ojw2reliability1206-judge-worker-2 Starting 
+ Container ojw2reliability1206-judge-worker-2 Started 
+Traceback (most recent call last):
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 286, in main
+    CHECKS[name](students[index % len(students)])
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 136, in broker_restart
+    after = wait_for('message survives broker restart', lambda: available(queue),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 69, in wait_for
+    value = read()
+            ^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 136, in <lambda>
+    after = wait_for('message survives broker restart', lambda: available(queue),
+                                                                ^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 59, in available
+    return read()
+           ^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 65, in queue
+    return rabbit(QUEUE)
+           ^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 108, in rabbit
+    return request(RABBIT + path, method=method, body=body, headers=RABBIT_HEADERS, expected=expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 25, in request
+    with urlopen(req, timeout=12) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 532, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 1348, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+2026-12-06T03:41:43.144+00:00 FAIL {"check": "broker-ready"}
+  File "D:\Programs\Python312\Lib\http\client.py", line 1430, in getresponse
+    response.begin()
+  File "D:\Programs\Python312\Lib\http\client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\http\client.py", line 300, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+2026-12-06T03:41:52.343+00:00 START {"check": "broker-inflight"}
+> docker compose pause judge-worker
+ Container ojw2reliability1206-judge-worker-2 Paused 
+ Container ojw2reliability1206-judge-worker-1 Paused 
+> docker compose stop rabbitmq
+ Container ojw2reliability1206-rabbitmq-1 Stopping 
+ Container ojw2reliability1206-rabbitmq-1 Stopped 
+> docker compose start rabbitmq
+ Container ojw2reliability1206-rabbitmq-1 Starting 
+ Container ojw2reliability1206-rabbitmq-1 Started 
+> docker compose unpause judge-worker
+ Container ojw2reliability1206-judge-worker-1 Unpaused 
+ Container ojw2reliability1206-judge-worker-2 Unpaused 
+Traceback (most recent call last):
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 286, in main
+    CHECKS[name](students[index % len(students)])
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 156, in broker_inflight
+    after = wait_for('unacknowledged persistent message is ready again', lambda: available(queue),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 69, in wait_for
+    value = read()
+            ^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 156, in <lambda>
+    after = wait_for('unacknowledged persistent message is ready again', lambda: available(queue),
+                                                                                 ^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 59, in available
+    return read()
+           ^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 65, in queue
+    return rabbit(QUEUE)
+           ^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 108, in rabbit
+    return request(RABBIT + path, method=method, body=body, headers=RABBIT_HEADERS, expected=expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 25, in request
+    with urlopen(req, timeout=12) as response:
+         ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 215, in urlopen
+    return opener.open(url, data, timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 515, in open
+    response = self._open(req, data)
+               ^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 532, in _open
+2026-12-06T03:42:00.411+00:00 FAIL {"check": "broker-inflight"}
+    result = self._call_chain(self.handle_open, protocol, protocol +
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 492, in _call_chain
+    result = func(*args)
+             ^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 1373, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\urllib\request.py", line 1348, in do_open
+    r = h.getresponse()
+        ^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\http\client.py", line 1430, in getresponse
+    response.begin()
+  File "D:\Programs\Python312\Lib\http\client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\http\client.py", line 300, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+2026-12-06T03:42:22.064+00:00 START {"check": "redis"}
+> docker compose stop judge-worker
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+> docker compose stop redis
+ Container ojw2reliability1206-redis-1 Stopping 
+ Container ojw2reliability1206-redis-1 Stopped 
+> docker compose start judge-worker
+ Container ojw2reliability1206-redis-1 Starting 
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-redis-1 Started 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+ Container ojw2reliability1206-judge-worker-1 Starting 
+ Container ojw2reliability1206-judge-worker-1 Started 
+ Container ojw2reliability1206-judge-worker-2 Starting 
+ Container ojw2reliability1206-judge-worker-2 Started 
+> docker compose start redis
+> docker compose start judge-worker
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+Traceback (most recent call last):
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 286, in main
+    CHECKS[name](students[index % len(students)])
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 177, in redis_outage
+    result = api('/submissions', method='POST', headers=student,
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 35, in api
+    return request(API + path, method=method, body=body, headers=headers, expected=expected).get('data')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 26, in request
+    assert response.status == expected, (url, response.status, expected)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('http://127.0.0.1:28080/api/submissions', 200, 503)
+2026-12-06T03:42:48.086+00:00 FAIL {"check": "redis"}
+2026-12-06T03:42:48.098+00:00 START {"check": "mysql"}
+> docker compose stop judge-worker
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+> docker compose stop mysql
+ Container ojw2reliability1206-mysql-1 Stopping 
+ Container ojw2reliability1206-mysql-1 Stopped 
+> docker compose start judge-worker
+ Container ojw2reliability1206-mysql-1 Starting 
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Started 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+ Container ojw2reliability1206-judge-worker-1 Starting 
+ Container ojw2reliability1206-judge-worker-1 Started 
+ Container ojw2reliability1206-judge-worker-2 Starting 
+ Container ojw2reliability1206-judge-worker-2 Started 
+> docker compose start mysql
+> docker compose start judge-worker
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+Traceback (most recent call last):
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 286, in main
+    parser.add_argument('checks', nargs='+', choices=CHECKS)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 203, in mysql_outage
+    def mysql_outage(student):
+                          ^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 73, in wait_for
+    raise AssertionError(f'{label} timed out, last result: {value}')
+2026-12-06T03:44:28.330+00:00 FAIL {"check": "mysql"}
+AssertionError: RabbitMQ redelivery with database unavailable timed out, last result: {'consumer_details': [{'arguments': {}, 'channel_details': {'connection_name': '172.18.0.7:49448 -> 172.18.0.5:5672', 'name': '172.18.0.7:49448 -> 172.18.0.5:5672 (1)', 'node': 'rabbit@8b705157970b', 'number': 1, 'peer_host': '172.18.0.7', 'peer_port': 49448, 'user': 'oj'}, 'ack_required': True, 'active': True, 'activity_status': 'up', 'consumer_tag': 'ctag1.9c7737891ab64d61a69352d15f92bfd0', 'consumer_timeout': 1800000, 'exclusive': False, 'prefetch_count': 1, 'queue': {'name': 'oj.judge.queue', 'vhost': '/'}}, {'arguments': {}, 'channel_details': {'connection_name': '172.18.0.8:56884 -> 172.18.0.5:5672', 'name': '172.18.0.8:56884 -> 172.18.0.5:5672 (1)', 'node': 'rabbit@8b705157970b', 'number': 1, 'peer_host': '172.18.0.8', 'peer_port': 56884, 'user': 'oj'}, 'ack_required': True, 'active': True, 'activity_status': 'up', 'consumer_tag': 'ctag1.e9aeb2fa4c304024a8ae0c30846dac6b', 'consumer_timeout': 1800000, 'exclusive': False, 'prefetch_count': 1, 'queue': {'name': 'oj.judge.queue', 'vhost': '/'}}], 'arguments': {'x-dead-letter-exchange': 'oj.judge.dlx', 'x-dead-letter-routing-key': 'judge.failed'}, 'auto_delete': False, 'consumer_capacity': 0.9996893718321442, 'consumer_utilisation': 0.9996893720474552, 'consumers': 2, 'deliveries': [], 'durable': True, 'effective_policy_definition': {}, 'exclusive': False, 'exclusive_consumer_tag': None, 'garbage_collection': {'fullsweep_after': 65535, 'max_heap_size': 0, 'min_bin_vheap_size': 46422, 'min_heap_size': 233, 'minor_gcs': 7}, 'head_message_timestamp': None, 'idle_since': '2026-12-06T03:43:23.759+00:00', 'incoming': [], 'memory': 11584, 'message_bytes': 0, 'message_bytes_paged_out': 0, 'message_bytes_persistent': 0, 'message_bytes_ram': 0, 'message_bytes_ready': 0, 'message_bytes_unacknowledged': 0, 'message_stats': {'ack': 4, 'ack_details': {'rate': 0.0}, 'deliver': 4, 'deliver_details': {'rate': 0.0}, 'deliver_get': 4, 'deliver_get_details': {'rate': 0.0}, 'deliver_no_ack': 0, 'deliver_no_ack_details': {'rate': 0.0}, 'get': 0, 'get_details': {'rate': 0.0}, 'get_empty': 0, 'get_empty_details': {'rate': 0.0}, 'get_no_ack': 0, 'get_no_ack_details': {'rate': 0.0}, 'publish': 3, 'publish_details': {'rate': 0.0}, 'redeliver': 1, 'redeliver_details': {'rate': 0.0}}, 'messages': 0, 'messages_details': {'rate': 0.0}, 'messages_paged_out': 0, 'messages_persistent': 0, 'messages_ram': 0, 'messages_ready': 0, 'messages_ready_details': {'rate': 0.0}, 'messages_ready_ram': 0, 'messages_unacknowledged': 0, 'messages_unacknowledged_details': {'rate': 0.0}, 'messages_unacknowledged_ram': 0, 'name': 'oj.judge.queue', 'node': 'rabbit@8b705157970b', 'operator_policy': None, 'policy': None, 'recoverable_slaves': None, 'reductions': 41029, 'reductions_details': {'rate': 0.0}, 'single_active_consumer_tag': None, 'state': 'running', 'storage_version': 1, 'type': 'classic', 'vhost': '/'}
+2026-12-06T03:44:28.384+00:00 START {"check": "mongo"}
+PASS MongoDB outage preserved MySQL and Redis AC, diagnostics retried without rejudge submission=9 retries=1
+2026-12-06T03:44:55.204+00:00 PASS {"check": "mongo"}
+2026-12-06T03:44:55.204+00:00 START {"check": "worker-exit"}
+> docker inspect 88ef1fd29d8e766c004512ab72dfb8d776a5755c1dd00d0e4d42ad1e7ea20df9
+> docker compose stop -t 0 judge-worker
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+2026-12-06T03:45:28.822+00:00 worker killed {"claimed": {"id": 10, "retries": 0, "status": "RUNNING", "version": 1}, "container": "88ef1fd29d8e766c004512ab72dfb8d776a5755c1dd00d0e4d42ad1e7ea20df9", "expires_epoch": 1796528825, "old_result_http": 409, "recovered": {"id": 10, "retries": 1, "status": "PENDING", "version": 2}, "volume": "3390aea9dac27a2e58016978396c5f2efbe9e8f92554e3cea64634c19ab7752a"}
+> docker compose start judge-worker
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+ Container ojw2reliability1206-judge-worker-1 Starting 
+ Container ojw2reliability1206-judge-worker-1 Started 
+ Container ojw2reliability1206-judge-worker-2 Starting 
+ Container ojw2reliability1206-judge-worker-2 Started 
+2026-12-06T03:45:44.369+00:00 final {"code_outbox": [["SENT", "0"], ["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 10, "retries": 1, "status": "AC", "version": 4}, "mysql": ["AC", "5027", "13828"], "submission": 10}
+Traceback (most recent call last):
+2026-12-06T03:47:45.215+00:00 FAIL {"check": "worker-exit"}
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 286, in main
+    drain()
+            
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-reliability.py", line 257, in worker_exit_idle
+    def sandbox_ids():
+                    ^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-stage4.py", line 73, in wait_for
+    raise AssertionError(f'{label} timed out, last result: {value}')
+AssertionError: expired sandbox eventually removed even with no incoming tasks timed out, last result: ['88ef1fd29d8e766c004512ab72dfb8d776a5755c1dd00d0e4d42ad1e7ea20df9']
+2026-12-06T03:47:45.264+00:00 SUMMARY {"checks": ["duplicate", "outbox-outage", "outbox-route", "broker-ready", "broker-inflight", "redis", "mysql", "mongo", "worker-exit"], "failed": ["broker-ready", "broker-inflight", "redis", "mysql", "worker-exit"]}

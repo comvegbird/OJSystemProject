@@ -1,0 +1,1 @@
+backend-1  | 2026-12-06T12:49:33.233Z  INFO 1 --- [oj-system] [   ai-mistake-1] com.oj.ai.AiMistakeWorker                : AI_MODEL_CALL id=1 scope=real provider=deepseek model=deepseek-flash input_tokens=515 cached_tokens=0 output_tokens=232 elapsed_ms=1438 status=SUCCESS estimated_usd=0.000432900

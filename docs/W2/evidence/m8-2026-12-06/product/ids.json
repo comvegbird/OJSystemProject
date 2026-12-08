@@ -1,0 +1,55 @@
+{
+  "problem": 5,
+  "wrong": 7,
+  "correct": 8,
+  "candidate": 6,
+  "expected": "WA",
+  "student": "m8-student-90c4f",
+  "assignment": 4,
+  "solution": 1,
+  "cases": {
+    "binary": {
+      "problem": 5,
+      "wrong": 7,
+      "correct": 8,
+      "candidate": 6,
+      "expected": "WA"
+    },
+    "dp": {
+      "problem": 7,
+      "wrong": 9,
+      "correct": 10,
+      "candidate": 8,
+      "expected": "WA"
+    },
+    "knapsack": {
+      "problem": 9,
+      "wrong": 11,
+      "correct": 12,
+      "candidate": 10,
+      "expected": "WA"
+    },
+    "greedy": {
+      "problem": 11,
+      "wrong": 13,
+      "correct": 14,
+      "candidate": 12,
+      "expected": "WA"
+    },
+    "sort": {
+      "problem": 13,
+      "wrong": 15,
+      "correct": 16,
+      "candidate": 14,
+      "expected": "TLE"
+    },
+    "graph": {
+      "problem": 15,
+      "wrong": 17,
+      "correct": 18,
+      "candidate": 16,
+      "expected": "WA"
+    }
+  },
+  "practice": 19
+}

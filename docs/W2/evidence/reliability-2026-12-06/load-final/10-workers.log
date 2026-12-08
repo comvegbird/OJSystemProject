@@ -1,0 +1,10 @@
+judge-worker-1  | 2026-12-06 04:01:51,537 INFO Completed job=122 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 04:01:53,675 INFO Completed job=126 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 04:01:55,888 INFO Completed job=125 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 04:01:58,172 INFO Completed job=129 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 04:02:00,272 INFO Completed job=130 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 04:01:51,524 INFO Completed job=127 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 04:01:53,649 INFO Completed job=123 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 04:01:55,853 INFO Completed job=124 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 04:01:58,188 INFO Completed job=128 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 04:02:00,260 INFO Completed job=131 attempt=0 verdict=AC

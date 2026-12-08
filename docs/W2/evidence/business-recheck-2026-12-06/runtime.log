@@ -1,0 +1,34 @@
+29.10.1 linux
+SERVICE        IMAGE                           STATUS
+backend        ojw2business1206-backend        Up 3 minutes (healthy)
+judge-worker   ojw2business1206-judge-worker   Up 4 hours
+mongodb        mongo:7.0.48                    Up 4 hours (healthy)
+mysql          mysql:8.0.46                    Up 4 hours (healthy)
+rabbitmq       rabbitmq:3.13.7-management      Up 4 hours (healthy)
+redis          redis:7.4.12-alpine             Up 4 hours (healthy)
++----+---------------+------------+--------+-------------+
+| id | assignment_id | problem_id | status | is_practice |
++----+---------------+------------+--------+-------------+
+| 10 |             8 |          8 | WA     |           0 |
+| 11 |             8 |          8 | AC     |           0 |
+| 12 |             8 |          9 | AC     |           0 |
+| 13 |             9 |          8 | AC     |           1 |
+| 14 |          NULL |          9 | WA     |           1 |
+| 15 |          NULL |          9 | AC     |           1 |
++----+---------------+------------+--------+-------------+
++--------------+-------------------+--------+
+| aggregate_id | event_type        | status |
++--------------+-------------------+--------+
+|           10 | CODE_JUDGE        | SENT   |
+|           10 | JUDGE_DIAGNOSTICS | SENT   |
+|           11 | CODE_JUDGE        | SENT   |
+|           11 | JUDGE_DIAGNOSTICS | SENT   |
+|           12 | CODE_JUDGE        | SENT   |
+|           12 | JUDGE_DIAGNOSTICS | SENT   |
+|           13 | CODE_JUDGE        | SENT   |
+|           13 | JUDGE_DIAGNOSTICS | SENT   |
+|           14 | CODE_JUDGE        | SENT   |
+|           14 | JUDGE_DIAGNOSTICS | SENT   |
+|           15 | CODE_JUDGE        | SENT   |
+|           15 | JUDGE_DIAGNOSTICS | SENT   |
++--------------+-------------------+--------+

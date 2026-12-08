@@ -10,8 +10,8 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 
-API = 'http://127.0.0.1:8080/api'
-RABBIT = 'http://127.0.0.1:15672/api'
+API = os.environ.get('W2_TEST_API', 'http://127.0.0.1:8080/api')
+RABBIT = os.environ.get('W2_TEST_RABBIT', 'http://127.0.0.1:15672/api')
 RABBIT_HEADERS = {'Authorization': 'Basic ' + base64.b64encode(b'oj:ojpass').decode()}
 INTERNAL = {'X-Judge-Token': 'oj-dev-judge-token'}
 ANSWER = 'print(sum(map(int, input().split())))'
@@ -276,7 +276,8 @@ def check_mongo_failure(student):
 
 
 def check_exhausted(student):
-    compose('up', '-d', '--no-deps', '--force-recreate', 'judge-worker', env={'JUDGE_IMAGE': 'redis:7-alpine'})
+    invalid_image = os.environ.get('W2_TEST_INVALID_JUDGE_IMAGE', 'redis:7-alpine')
+    compose('up', '-d', '--no-deps', '--force-recreate', 'judge-worker', env={'JUDGE_IMAGE': invalid_image})
     try:
         submission = submit(student, ANSWER)
         _, failed = verdict(student, submission, 'SYSTEM_ERROR')

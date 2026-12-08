@@ -1,0 +1,386 @@
+{
+  "redis": {
+    "22": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:47.480555101Z"
+    },
+    "23": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:43.435565840Z"
+    },
+    "24": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:41.145332156Z"
+    },
+    "25": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:41.343548885Z"
+    },
+    "26": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:43.267853084Z"
+    },
+    "27": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:38.990384172Z"
+    },
+    "28": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:47.618732048Z"
+    },
+    "29": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:45.429419728Z"
+    },
+    "30": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:39.170833176Z"
+    },
+    "31": {
+      "status": "AC",
+      "version": 2,
+      "updatedAt": "2026-12-06T03:56:45.273417144Z"
+    }
+  },
+  "mongo": [
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 22,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 22,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 18
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 23,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 28,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 18
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 24,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 23,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 25,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 30,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 18
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 26,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 31,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 20
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 27,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 24,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 28,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 27,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 18
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 29,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 29,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 30,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 26,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        }
+      ]
+    },
+    {
+      "submissionId": {
+        "high": 0,
+        "low": 31,
+        "unsigned": false
+      },
+      "jobId": {
+        "high": 0,
+        "low": 25,
+        "unsigned": false
+      },
+      "judgeResult": "AC",
+      "testCases": [
+        {
+          "caseId": 1,
+          "hidden": false,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 2,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        },
+        {
+          "caseId": 3,
+          "hidden": true,
+          "status": "AC",
+          "executionTimeMs": 17
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108", "model": "deepseek"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/mistakes/1", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/1/analysis", "actual": 200, "expected": 200}
+{"event": "PASS database and backend restart", "model": "deepseek", "problemId": 1, "title": "A+B Problem", "state": "CORRECTED", "latestAttemptId": 2, "failedCount": 1, "lastAttemptAt": "2026-12-06T12:49:24.818", "knowledgePoints": [{"id": 4, "title": "Python 整数输入与表达式计算"}]}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/4", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 4, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "PASS judging with AI disabled", "submission": 4, "verdict": "AC"}

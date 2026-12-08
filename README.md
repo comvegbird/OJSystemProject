@@ -12,6 +12,8 @@ W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，�
 | `backend/` | Java 21 / Spring Boot 3 / MyBatis / Flyway 后端 |
 | `judge-worker/` | Python + RabbitMQ + Docker SDK 独立判题 Worker |
 | `frontend/student/` | 学生端页面 |
+| `frontend/teacher/` | 教师课程、班级、录题、作业及学情工作区 |
+| `frontend/admin/` | 管理员用户权限、判题诊断、课程分配工作区 |
 | `frontend/shared/` | 前端共享脚本 |
 | `deploy/` | W2 部署与验收材料 |
 | `docs/W2/` | API、消息、缓存、文档库、Outbox 与实施路径 |
@@ -26,6 +28,8 @@ docker compose up -d --build --wait
 启动后：
 
 - 学生端：<http://localhost:8080/ui/>
+- 教师端：<http://localhost:8080/ui/teacher/>
+- 管理员端：<http://localhost:8080/ui/admin/>
 - 健康检查：<http://localhost:8080/api/health>
 - 部署就绪检查：<http://localhost:8080/api/health/ready>
 - RabbitMQ 管理台：<http://localhost:15672/>（`oj` / `ojpass`）
@@ -49,6 +53,11 @@ docker compose up -d --build --wait
 - MySQL 正式结果、MongoDB 诊断报告持久化
 - 学生端真实提交与状态轮询
 - 真实 AC / WA 全链路验证
+- 教师录题、章节作业发布、提交筛选及班级完成率
+- 管理员账号与角色管理、全站提交审计及诊断
+- 学生智能错题本、按需 AI 分析、授权题库推荐及真实练习反馈
+
+三端功能、回归证据及验收边界见 [业务联调清单](docs/W2/business-integration.md) 和 [组员交接](docs/W2/business-handoff.md)。
 
 ## 本地构建
 
@@ -61,6 +70,8 @@ cd backend
 Maven 使用阿里云镜像，避免 Maven Central 限流。
 
 配置示例在 [.env.example](.env.example)。真实服务集成、部署重启和测试报告的复现方式见 [W2 部署指南](docs/W2/deployment-guide.md)。
+
+学生智能错题本从 `/ui/#mistakes` 打开。模型密钥通过根目录私有 `.env` 的 `AI_API_KEY` 注入，准备好密钥后按测试报告启动隔离项目。 [W3 测试报告](docs/W2/ai-mistakes-test-report.md) · [开发交接](DEVELOPMENT_HANDOFF.md)
 
 ## 停止
 

@@ -6,10 +6,14 @@ import com.oj.service.SubmissionService.SubmissionRateLimitException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.sql.SQLNonTransientConnectionException;
+import java.sql.SQLTransientConnectionException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -47,6 +51,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleOther(Exception e) {
+        for (Throwable cause = e; cause != null; cause = cause.getCause()) {
+            if (cause instanceof CannotGetJdbcConnectionException || cause instanceof SQLTransientConnectionException
+                    || cause instanceof SQLNonTransientConnectionException) {
+                return ResponseEntity.status(503).body(new ApiResponse<>(503, "数据库暂时不可用，请稍后重试", null));
+            }
+        }
         e.printStackTrace();
         return ResponseEntity.internalServerError()
                 .body(new ApiResponse<>(500, "服务器内部错误", null));

@@ -1,0 +1,114 @@
+> docker compose --progress plain up -d --build --no-deps --force-recreate judge-worker
+ Image ojw2reliability1206-judge-worker Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 645B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 236B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12.12-slim-bookworm
+#3 DONE 0.1s
+
+#4 [internal] load .dockerignore
+#4 transferring context: 2B done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 11.25kB 0.0s done
+#5 DONE 0.0s
+
+#6 [1/4] FROM docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c
+#6 resolve docker.io/library/python:3.12.12-slim-bookworm@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c 0.0s done
+#6 DONE 0.1s
+
+#7 [2/4] RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
+#7 CACHED
+
+#8 [3/4] WORKDIR /app
+#8 CACHED
+
+#9 [4/4] COPY worker.py sandbox.py /app/
+#9 DONE 0.1s
+
+#10 exporting to image
+#10 exporting layers
+#10 exporting layers 0.2s done
+#10 exporting manifest sha256:1daa4d297df9f725c9bd370a27e902689e1baa5afd532fcabe7ca8c0c6a2af41 0.0s done
+#10 exporting config sha256:9cd8a3ae662eca54164f445ebbb5b8d8a4c0e4ff6c4e7223d106e7463b40c5c5 0.0s done
+#10 exporting attestation manifest sha256:4680d025c1a07588a57ec338fe6ee6f2279e7392854d64085a851060e5de9013
+#10 exporting attestation manifest sha256:4680d025c1a07588a57ec338fe6ee6f2279e7392854d64085a851060e5de9013 0.0s done
+#10 exporting manifest list sha256:3fddf007fdbf7d524954f81151fe873d08bfd26cec75ca8af385ab41c5d200a1 0.0s done
+#10 naming to docker.io/library/ojw2reliability1206-judge-worker:latest done
+#10 unpacking to docker.io/library/ojw2reliability1206-judge-worker:latest 0.0s done
+#10 DONE 0.4s
+
+#11 resolving provenance for metadata file
+#11 DONE 0.0s
+ Image ojw2reliability1206-judge-worker Built 
+ Container ojw2reliability1206-judge-worker-1 Recreate 
+ Container ojw2reliability1206-judge-worker-2 Recreate 
+ Container ojw2reliability1206-judge-worker-1 Recreated 
+ Container ojw2reliability1206-judge-worker-2 Recreated 
+ Container ojw2reliability1206-judge-worker-1 Starting 
+ Container ojw2reliability1206-judge-worker-1 Started 
+ Container ojw2reliability1206-judge-worker-2 Starting 
+ Container ojw2reliability1206-judge-worker-2 Started 
+> python -u deploy/verify-w2-load.py --output docs/W2/evidence/reliability-2026-12-06/load-final
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+> docker compose ps -q redis
+> docker compose ps -q
+> docker volume ls -q --filter dangling=true
+2026-12-06T04:01:45.676+00:00 START load {"accounts": 1, "cohort": "w2load10-619333de2b", "concurrency": 10, "queue": {"ack": 117, "consumers": 2, "deliver_get": 126, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 116, "redeliver": 10}}
+2026-12-06T04:01:48.088+00:00 load sample {"concurrency": 10, "cpu": null, "memory": 34.46, "queue": {"ack": 117, "consumers": 2, "deliver_get": 126, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 116, "redeliver": 10}, "states": {"PENDING": 10}}
+2026-12-06T04:01:56.757+00:00 load sample {"concurrency": 10, "cpu": 10.08, "memory": 34.77, "queue": {"ack": 119, "consumers": 2, "deliver_get": 130, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 126, "redeliver": 10}, "states": {"AC": 4, "PENDING": 4, "RUNNING": 2}}
+> docker compose exec -T redis redis-cli --json MGET oj:submission:122:status oj:submission:123:status oj:submission:124:status oj:submission:125:status oj:submission:126:status oj:submission:127:status oj:submission:128:status oj:submission:129:status oj:submission:130:status oj:submission:131:status
+> docker compose exec -T mongodb mongosh --quiet oj --eval "const docs=db.judge_diagnostics.find({submissionId:{$in:[122, 123, 124, 125, 126, 127, 128, 129, 130, 131]}}, {_id:0,submissionId:1,jobId:1,judgeResult:1,testCases:1}).toArray(); print(JSON.stringify(docs.map(d => ({...d, submissionId:d.submissionId.toString(), jobId:d.jobId.toString()}))))"
+> docker volume ls -q --filter dangling=true
+> docker compose logs --no-color --since 1796529705 judge-worker
+2026-12-06T04:02:04.460+00:00 load result {"accepted": 10, "ack_delta": 10, "avg_e2e_ms": 10433.4, "avg_sandbox_max_ms": 32.2, "avg_worker_wall_ms": 2217.5, "concurrency": 10, "db_first_create_to_last_finish_s": 14.808, "driver_observation_s": 16.453, "failed_percent": 0.0, "matched_ac": 10, "max_e2e_ms": 14795.0, "mismatch_ids": [], "new_dangling_volumes": [], "p95_e2e_ms": 14795.0, "peak_client_requests": 10, "peak_db_pending": 10, "peak_db_running": 2, "peak_ready": 4, "peak_unacked": 2, "peak_vm_cpu_percent": 16.66, "peak_vm_mem_mib": 2740.9, "peak_vm_mem_percent": 35.23, "remaining_sandboxes": [], "row_count": 10, "sandbox_count": 30, "sandbox_lifecycle_complete": true, "stop_reason": null, "throughput_per_s": 0.675, "volume_count": 30, "volume_lifecycle_complete": true, "worker_completions": {"judge-worker-1": 5, "judge-worker-2": 5}}
+> docker volume ls -q --filter dangling=true
+2026-12-06T04:02:06.636+00:00 START load {"accounts": 3, "cohort": "w2load30-539253671c", "concurrency": 30, "queue": {"ack": 127, "consumers": 2, "deliver_get": 136, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 126, "redeliver": 10}}
+2026-12-06T04:02:09.063+00:00 load sample {"concurrency": 30, "cpu": null, "memory": 35.03, "queue": {"ack": 127, "consumers": 2, "deliver_get": 136, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 126, "redeliver": 10}, "states": {"PENDING": 30}}
+2026-12-06T04:02:17.611+00:00 load sample {"concurrency": 30, "cpu": 29.04, "memory": 34.53, "queue": {"ack": 131, "consumers": 2, "deliver_get": 142, "messages_ready": 24, "messages_unacknowledged": 2, "publish": 156, "redeliver": 10}, "states": {"AC": 6, "PENDING": 22, "RUNNING": 2}}
+2026-12-06T04:02:27.147+00:00 load sample {"concurrency": 30, "cpu": 14.62, "memory": 35.63, "queue": {"ack": 139, "consumers": 2, "deliver_get": 150, "messages_ready": 20, "messages_unacknowledged": 2, "publish": 156, "redeliver": 10}, "states": {"AC": 16, "PENDING": 12, "RUNNING": 2}}
+2026-12-06T04:02:39.064+00:00 load sample {"concurrency": 30, "cpu": 11.24, "memory": 34.86, "queue": {"ack": 149, "consumers": 2, "deliver_get": 160, "messages_ready": 8, "messages_unacknowledged": 2, "publish": 156, "redeliver": 10}, "states": {"AC": 24, "PENDING": 4, "RUNNING": 2}}
+> docker compose exec -T redis redis-cli --json MGET oj:submission:132:status oj:submission:133:status oj:submission:134:status oj:submission:135:status oj:submission:136:status oj:submission:137:status oj:submission:138:status oj:submission:139:status oj:submission:140:status oj:submission:141:status oj:submission:142:status oj:submission:143:status oj:submission:144:status oj:submission:145:status oj:submission:146:status oj:submission:147:status oj:submission:148:status oj:submission:149:status oj:submission:150:status oj:submission:151:status oj:submission:152:status oj:submission:153:status oj:submission:154:status oj:submission:155:status oj:submission:156:status oj:submission:157:status oj:submission:158:status oj:submission:159:status oj:submission:160:status oj:submission:161:status
+> docker compose exec -T mongodb mongosh --quiet oj --eval "const docs=db.judge_diagnostics.find({submissionId:{$in:[132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161]}}, {_id:0,submissionId:1,jobId:1,judgeResult:1,testCases:1}).toArray(); print(JSON.stringify(docs.map(d => ({...d, submissionId:d.submissionId.toString(), jobId:d.jobId.toString()}))))"
+> docker volume ls -q --filter dangling=true
+> docker compose logs --no-color --since 1796529726 judge-worker
+2026-12-06T04:02:50.797+00:00 load result {"accepted": 30, "ack_delta": 30, "avg_e2e_ms": 20048.9, "avg_sandbox_max_ms": 29.1, "avg_worker_wall_ms": 2320.1, "concurrency": 30, "db_first_create_to_last_finish_s": 36.303, "driver_observation_s": 37.781, "failed_percent": 0.0, "matched_ac": 30, "max_e2e_ms": 36250.0, "mismatch_ids": [], "new_dangling_volumes": [], "p95_e2e_ms": 36226.0, "peak_client_requests": 30, "peak_db_pending": 30, "peak_db_running": 2, "peak_ready": 24, "peak_unacked": 2, "peak_vm_cpu_percent": 29.04, "peak_vm_mem_mib": 2771.4, "peak_vm_mem_percent": 35.63, "remaining_sandboxes": [], "row_count": 30, "sandbox_count": 90, "sandbox_lifecycle_complete": true, "stop_reason": null, "throughput_per_s": 0.826, "volume_count": 90, "volume_lifecycle_complete": true, "worker_completions": {"judge-worker-1": 15, "judge-worker-2": 15}}
+> docker volume ls -q --filter dangling=true
+2026-12-06T04:02:53.472+00:00 START load {"accounts": 5, "cohort": "w2load50-d8b8e0203a", "concurrency": 50, "queue": {"ack": 157, "consumers": 2, "deliver_get": 166, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 156, "redeliver": 10}}
+2026-12-06T04:02:55.909+00:00 load sample {"concurrency": 50, "cpu": null, "memory": 34.81, "queue": {"ack": 157, "consumers": 2, "deliver_get": 166, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 156, "redeliver": 10}, "states": {"PENDING": 50}}
+2026-12-06T04:03:04.470+00:00 load sample {"concurrency": 50, "cpu": 10.45, "memory": 35.44, "queue": {"ack": 159, "consumers": 2, "deliver_get": 170, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 176, "redeliver": 10}, "states": {"AC": 4, "PENDING": 44, "RUNNING": 2}}
+2026-12-06T04:03:14.179+00:00 load sample {"concurrency": 50, "cpu": 8.27, "memory": 35.09, "queue": {"ack": 167, "consumers": 2, "deliver_get": 178, "messages_ready": 40, "messages_unacknowledged": 2, "publish": 206, "redeliver": 10}, "states": {"AC": 14, "PENDING": 34, "RUNNING": 2}}
+2026-12-06T04:03:25.953+00:00 load sample {"concurrency": 50, "cpu": 9.28, "memory": 35.05, "queue": {"ack": 177, "consumers": 2, "deliver_get": 188, "messages_ready": 28, "messages_unacknowledged": 2, "publish": 206, "redeliver": 10}, "states": {"AC": 24, "PENDING": 24, "RUNNING": 2}}
+2026-12-06T04:03:35.588+00:00 load sample {"concurrency": 50, "cpu": 14.41, "memory": 35.03, "queue": {"ack": 191, "consumers": 2, "deliver_get": 202, "messages_ready": 16, "messages_unacknowledged": 2, "publish": 206, "redeliver": 10}, "states": {"AC": 34, "PENDING": 14, "RUNNING": 2}}
+2026-12-06T04:03:47.371+00:00 load sample {"concurrency": 50, "cpu": 9.24, "memory": 35.91, "queue": {"ack": 195, "consumers": 2, "deliver_get": 206, "messages_ready": 10, "messages_unacknowledged": 2, "publish": 206, "redeliver": 10}, "states": {"AC": 42, "PENDING": 6, "RUNNING": 2}}
+> docker compose exec -T redis redis-cli --json MGET oj:submission:162:status oj:submission:163:status oj:submission:164:status oj:submission:165:status oj:submission:166:status oj:submission:167:status oj:submission:168:status oj:submission:169:status oj:submission:170:status oj:submission:171:status oj:submission:172:status oj:submission:173:status oj:submission:174:status oj:submission:175:status oj:submission:176:status oj:submission:177:status oj:submission:178:status oj:submission:179:status oj:submission:180:status oj:submission:181:status oj:submission:182:status oj:submission:183:status oj:submission:184:status oj:submission:185:status oj:submission:186:status oj:submission:187:status oj:submission:188:status oj:submission:189:status oj:submission:190:status oj:submission:191:status oj:submission:192:status oj:submission:193:status oj:submission:194:status oj:submission:195:status oj:submission:196:status oj:submission:197:status oj:submission:198:status oj:submission:199:status oj:submission:200:status oj:submission:201:status oj:submission:202:status oj:submission:203:status oj:submission:204:status oj:submission:205:status oj:submission:206:status oj:submission:207:status oj:submission:208:status oj:submission:209:status oj:submission:210:status oj:submission:211:status
+> docker compose exec -T mongodb mongosh --quiet oj --eval "const docs=db.judge_diagnostics.find({submissionId:{$in:[162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211]}}, {_id:0,submissionId:1,jobId:1,judgeResult:1,testCases:1}).toArray(); print(JSON.stringify(docs.map(d => ({...d, submissionId:d.submissionId.toString(), jobId:d.jobId.toString()}))))"
+> docker volume ls -q --filter dangling=true
+> docker compose logs --no-color --since 1796529773 judge-worker
+2026-12-06T04:03:57.495+00:00 load result {"accepted": 50, "ack_delta": 50, "avg_e2e_ms": 32622.6, "avg_sandbox_max_ms": 30.8, "avg_worker_wall_ms": 2250.1, "concurrency": 50, "db_first_create_to_last_finish_s": 59.736, "driver_observation_s": 62.375, "failed_percent": 0.0, "matched_ac": 50, "max_e2e_ms": 59606.0, "mismatch_ids": [], "new_dangling_volumes": [], "p95_e2e_ms": 57374.0, "peak_client_requests": 50, "peak_db_pending": 50, "peak_db_running": 2, "peak_ready": 40, "peak_unacked": 2, "peak_vm_cpu_percent": 26.18, "peak_vm_mem_mib": 2916.4, "peak_vm_mem_percent": 37.49, "remaining_sandboxes": [], "row_count": 50, "sandbox_count": 150, "sandbox_lifecycle_complete": true, "stop_reason": null, "throughput_per_s": 0.837, "volume_count": 150, "volume_lifecycle_complete": true, "worker_completions": {"judge-worker-1": 25, "judge-worker-2": 25}}
+> docker volume ls -q --filter dangling=true
+2026-12-06T04:04:01.375+00:00 START load {"accounts": 10, "cohort": "w2load100-4f4086af9d", "concurrency": 100, "queue": {"ack": 207, "consumers": 2, "deliver_get": 216, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 206, "redeliver": 10}}
+2026-12-06T04:04:03.885+00:00 load sample {"concurrency": 100, "cpu": null, "memory": 36.3, "queue": {"ack": 207, "consumers": 2, "deliver_get": 216, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 206, "redeliver": 10}, "states": {"PENDING": 51}}
+2026-12-06T04:04:12.376+00:00 load sample {"concurrency": 100, "cpu": 26.14, "memory": 37.14, "queue": {"ack": 209, "consumers": 2, "deliver_get": 220, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 226, "redeliver": 10}, "states": {"AC": 6, "PENDING": 92, "RUNNING": 2}}
+2026-12-06T04:04:21.957+00:00 load sample {"concurrency": 100, "cpu": 10.85, "memory": 37.59, "queue": {"ack": 221, "consumers": 2, "deliver_get": 232, "messages_ready": 82, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 16, "PENDING": 82, "RUNNING": 2}}
+2026-12-06T04:04:33.636+00:00 load sample {"concurrency": 100, "cpu": 7.79, "memory": 36.23, "queue": {"ack": 231, "consumers": 2, "deliver_get": 242, "messages_ready": 74, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 24, "PENDING": 74, "RUNNING": 2}}
+2026-12-06T04:04:43.280+00:00 load sample {"concurrency": 100, "cpu": 12.72, "memory": 36.05, "queue": {"ack": 241, "consumers": 2, "deliver_get": 252, "messages_ready": 68, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 34, "PENDING": 64, "RUNNING": 2}}
+2026-12-06T04:04:54.953+00:00 load sample {"concurrency": 100, "cpu": 29.63, "memory": 36.0, "queue": {"ack": 249, "consumers": 2, "deliver_get": 260, "messages_ready": 56, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 44, "PENDING": 54, "RUNNING": 2}}
+2026-12-06T04:05:04.587+00:00 load sample {"concurrency": 100, "cpu": 14.13, "memory": 37.25, "queue": {"ack": 259, "consumers": 2, "deliver_get": 270, "messages_ready": 50, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 54, "PENDING": 44, "RUNNING": 2}}
+2026-12-06T04:05:16.300+00:00 load sample {"concurrency": 100, "cpu": 9.86, "memory": 36.19, "queue": {"ack": 267, "consumers": 2, "deliver_get": 278, "messages_ready": 38, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 62, "PENDING": 36, "RUNNING": 2}}
+2026-12-06T04:05:25.873+00:00 load sample {"concurrency": 100, "cpu": 10.33, "memory": 35.91, "queue": {"ack": 277, "consumers": 2, "deliver_get": 288, "messages_ready": 32, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 74, "PENDING": 24, "RUNNING": 2}}
+2026-12-06T04:05:37.595+00:00 load sample {"concurrency": 100, "cpu": 23.08, "memory": 36.22, "queue": {"ack": 287, "consumers": 2, "deliver_get": 298, "messages_ready": 20, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 84, "PENDING": 14, "RUNNING": 2}}
+2026-12-06T04:05:47.158+00:00 load sample {"concurrency": 100, "cpu": 16.2, "memory": 36.31, "queue": {"ack": 297, "consumers": 2, "deliver_get": 308, "messages_ready": 8, "messages_unacknowledged": 2, "publish": 306, "redeliver": 10}, "states": {"AC": 94, "PENDING": 4, "RUNNING": 2}}
+> docker compose exec -T redis redis-cli --json MGET oj:submission:212:status oj:submission:213:status oj:submission:214:status oj:submission:215:status oj:submission:216:status oj:submission:217:status oj:submission:218:status oj:submission:219:status oj:submission:220:status oj:submission:221:status oj:submission:222:status oj:submission:223:status oj:submission:224:status oj:submission:225:status oj:submission:226:status oj:submission:227:status oj:submission:228:status oj:submission:229:status oj:submission:230:status oj:submission:231:status oj:submission:232:status oj:submission:233:status oj:submission:234:status oj:submission:235:status oj:submission:236:status oj:submission:237:status oj:submission:238:status oj:submission:239:status oj:submission:240:status oj:submission:241:status oj:submission:242:status oj:submission:243:status oj:submission:244:status oj:submission:245:status oj:submission:246:status oj:submission:247:status oj:submission:248:status oj:submission:249:status oj:submission:250:status oj:submission:251:status oj:submission:252:status oj:submission:253:status oj:submission:254:status oj:submission:255:status oj:submission:256:status oj:submission:257:status oj:submission:258:status oj:submission:259:status oj:submission:260:status oj:submission:261:status oj:submission:262:status oj:submission:263:status oj:submission:264:status oj:submission:265:status oj:submission:266:status oj:submission:267:status oj:submission:268:status oj:submission:269:status oj:submission:270:status oj:submission:271:status oj:submission:272:status oj:submission:273:status oj:submission:274:status oj:submission:275:status oj:submission:276:status oj:submission:277:status oj:submission:278:status oj:submission:279:status oj:submission:280:status oj:submission:281:status oj:submission:282:status oj:submission:283:status oj:submission:284:status oj:submission:285:status oj:submission:286:status oj:submission:287:status oj:submission:288:status oj:submission:289:status oj:submission:290:status oj:submission:291:status oj:submission:292:status oj:submission:293:status oj:submission:294:status oj:submission:295:status oj:submission:296:status oj:submission:297:status oj:submission:298:status oj:submission:299:status oj:submission:300:status oj:submission:301:status oj:submission:302:status oj:submission:303:status oj:submission:304:status oj:submission:305:status oj:submission:306:status oj:submission:307:status oj:submission:308:status oj:submission:309:status oj:submission:310:status oj:submission:311:status
+> docker compose exec -T mongodb mongosh --quiet oj --eval "const docs=db.judge_diagnostics.find({submissionId:{$in:[212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311]}}, {_id:0,submissionId:1,jobId:1,judgeResult:1,testCases:1}).toArray(); print(JSON.stringify(docs.map(d => ({...d, submissionId:d.submissionId.toString(), jobId:d.jobId.toString()}))))"
+> docker volume ls -q --filter dangling=true
+> docker compose logs --no-color --since 1796529841 judge-worker
+2026-12-06T04:06:00.010+00:00 load result {"accepted": 100, "ack_delta": 100, "avg_e2e_ms": 57543.9, "avg_sandbox_max_ms": 26.2, "avg_worker_wall_ms": 2139.4, "concurrency": 100, "db_first_create_to_last_finish_s": 109.629, "driver_observation_s": 113.187, "failed_percent": 0.0, "matched_ac": 100, "max_e2e_ms": 109267.0, "mismatch_ids": [], "new_dangling_volumes": [], "p95_e2e_ms": 105229.0, "peak_client_requests": 100, "peak_db_pending": 98, "peak_db_running": 2, "peak_ready": 82, "peak_unacked": 2, "peak_vm_cpu_percent": 29.63, "peak_vm_mem_mib": 2967.3, "peak_vm_mem_percent": 38.14, "remaining_sandboxes": [], "row_count": 100, "sandbox_count": 300, "sandbox_lifecycle_complete": true, "stop_reason": null, "throughput_per_s": 0.912, "volume_count": 300, "volume_lifecycle_complete": true, "worker_completions": {"judge-worker-1": 50, "judge-worker-2": 50}}

@@ -34,10 +34,12 @@ def limit_process(memory_bytes, seconds):
 
 
 def execute(seconds, memory_bytes):
+    compile_started = time.perf_counter()
     try:
         compile(SOURCE.read_bytes(), str(SOURCE), 'exec')
     except SyntaxError:
         return {'status': 'CE'}
+    compile_ms = round((time.perf_counter() - compile_started) * 1000, 3)
 
     oom_before = oom_count()
     started = time.monotonic()
@@ -54,6 +56,7 @@ def execute(seconds, memory_bytes):
             timed_out = True
 
         report = {'timeMs': round((time.monotonic() - started) * 1000),
+                  'compileMs': compile_ms,
                   'memoryKb': resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss}
         oom_after = oom_count()
         stdout.seek(0)

@@ -1,0 +1,5 @@
+observed=2026-12-06T03:47:17.3080937+00:00 expiration=2026-12-06T03:47:05.0000000+00:00
+> docker inspect --format '<id scope state work mount>' 88ef1fd29d8e766c004512ab72dfb8d776a5755c1dd00d0e4d42ad1e7ea20df9
+88ef1fd29d8e766c004512ab72dfb8d776a5755c1dd00d0e4d42ad1e7ea20df9 ojw2reliability1206 exited [{"Destination":"/work","Driver":"local","Mode":"z","Name":"3390aea9dac27a2e58016978396c5f2efbe9e8f92554e3cea64634c19ab7752a","Propagation":"","RW":true,"Source":"/var/lib/docker/volumes/3390aea9dac27a2e58016978396c5f2efbe9e8f92554e3cea64634c19ab7752a/_data","Type":"volume"}]
+> docker volume inspect --format '{{.Name}} {{.Driver}}' 3390aea9dac27a2e58016978396c5f2efbe9e8f92554e3cea64634c19ab7752a
+3390aea9dac27a2e58016978396c5f2efbe9e8f92554e3cea64634c19ab7752a local

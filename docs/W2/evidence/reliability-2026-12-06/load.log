@@ -1,0 +1,29 @@
+> python -u deploy/verify-w2-load.py --output docs/W2/evidence/reliability-2026-12-06/load
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+> docker compose ps -q redis
+> docker compose ps -q
+> docker volume ls -q --filter dangling=true
+2026-12-06T03:56:33.967+00:00 START load {"accounts": 1, "cohort": "w2load10-db7e5dbfc1", "concurrency": 10, "queue": {"ack": 16, "consumers": 2, "deliver_get": 25, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 15, "redeliver": 10}}
+2026-12-06T03:56:36.432+00:00 load sample {"concurrency": 10, "cpu": null, "memory": 34.33, "queue": {"ack": 16, "consumers": 2, "deliver_get": 25, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 15, "redeliver": 10}, "states": {"PENDING": 10}}
+2026-12-06T03:56:44.932+00:00 load sample {"concurrency": 10, "cpu": 9.79, "memory": 34.2, "queue": {"ack": 18, "consumers": 2, "deliver_get": 29, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 25, "redeliver": 10}, "states": {"AC": 4, "PENDING": 4, "RUNNING": 2}}
+> docker compose exec -T redis redis-cli --json MGET oj:submission:22:status oj:submission:23:status oj:submission:24:status oj:submission:25:status oj:submission:26:status oj:submission:27:status oj:submission:28:status oj:submission:29:status oj:submission:30:status oj:submission:31:status
+> docker compose exec -T mongodb mongosh --quiet oj --eval "print(JSON.stringify(db.judge_diagnostics.find({submissionId:{$in:[22, 23, 24, 25, 26, 27, 28, 29, 30, 31]}}, {_id:0,submissionId:1,jobId:1,judgeResult:1,testCases:1}).toArray()))"
+> docker volume ls -q --filter dangling=true
+> docker compose logs --no-color --since 1796529393 judge-worker
+Traceback (most recent call last):
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-load.py", line 351, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-load.py", line 337, in main
+    result = load_level(load, args.output, redis_id, ids)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Colleage_Work\3_up\software_project\OJsystem-rcf_w2\deploy\verify-w2-load.py", line 264, in load_level
+    by_id = Counter(doc['submissionId'] for doc in mongo)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Programs\Python312\Lib\collections\__init__.py", line 607, in __init__
+    self.update(iterable, **kwds)
+  File "D:\Programs\Python312\Lib\collections\__init__.py", line 699, in update
+    _count_elements(self, iterable)
+TypeError: unhashable type: 'dict'

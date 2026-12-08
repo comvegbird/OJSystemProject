@@ -1,0 +1,80 @@
+# Merge after docker-compose.yml. Keep the reverse proxy on the same host.
+x-log: &rotated-log
+  driver: local
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  mysql:
+    ports: !reset []
+    stop_grace_period: 60s
+    environment:
+      MYSQL_PASSWORD: ${OJ_DB_PASSWORD:?Set OJ_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${OJ_MYSQL_ROOT_PASSWORD:?Set OJ_MYSQL_ROOT_PASSWORD}
+    logging: *rotated-log
+    restart: unless-stopped
+  redis:
+    ports: !reset []
+    environment:
+      REDIS_PASSWORD: ${OJ_REDIS_PASSWORD:?Set OJ_REDIS_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - exec redis-server --save '' --appendonly no --requirepass "$$REDIS_PASSWORD"
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$REDIS_PASSWORD\" redis-cli PING | grep -qx PONG"]
+    logging: *rotated-log
+    restart: unless-stopped
+  mongodb:
+    ports: !reset []
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${OJ_MONGO_ADMIN_USER:?Set OJ_MONGO_ADMIN_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${OJ_MONGO_ADMIN_PASSWORD:?Set OJ_MONGO_ADMIN_PASSWORD}
+      MONGO_INITDB_DATABASE: ${OJ_DB_NAME:-oj}
+      OJ_MONGO_APP_USER: ${OJ_MONGO_APP_USER:?Set OJ_MONGO_APP_USER}
+      OJ_MONGO_APP_PASSWORD: ${OJ_MONGO_APP_PASSWORD:?Set OJ_MONGO_APP_PASSWORD}
+    volumes:
+      - mongo-config:/data/configdb
+      - ./deploy/mongo-init-app.js:/docker-entrypoint-initdb.d/10-oj-app.js:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --norc \"$$MONGO_INITDB_DATABASE\" --username \"$$OJ_MONGO_APP_USER\" --password \"$$OJ_MONGO_APP_PASSWORD\" --eval 'quit(db.runCommand({listCollections: 1, nameOnly: true}).ok === 1 ? 0 : 1)'"]
+    logging: *rotated-log
+    restart: unless-stopped
+  rabbitmq:
+    hostname: rabbitmq
+    ports: !reset []
+    environment:
+      RABBITMQ_DEFAULT_USER: ${OJ_RABBITMQ_ADMIN_USER:?Set OJ_RABBITMQ_ADMIN_USER}
+      RABBITMQ_DEFAULT_PASS: ${OJ_RABBITMQ_ADMIN_PASSWORD:?Set OJ_RABBITMQ_ADMIN_PASSWORD}
+    logging: *rotated-log
+    restart: unless-stopped
+  backend:
+    ports: !override
+      - "127.0.0.1:${OJ_HTTP_PORT:-8080}:8080"
+    environment:
+      DB_PASSWORD: ${OJ_DB_PASSWORD:?Set OJ_DB_PASSWORD}
+      REDIS_PASSWORD: ${OJ_REDIS_PASSWORD:?Set OJ_REDIS_PASSWORD}
+      MONGODB_URI: mongodb://${OJ_MONGO_APP_USER:?Set OJ_MONGO_APP_USER}:${OJ_MONGO_APP_PASSWORD:?Set OJ_MONGO_APP_PASSWORD}@mongodb:27017/${OJ_DB_NAME:-oj}?serverSelectionTimeoutMS=3000
+      RABBITMQ_USERNAME: ${OJ_RABBITMQ_USER:?Set OJ_RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:?Set OJ_RABBITMQ_PASSWORD}
+      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:?Set JUDGE_SERVICE_TOKEN}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+      CORS_ORIGINS: ${OJ_SITE_ORIGIN:?Set OJ_SITE_ORIGIN to the exact browser origin}
+      AI_ENABLED: ${AI_ENABLED:-false}
+    logging: *rotated-log
+    restart: unless-stopped
+  judge-worker:
+    environment:
+      RABBITMQ_USERNAME: ${OJ_RABBITMQ_USER:?Set OJ_RABBITMQ_USER}
+      RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:?Set OJ_RABBITMQ_PASSWORD}
+      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:?Set JUDGE_SERVICE_TOKEN}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import docker; assert docker.from_env(timeout=2).ping()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    logging: *rotated-log
+
+volumes:
+  mongo-config:

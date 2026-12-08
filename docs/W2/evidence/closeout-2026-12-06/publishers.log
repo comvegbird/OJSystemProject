@@ -1,0 +1,412 @@
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+> docker volume ls -q --filter dangling=true
+> docker compose stop judge-worker
+ Container ojw2reliabilityclose1206-judge-worker-6 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-7 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-1 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-5 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-8 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-4 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-2 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-3 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-5 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-2 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-4 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-1 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-8 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-7 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-3 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-6 Stopped 
+> docker compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 60 backend
+ Container ojw2reliabilityclose1206-backend-1 Recreate 
+ Container ojw2reliabilityclose1206-backend-1 Recreated 
+ Container ojw2reliabilityclose1206-backend-1 Starting 
+ Container ojw2reliabilityclose1206-backend-1 Started 
+ Container ojw2reliabilityclose1206-backend-1 Waiting 
+ Container ojw2reliabilityclose1206-backend-1 Healthy 
+> docker compose ps -q backend
+> docker logs edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548
+> docker logs edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548
+> docker logs edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548
+> docker logs edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548
+2026-12-06T05:23:24.429+00:00 A claimed before broker send {"probe_ms": "1796534604086", "row": {"claim": "7fe7838d-9aad-426f-abfb-8e776d5aba73", "id": "483", "lease_ms": "1796534724073", "now_ms": "1796534604265", "published_ms": "0", "retries": "0", "state": "SENDING", "uuid": "8ec03285-ae47-4921-9d74-ef8e2e574078"}, "submission": 242}
+> docker compose run -d --no-deps --name ojw2reliabilityclose1206-outbox-b -e W2_OUTBOX_PAUSE=mark_enter -e W2_OUTBOX_EVENT=484 backend
+ Container ojw2reliabilityclose1206-outbox-b Creating 
+ Container ojw2reliabilityclose1206-outbox-b Created 
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f {{.State.Health.Status}} d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker logs d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker logs d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker logs d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker logs d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker logs d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+2026-12-06T05:23:35.982+00:00 B confirmed before database mark {"broker": {"ack": 241, "consumers": 0, "deliver_get": 241, "messages_ready": 1, "messages_unacknowledged": 0, "publish": 242, "redeliver": 0}, "probe_ms": "1796534611969", "row": {"claim": "82da208b-f2c9-4402-b371-fffecb4669f0", "id": "484", "lease_ms": "1796534731927", "now_ms": "1796534612356", "published_ms": "0", "retries": "0", "state": "SENDING", "uuid": "4cd6dda2-1fdd-4f4f-adbf-e321b938b2cd"}, "submission": 243}
+> docker compose run -d --no-deps --name ojw2reliabilityclose1206-outbox-c -e W2_OUTBOX_PAUSE= -e W2_OUTBOX_EVENT= backend
+ Container ojw2reliabilityclose1206-outbox-c Creating 
+ Container ojw2reliabilityclose1206-outbox-c Created 
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f {{.State.Health.Status}} 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f "{{json .Config.Labels}}" edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548
+> docker inspect -f "{{json .Config.Labels}}" d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker kill --signal KILL edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548 d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker inspect -f "{{json .State}}" edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548
+> docker logs edae4dd08f4c6696fb582573758e847d9af65de46d14ddaf774f6ba947b00548
+> docker inspect -f "{{json .State}}" d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+> docker logs d3417a72e46a5e3b93928ecec150a84f84a8754100e6f16b58d6426723522608
+2026-12-06T05:23:45.442+00:00 A and B killed with active claims {"control": {"claim": "-", "id": "485", "lease_ms": "0", "now_ms": "1796534624399", "published_ms": "1796534624196", "retries": "0", "state": "SENT", "uuid": "26be9920-22e0-43c7-a8b6-2fd96169ebf3"}, "control_submission": 244, "pending": [{"claim": "7fe7838d-9aad-426f-abfb-8e776d5aba73", "id": "483", "lease_ms": "1796534724073", "now_ms": "1796534624612", "published_ms": "0", "retries": "0", "state": "SENDING", "uuid": "8ec03285-ae47-4921-9d74-ef8e2e574078"}, {"claim": "82da208b-f2c9-4402-b371-fffecb4669f0", "id": "484", "lease_ms": "1796534731927", "now_ms": "1796534624774", "published_ms": "0", "retries": "0", "state": "SENDING", "uuid": "4cd6dda2-1fdd-4f4f-adbf-e321b938b2cd"}]}
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+2026-12-06T05:25:25.895+00:00 C took over expired claim {"claim_after_expiry_ms": 1764, "row": {"claim": "-", "id": "483", "lease_ms": "0", "now_ms": "1796534726059", "published_ms": "1796534725844", "retries": "0", "state": "SENT", "uuid": "8ec03285-ae47-4921-9d74-ef8e2e574078"}, "submission": 242}
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+2026-12-06T05:25:35.268+00:00 C took over expired claim {"claim_after_expiry_ms": 2947, "row": {"claim": "-", "id": "484", "lease_ms": "0", "now_ms": "1796534735201", "published_ms": "1796534734882", "retries": "0", "state": "SENT", "uuid": "4cd6dda2-1fdd-4f4f-adbf-e321b938b2cd"}, "submission": 243}
+2026-12-06T05:25:44.376+00:00 queue before consumer restart {"broker": {"ack": 241, "consumers": 0, "deliver_get": 241, "messages_ready": 4, "messages_unacknowledged": 0, "publish": 245, "redeliver": 0}}
+> docker logs 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker inspect -f "{{json .Config.Labels}}" 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker stop 94c7eaf90db3bca4ef9880ecbf4dffeca05abc57509776b1daece3343cfcead3
+> docker compose up -d --no-deps --no-build --force-recreate --wait --wait-timeout 60 backend
+time="2026-12-06T13:25:45+08:00" level=warning msg="Found orphan containers (ojw2reliabilityclose1206-outbox-c, ojw2reliabilityclose1206-outbox-b) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container ojw2reliabilityclose1206-backend-1 Recreate 
+ Container ojw2reliabilityclose1206-backend-1 Recreated 
+ Container ojw2reliabilityclose1206-backend-1 Starting 
+ Container ojw2reliabilityclose1206-backend-1 Started 
+ Container ojw2reliabilityclose1206-backend-1 Waiting 
+ Container ojw2reliabilityclose1206-backend-1 Healthy 
+> docker compose ps -q backend
+> docker compose up -d --no-deps --no-build --scale judge-worker=2 judge-worker
+time="2026-12-06T13:25:51+08:00" level=warning msg="Found orphan containers (ojw2reliabilityclose1206-outbox-c, ojw2reliabilityclose1206-outbox-b) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container ojw2reliabilityclose1206-judge-worker-6 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-4 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-3 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-8 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-5 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-7 Stopping 
+ Container ojw2reliabilityclose1206-judge-worker-4 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-4 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-6 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-6 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-8 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-8 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-3 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-3 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-7 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-7 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-5 Stopped 
+ Container ojw2reliabilityclose1206-judge-worker-5 Removing 
+ Container ojw2reliabilityclose1206-judge-worker-4 Removed 
+ Container ojw2reliabilityclose1206-judge-worker-6 Removed 
+ Container ojw2reliabilityclose1206-judge-worker-7 Removed 
+ Container ojw2reliabilityclose1206-judge-worker-8 Removed 
+ Container ojw2reliabilityclose1206-judge-worker-5 Removed 
+ Container ojw2reliabilityclose1206-judge-worker-3 Removed 
+ Container ojw2reliabilityclose1206-judge-worker-1 Starting 
+ Container ojw2reliabilityclose1206-judge-worker-1 Started 
+ Container ojw2reliabilityclose1206-judge-worker-2 Starting 
+ Container ojw2reliabilityclose1206-judge-worker-2 Started 
+2026-12-06T05:26:00.952+00:00 final {"code_outbox": [["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 242, "retries": 0, "status": "AC", "version": 2}, "mysql": ["AC", "17", "13692"], "submission": 242}
+2026-12-06T05:26:01.817+00:00 final {"code_outbox": [["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 243, "retries": 0, "status": "AC", "version": 2}, "mysql": ["AC", "17", "13652"], "submission": 243}
+2026-12-06T05:26:02.692+00:00 final {"code_outbox": [["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 244, "retries": 0, "status": "AC", "version": 2}, "mysql": ["AC", "17", "13584"], "submission": 244}
+> docker compose logs --no-color judge-worker
+> docker volume ls -q --filter dangling=true
+2026-12-06T05:26:03.109+00:00 PASS publisher takeover and Confirm crash {"ack_delta": 4, "broker": {"ack": 245, "consumers": 2, "deliver_get": 245, "messages_ready": 0, "messages_unacknowledged": 0, "publish": 245, "redeliver": 0}, "jobs": [242, 243, 244], "publish_delta": 4, "sent": [{"claim": "-", "id": "483", "lease_ms": "0", "now_ms": "1796534726059", "published_ms": "1796534725844", "retries": "0", "state": "SENT", "uuid": "8ec03285-ae47-4921-9d74-ef8e2e574078"}, {"claim": "-", "id": "484", "lease_ms": "0", "now_ms": "1796534735201", "published_ms": "1796534734882", "retries": "0", "state": "SENT", "uuid": "4cd6dda2-1fdd-4f4f-adbf-e321b938b2cd"}]}

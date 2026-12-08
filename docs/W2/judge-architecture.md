@@ -6,6 +6,25 @@ Worker 用固定版本的 Python 3.12 镜像逐个执行测试点。判题容器
 
 判题结束时正式结果和诊断补偿事件在同一个 MySQL 事务内持久化。Redis 在提交事务后写入带版本的状态，并通过 TTL 过期。诊断发布任务独立重试 MongoDB 写入，以 `submissionId` 幂等更新；学生响应只包含公开测试点信息。
 
+## M8 产品调用与部署拓扑
+
+```mermaid
+flowchart LR
+    Chrome["Chrome 学生、教师、管理员"] --> Proxy["同机 HTTPS 代理"]
+    Proxy --> Backend["Spring Boot · 回环端口"]
+    Backend --> MySQL[("MySQL · 正式数据与 Outbox")]
+    Backend --> Redis[("Redis · 缓存与限流")]
+    Backend --> Mongo[("MongoDB · 判题诊断")]
+    Backend -->|确认后记发送| Rabbit["RabbitMQ"]
+    Rabbit -->|异步任务| Worker["可信 Worker"]
+    Worker -->|领取与正式回报| Backend
+    Worker -->|专用 Docker Socket| Sandbox["隔离 Python 容器和匿名工作卷"]
+    Backend -->|学生主动请求后的受限资料| Model["可选 DeepSeek"]
+    Model -->|结构化报告| Backend
+```
+
+本机验证直接访问回环端口。原生主机的 HTTPS 代理属于部署准备，需部署时联调。AI 调度与正式判题路径各自运行。Docker Socket 由可信 Worker 独占，Python 沙箱无网络或 Socket 挂载。 [Linux 部署](m8-linux-deployment.md) · [M8 回收与故障证据](m8-product-acceptance.md)
+
 ## 故障恢复
 
 | 场景 | 处理 |

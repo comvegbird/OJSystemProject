@@ -1,0 +1,50 @@
+{
+  "state": "READY",
+  "available": true,
+  "analysis": {
+    "hypotheses": [
+      {
+        "summary": "排序键用了区间开始时间而非结束时间，导致贪心选择不是最优",
+        "evidenceRefs": [
+          "attempt",
+          "problem"
+        ],
+        "verification": "用样例1验证：按开始排序会先选[0,10)，只能得到1；正确按结束排序应选[1,2)和[2,3)，得到2。可构造反例如(0,10),(1,2),(2,3)对比两种排序结果"
+      },
+      {
+        "summary": "半开区间端点相接允许，判断条件 left >= end 正确，问题主要在排序策略",
+        "evidenceRefs": [
+          "attempt",
+          "problem"
+        ],
+        "verification": "检查 left >= end 是否允许 e==s 的相接情况，确认逻辑无误后聚焦排序键"
+      }
+    ],
+    "practiceFocus": [
+      {
+        "reason": "练习按结束时间排序的贪心实现，并用反例对比按开始排序的错误结果",
+        "knowledgeRef": "kp-1"
+      }
+    ],
+    "schemaVersion": "1.0",
+    "knowledgeSummaries": [
+      {
+        "summary": "区间调度应贪心选择结束时间最早的区间，排序键为右端点，而非左端点",
+        "knowledgeRef": "kp-1"
+      }
+    ]
+  },
+  "knowledgeLabels": {
+    "kp-1": "区间调度的最早结束贪心"
+  },
+  "recommendations": [
+    {
+      "problemId": 12,
+      "title": "单会议室最多能安排多少场预约 90c4f",
+      "difficulty": 3,
+      "reason": "同为区间调度问题，可巩固按结束时间排序的最早结束贪心",
+      "feedback": []
+    }
+  ],
+  "readyAt": "2026-12-06T13:10:23.324"
+}

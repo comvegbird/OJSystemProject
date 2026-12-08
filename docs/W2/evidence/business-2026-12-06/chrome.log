@@ -1,0 +1,76 @@
+{"event": "browser", "version": "158.0.8127.108", "channel": "chrome"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/admin/users", "status": 201}
+{"event": "browser write", "method": "PATCH", "path": "/admin/users/8", "status": 200}
+{"event": "browser write", "method": "PATCH", "path": "/admin/users/8", "status": 200}
+{"event": "API", "method": "POST", "path": "/admin/users", "actual": 201, "expected": 201}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/courses", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/chapters", "status": 200}
+{"event": "browser write", "method": "PUT", "path": "/chapters/4", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/knowledge-points", "status": 200}
+{"event": "browser write", "method": "PUT", "path": "/knowledge-points/5", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/classes", "status": 200}
+{"event": "browser write", "method": "PUT", "path": "/classes/3", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/classes/3/students", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/classes/3/students", "status": 200}
+{"event": "API", "method": "GET", "path": "/classes/3/students", "actual": 403, "expected": 403}
+{"event": "browser write", "method": "POST", "path": "/problems", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/problems", "status": 200}
+{"event": "browser write", "method": "PATCH", "path": "/problems/5", "status": 200}
+{"event": "browser write", "method": "PUT", "path": "/problems/5/test-cases", "status": 200}
+{"event": "browser write", "method": "PUT", "path": "/problems/5/knowledge-points", "status": 200}
+{"event": "API", "method": "GET", "path": "/problems/5", "actual": 404, "expected": 404}
+{"event": "API", "method": "POST", "path": "/assignments", "actual": 403, "expected": 403}
+{"event": "API", "method": "POST", "path": "/admin/courses", "actual": 201, "expected": 201}
+{"event": "API", "method": "POST", "path": "/classes", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/assignments", "actual": 400, "expected": 400}
+{"event": "API", "method": "GET", "path": "/problems/5", "actual": 404, "expected": 404}
+{"event": "browser write", "method": "POST", "path": "/assignments", "status": 200}
+{"event": "API", "method": "GET", "path": "/assignments/3", "actual": 404, "expected": 404}
+{"event": "browser write", "method": "PUT", "path": "/assignments/3", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/assignments/3/publish", "status": 200}
+{"event": "API", "method": "GET", "path": "/assignments/3", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/assignments/3/submissions", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/admin/users", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/admin/submissions", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/assignments/3", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/assignments/3/submissions", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/admin/users", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/admin/submissions", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/assignments/3/statistics", "actual": 403, "expected": 403}
+{"event": "API", "method": "POST", "path": "/submissions", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/problems/5?assignmentId=3", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/4", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 4, "assignment": 3, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": false}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/5", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 5, "assignment": 3, "initial": "PENDING", "running_observed": true, "final": "AC", "practice": false}
+{"event": "API", "method": "GET", "path": "/assignments/3/statistics", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/6", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 6, "assignment": 3, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": false}
+{"event": "API", "method": "GET", "path": "/submissions/5", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/submissions/5/diagnostics", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/submissions/5", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/submissions/5/diagnostics", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/submissions/5/diagnostics", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/submissions/5/diagnostics", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/5/test-cases", "actual": 409, "expected": 409}
+{"event": "API", "method": "GET", "path": "/assignments/3/statistics", "actual": 200, "expected": 200}
+{"event": "teaching outcome", "assignment": 3, "student": 1, "other_student": 8, "verdicts": ["WA", "AC", "AC"], "statistics": {"assignmentId": 3, "studentCount": 2, "submissionCount": 3, "acceptedStudents": 1, "acceptanceRate": 50.0}, "student_diagnosis_cases": 1, "admin_diagnosis_cases": 2}
+{"event": "API", "method": "GET", "path": "/submissions/4/diagnostics", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions?problemId=5", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/assignments", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/assignments/4/publish", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/submissions", "actual": 409, "expected": 409}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/7", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 7, "assignment": 4, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "API", "method": "GET", "path": "/assignments/4/statistics", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/submissions/7", "actual": 403, "expected": 403}
+{"event": "PASS three browser workspaces and real AI input evidence", "assignment": 3, "submissions": [4, 5, 6], "late_practice": 7}

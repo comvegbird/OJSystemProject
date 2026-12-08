@@ -1,0 +1,15 @@
+services:
+  mysql:
+    ports: !reset []
+  redis:
+    ports: !reset []
+  mongodb:
+    ports: !reset []
+  rabbitmq:
+    ports: !override
+      - "127.0.0.1:25672:15672"
+  backend:
+    ports: !override
+      - "127.0.0.1:28080:8080"
+  judge-worker:
+    scale: 2

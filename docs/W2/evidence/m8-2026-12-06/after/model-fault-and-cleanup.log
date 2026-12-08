@@ -1,0 +1,19 @@
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/30", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 30, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": true}
+{"event": "browser write", "method": "POST", "path": "/me/submissions/30/analysis", "status": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/30/analysis", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/30/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/31", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 31, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "PASS local upstream HTTP 503 and real judge", "wrong": 30, "correct": 31}
+{"event": "API", "method": "PATCH", "path": "/problems/5", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/5?assignmentId=4", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/me/mistakes/5", "actual": 404, "expected": 404}
+{"event": "API", "method": "POST", "path": "/submissions", "actual": 404, "expected": 404}
+{"event": "API", "method": "PATCH", "path": "/problems/5", "actual": 200, "expected": 200}
+{"scope": "ojm8-20261206", "containersDestroyed": 4, "workVolumesMounted": 4, "workVolumesDestroyed": 4}
+{"event": "PASS sandbox containers and matched anonymous volumes removed"}

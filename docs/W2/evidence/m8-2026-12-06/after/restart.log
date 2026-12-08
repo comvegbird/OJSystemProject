@@ -1,0 +1,13 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/assignments/4/statistics", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=4", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/me/mistakes/5", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "PASS database and backend restart", "model": "deepseek", "problemId": 5, "title": "有序数组中查找目标 90c4f", "assignmentId": 4, "state": "CORRECTED", "latestAttemptId": 8, "failedCount": 1, "lastAttemptAt": "2026-12-06T13:07:49.557", "knowledgePoints": [{"id": 5, "title": "二分查找闭区间与终止条件"}]}
+{"event": "API", "method": "GET", "path": "/me/submissions/7/analysis", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/20", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 20, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "PASS AI disabled, cached response still readable and real judging AC"}

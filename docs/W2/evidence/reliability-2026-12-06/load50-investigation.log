@@ -1,0 +1,6 @@
+> SQL: SELECT id,aggregate_id,status,retry_count,created_at,next_retry_at,published_at,payload FROM outbox_event WHERE aggregate_id=80 ORDER BY id; SELECT id,status,retry_count,version,created_at,updated_at FROM judge_job WHERE submission_id=80;
+160	80	SENT	0	2026-12-06 03:59:03.533	2026-12-06 03:59:03.533	2026-12-06 03:59:04.376	{"jobId": 80, "attempt": 0, "eventId": "58eac541-2852-4b18-ab96-5cfb51cade47", "taskType": "CODE_JUDGE", "submissionId": 80, "schemaVersion": "1.0"}
+209	80	SENT	0	2026-12-06 03:59:12.969	2026-12-06 03:59:14.969	2026-12-06 03:59:15.493	{"jobId": 80, "attempt": 1, "eventId": "e952abbc-f5eb-4201-96ac-0906fbdbff86", "taskType": "CODE_JUDGE", "submissionId": 80, "schemaVersion": "1.0"}
+252	80	SENT	0	2026-12-06 03:59:58.435	2026-12-06 03:59:58.435	2026-12-06 04:00:00.233	{"jobId": 80, "result": "AC", "language": "python", "testCases": [{"caseId": 1, "hidden": false, "status": "AC", "executionTimeMs": 17}, {"caseId": 2, "hidden": true, "status": "AC", "executionTimeMs": 17}, {"caseId": 3, "hidden": true, "status": "AC", "executionTimeMs": 17}], "diagnostics": {}, "submissionId": 80}
+80	AC	1	4	2026-12-06 03:59:03.524	2026-12-06 03:59:58.432
+> docker compose logs --no-color --since 1796529542 backend

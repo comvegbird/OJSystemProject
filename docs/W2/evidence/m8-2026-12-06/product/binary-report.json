@@ -1,0 +1,49 @@
+{
+  "state": "READY",
+  "available": true,
+  "analysis": {
+    "hypotheses": [
+      {
+        "summary": "二分查找循环条件写成 lo < hi，当目标位于区间仅剩一个元素时不会进入循环，导致漏判并输出 -1。",
+        "evidenceRefs": [
+          "attempt",
+          "sample-1"
+        ],
+        "verification": "用单元素数组且元素等于 x 的样例（如 sample-1）自测；将循环条件改为 lo <= hi 后确认能命中该元素。"
+      },
+      {
+        "summary": "找到目标后立即 break 并保留 result，逻辑本身正确，问题集中在终止条件与区间收缩的配合上。",
+        "evidenceRefs": [
+          "attempt"
+        ],
+        "verification": "对 x 小于、等于、大于所有元素三类输入分别手算 lo/hi 变化，确认区间为空时退出。"
+      }
+    ],
+    "practiceFocus": [
+      {
+        "reason": "练习单元素、目标在首尾、目标不存在等边界，核对循环终止时区间是否为空。",
+        "knowledgeRef": "kp-1"
+      }
+    ],
+    "schemaVersion": "1.0",
+    "knowledgeSummaries": [
+      {
+        "summary": "闭区间二分应使用 while lo <= hi，并在 a[mid] 与目标比较后把区间收缩为 [lo, mid-1] 或 [mid+1, hi]，保证单元素区间也能被检查。",
+        "knowledgeRef": "kp-1"
+      }
+    ]
+  },
+  "knowledgeLabels": {
+    "kp-1": "二分查找闭区间与终止条件"
+  },
+  "recommendations": [
+    {
+      "problemId": 6,
+      "title": "查找第一个不小于目标的元素 90c4f",
+      "difficulty": 3,
+      "reason": "同属闭区间二分，可巩固终止条件与边界收缩，避免漏判最后一个元素。",
+      "feedback": []
+    }
+  ],
+  "readyAt": "2026-12-06T13:10:04.289"
+}

@@ -2,17 +2,21 @@ package com.oj.controller;
 
 import com.oj.dto.ApiDtos.*;
 import com.oj.mongodb.DiagnosticsService;
+import com.oj.mongodb.JudgeDiagnostics;
 import com.oj.service.SubmissionService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api")
 public class SubmissionController {
+    private static final Set<String> CASE_VERDICTS = Set.of("AC", "WA", "TLE", "MLE", "RE", "CE", "SYSTEM_ERROR");
     private final SubmissionService submissionService;
     private final DiagnosticsService diagnosticsService;
 
@@ -33,20 +37,35 @@ public class SubmissionController {
     }
 
     @GetMapping("/submissions/{id}/diagnostics")
-    public ApiResponse<com.oj.mongodb.JudgeDiagnostics> diagnostics(@PathVariable Long id) {
+    public ApiResponse<JudgeDiagnostics> diagnostics(@PathVariable Long id) {
         String currentRole = role();
-        submissionService.detail(id, userId(), currentRole);
+        var submission = submissionService.requireSubmissionAccess(id, userId(), currentRole);
         var report = diagnosticsService.findBySubmissionId(id);
-        if (report != null && "STUDENT".equals(currentRole)) {
+        if (report != null && !"ADMIN".equals(currentRole)) {
+            if (!submission.getStatus().equals(report.getJudgeResult())) return ApiResponse.ok(null);
+            boolean teacher = "TEACHER".equals(currentRole);
+            report.setId(null);
+            report.setJobId(null);
             if (report.getTestCases() != null) {
                 report.setTestCases(report.getTestCases().stream()
-                        .filter(testCase -> !Boolean.TRUE.equals(testCase.get("hidden"))).toList());
+                        .filter(testCase -> (Boolean.FALSE.equals(testCase.get("hidden"))
+                                || teacher && Boolean.TRUE.equals(testCase.get("hidden")))
+                                && testCase.get("caseId") instanceof Number
+                                && testCase.get("status") instanceof String verdict && CASE_VERDICTS.contains(verdict))
+                        .map(testCase -> diagnosticSummary(testCase, teacher)).toList());
             }
             String verdict = report.getJudgeResult();
             report.setDiagnostics(verdict == null || "AC".equals(verdict) ? Map.of()
                     : Map.of("errorType", verdict, "publicErrorMessage", "Judge result: " + verdict));
         }
         return ApiResponse.ok(report);
+    }
+
+    private Map<String, Object> diagnosticSummary(Map<String, Object> testCase, boolean teacher) {
+        Map<String, Object> summary = new LinkedHashMap<>(Map.of("caseId", testCase.get("caseId"), "status", testCase.get("status")));
+        if (testCase.get("executionTimeMs") instanceof Number time) summary.put("executionTimeMs", time);
+        if (teacher) summary.put("hidden", testCase.get("hidden"));
+        return summary;
     }
 
     @GetMapping("/me/submissions")

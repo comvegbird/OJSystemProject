@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI 错题分析输入 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "problem",
+    "attempt",
+    "history"
+  ],
+  "$defs": {
+    "publicSample": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseNo",
+        "input",
+        "output"
+      ],
+      "properties": {
+        "caseNo": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "input": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "output": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "explanation": {
+          "type": "string",
+          "maxLength": 2000
+        }
+      }
+    },
+    "publicResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "caseId",
+        "status"
+      ],
+      "properties": {
+        "caseId": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "enum": [
+            "AC",
+            "WA",
+            "TLE",
+            "MLE",
+            "RE",
+            "CE"
+          ]
+        },
+        "executionTimeMs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "effectiveVerdict": {
+      "enum": [
+        "AC",
+        "WA",
+        "TLE",
+        "MLE",
+        "RE",
+        "CE"
+      ]
+    }
+  },
+  "properties": {
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "publicSamples",
+        "knowledgePoints"
+      ],
+      "properties": {
+        "statement": {
+          "type": "string",
+          "maxLength": 20000
+        },
+        "publicSamples": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/publicSample"
+          }
+        },
+        "chapter": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "knowledgePoints": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ref",
+              "title"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^kp-[1-9][0-9]*$"
+              },
+              "title": {
+                "type": "string",
+                "maxLength": 200
+              }
+            }
+          }
+        }
+      }
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "code",
+        "verdict",
+        "visibleFeedback"
+      ],
+      "properties": {
+        "language": {
+          "const": "python"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 200000
+        },
+        "verdict": {
+          "enum": [
+            "WA",
+            "TLE",
+            "MLE",
+            "RE",
+            "CE"
+          ]
+        },
+        "visibleFeedback": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/publicResult"
+          }
+        }
+      }
+    },
+    "history": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "order",
+          "verdict"
+        ],
+        "properties": {
+          "order": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "verdict": {
+            "$ref": "#/$defs/effectiveVerdict"
+          }
+        }
+      }
+    }
+  }
+}

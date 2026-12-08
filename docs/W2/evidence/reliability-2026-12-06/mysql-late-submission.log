@@ -1,0 +1,2 @@
+> SQL: SELECT id,status,RIGHT(code,58),created_at FROM submission WHERE code LIKE '%# w2-db-rejected-%' ORDER BY id
+15	AC	t, input().split())))\n# w2-db-rejected-1796528981188287600	2026-12-06 03:50:23.652

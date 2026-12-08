@@ -13,7 +13,7 @@ import docker
 import pika
 import requests
 from docker.errors import ImageNotFound, NotFound
-from docker.types import LogConfig
+from docker.types import LogConfig, Mount
 
 
 BACKEND = os.getenv('BACKEND_URL', 'http://backend:8080/api')
@@ -21,6 +21,7 @@ HEADERS = {'X-Judge-Token': os.getenv('JUDGE_SERVICE_TOKEN', 'oj-dev-judge-token
 JUDGE_IMAGE = os.getenv('JUDGE_IMAGE', 'python:3.12.12-slim-bookworm')
 SANDBOX = Path(__file__).with_name('sandbox.py').read_text(encoding='utf-8')
 SANDBOX_SCOPE = os.getenv('JUDGE_SANDBOX_SCOPE', 'oj')
+PROFILE = os.getenv('JUDGE_PROFILE') == '1'
 SCOPE_LABEL = 'oj.judge.scope'
 EXPIRATION_LABEL = 'oj.judge.expires'
 logger = logging.getLogger(__name__)
@@ -53,18 +54,34 @@ def remove_container(container):
 
 
 def clean_expired_sandboxes(client):
-    for container in client.containers.list(all=True, filters={'label': f'{SCOPE_LABEL}={SANDBOX_SCOPE}'}):
-        expiration = container.labels.get(EXPIRATION_LABEL)
+    # List results already contain labels. A separate inspect can race with another worker's removal.
+    for container in client.containers.list(all=True, filters={'label': f'{SCOPE_LABEL}={SANDBOX_SCOPE}'}, sparse=True):
+        expiration = container.attrs.get('Labels', {}).get(EXPIRATION_LABEL)
         if expiration and int(expiration) <= time.time():
             remove_container(container)
 
 
-def execute_case(client, code, case, time_limit_ms, memory_limit_kb):
+def reap_sandboxes(stop):
+    while not stop.is_set():
+        try:
+            with closing(docker.from_env(timeout=15)) as client:
+                clean_expired_sandboxes(client)
+        except docker.errors.DockerException:
+            logger.warning('Could not clean expired judge sandboxes', exc_info=True)
+        stop.wait(30)
+
+
+def elapsed_ms(started):
+    return round((time.perf_counter() - started) * 1000, 3)
+
+
+def execute_case(client, code, case, time_limit_ms, memory_limit_kb, timing=None):
     seconds = time_limit_ms / 1000
     memory = memory_limit_kb * 1024
+    started = time.perf_counter()
     container = client.containers.create(
         JUDGE_IMAGE, ['python', '-I', '-B', '-c', SANDBOX, str(seconds), str(memory)],
-        user='65534:65534', working_dir='/work', volumes=['/work'],
+        user='65534:65534', working_dir='/work', mounts=[Mount('/work', None, type='volume')],
         read_only=True, tmpfs={'/tmp': 'rw,noexec,nosuid,nodev,size=16m'},
         network_mode='none', mem_limit=memory, memswap_limit=memory, nano_cpus=1_000_000_000,
         pids_limit=32, cap_drop=['ALL'], security_opt=['no-new-privileges'],
@@ -72,21 +89,40 @@ def execute_case(client, code, case, time_limit_ms, memory_limit_kb):
         labels={SCOPE_LABEL: SANDBOX_SCOPE, EXPIRATION_LABEL: str(int(time.time() + seconds + 120))},
     )
     try:
+        if timing is not None:
+            timing['create_ms'] = elapsed_ms(started)
+        started = time.perf_counter()
         copy_case(container, code, case['input'])
+        if timing is not None:
+            timing['copy_ms'] = elapsed_ms(started)
+        started = time.perf_counter()
         container.start()
+        if timing is not None:
+            timing['start_ms'] = elapsed_ms(started)
+        started = time.perf_counter()
         waited = container.wait(timeout=seconds + 10)
+        if timing is not None:
+            timing['wait_ms'] = elapsed_ms(started)
+        started = time.perf_counter()
         container.reload()
         if container.attrs['State'].get('OOMKilled'):
             return {'status': 'MLE'}
         if waited['StatusCode'] != 0:
             raise RuntimeError(f"Sandbox runner exited with status {waited['StatusCode']}")
         report = json.loads(container.logs(stdout=True, stderr=False))
+        if timing is not None:
+            timing['read_ms'] = elapsed_ms(started)
+            timing['compile_ms'] = report.get('compileMs')
+            timing['run_ms'] = report.get('timeMs')
         if report['status'] == 'OK':
             output = report.pop('output')
             report['status'] = 'AC' if output.strip() == case['expectedOutput'].strip() else 'WA'
         return report
     finally:
+        started = time.perf_counter()
         remove_container(container)
+        if timing is not None:
+            timing['cleanup_ms'] = elapsed_ms(started)
 
 
 def heartbeat_loop(stop, lost_lease, path, token, lease_seconds):
@@ -103,7 +139,7 @@ def heartbeat_loop(stop, lost_lease, path, token, lease_seconds):
             logger.warning('Heartbeat could not reach backend for %s', path)
 
 
-def judge(task, lost_lease, publish_progress):
+def judge(task, lost_lease, publish_progress, timing=None):
     if task['language'] != 'python' or not task['testCases']:
         raise RuntimeError('Judge task has no supported language or test cases')
     times = []
@@ -111,16 +147,22 @@ def judge(task, lost_lease, publish_progress):
     samples = []
     diagnostics = []
     total_samples = sum(not case['isHidden'] for case in task['testCases'])
+    started = time.perf_counter()
     with closing(docker.from_env(timeout=15)) as client:
         clean_expired_sandboxes(client)
         try:
             client.images.get(JUDGE_IMAGE)
         except ImageNotFound:
             client.images.pull(JUDGE_IMAGE)
+        if timing is not None:
+            timing['docker_setup_ms'] = elapsed_ms(started)
         for case in task['testCases']:
             if lost_lease.is_set():
                 return None
-            result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'])
+            case_timing = {} if timing is not None else None
+            result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'], case_timing)
+            if timing is not None:
+                timing['cases'].append(case_timing)
             status = result['status']
             elapsed = result.get('timeMs')
             if elapsed is not None:
@@ -148,7 +190,7 @@ def retry_job(path, token):
         return 'requeue'
 
 
-def handle_message(body):
+def handle_message(body, delivery_ms=None):
     try:
         message = json.loads(body)
         job_id = message['jobId']
@@ -159,9 +201,13 @@ def handle_message(body):
         logger.warning('Rejecting malformed judge delivery')
         return 'reject'
 
+    timing = {'job': job_id, 'attempt': attempt, 'delivery_ms': delivery_ms, 'cases': []} if PROFILE else None
+    started_at = time.perf_counter()
     path = f'/internal/judge/jobs/{job_id}'
     try:
         started = api('POST', path + '/start', json={'attempt': attempt})
+        if timing is not None:
+            timing['start_api_ms'] = elapsed_ms(started_at)
     except requests.HTTPError as exc:
         return 'reject' if exc.response.status_code in (400, 404) else 'requeue'
     except requests.RequestException:
@@ -189,12 +235,26 @@ def handle_message(body):
             logger.warning('Progress could not reach backend for job=%s', job_id)
 
     try:
+        stage = time.perf_counter()
         task = api('GET', path)
-        result = judge(task, lost_lease, publish_progress)
+        if timing is not None:
+            timing['task_api_ms'] = elapsed_ms(stage)
+        stage = time.perf_counter()
+        result = judge(task, lost_lease, publish_progress, timing)
+        if timing is not None:
+            timing['judge_ms'] = elapsed_ms(stage)
         if result is not None and not lost_lease.is_set():
+            stage = time.perf_counter()
             api('POST', path + '/result', json={'jobId': job_id, 'executionToken': token, **result})
+            if timing is not None:
+                timing['result_api_ms'] = elapsed_ms(stage)
+                timing['worker_ms'] = elapsed_ms(started_at)
+                logger.info('W2_JOB_TIMING %s', json.dumps(timing, separators=(',', ':')))
             logger.info('Completed job=%s attempt=%s verdict=%s', job_id, attempt, result['status'])
         return 'ack'
+    except docker.errors.DockerException as exc:
+        logger.warning('Docker execution failed for job=%s: %s', job_id, type(exc).__name__)
+        return retry_job(path, token)
     except requests.HTTPError as exc:
         if exc.response.status_code == 409:
             return 'ack'
@@ -217,9 +277,9 @@ def consume(connection):
         else:
             channel.basic_nack(delivery_tag, requeue=outcome == 'requeue')
 
-    def process(delivery_tag, body):
+    def process(delivery_tag, body, delivery_ms):
         try:
-            outcome = handle_message(body)
+            outcome = handle_message(body, delivery_ms)
         except Exception:
             logger.exception('Unexpected judge delivery failure')
             outcome = 'requeue'
@@ -232,7 +292,8 @@ def consume(connection):
 
     with ThreadPoolExecutor(max_workers=1) as executor:
         def dispatch(ch, method, properties, body):
-            executor.submit(process, method.delivery_tag, body)
+            delivery_ms = time.time_ns() // 1_000_000 if PROFILE else None
+            executor.submit(process, method.delivery_tag, body, delivery_ms)
 
         channel.basic_consume(queue='oj.judge.queue', on_message_callback=dispatch)
         logger.info('Judge worker ready')
@@ -248,7 +309,13 @@ def main():
         heartbeat=60,
     )
     with pika.BlockingConnection(parameters) as connection:
-        consume(connection)
+        stop = threading.Event()
+        reaper = threading.Thread(target=reap_sandboxes, args=(stop,), daemon=True)
+        reaper.start()
+        try:
+            consume(connection)
+        finally:
+            stop.set()
 
 
 if __name__ == '__main__':

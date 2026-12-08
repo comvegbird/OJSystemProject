@@ -1,0 +1,10 @@
+{"event": "browser", "channel": "chrome", "version": "158.0.8127.108"}
+Middleware {'status': 'UP', 'database': 'UP', 'redis': 'UP', 'mongodb': 'UP', 'rabbitmq': 'UP'}
+PASS browser course/class/assignment overview and two real knowledge-point filters
+PASS browser closed assignment and real private-class/draft/submission authorization
+PASS browser PENDING → RUNNING → AC, navigation cancels polling, refresh resumes, final stops polling; real public MongoDB diagnostic submission=33 assignment=13
+PASS browser assignment progress 1/1 and filtered submission history survives reload submission=33
+PASS browser real practice WA submission=34, 390px viewport, HTTP 401 session reset
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "PASS syntax text and draft preserved, injected route failure recovered"}

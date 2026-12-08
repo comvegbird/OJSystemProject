@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "internalReferences": {
+    "submissionId": 10,
+    "problemId": 8,
+    "assignmentId": 8,
+    "knowledgePointIds": [
+      6
+    ]
+  },
+  "modelInputExample": {
+    "problem": {
+      "statement": "读取两个整数，输出两数之和。",
+      "publicSamples": [
+        {
+          "caseNo": 1,
+          "input": "1 2",
+          "output": "3"
+        }
+      ],
+      "chapter": "验收章节 41cf430",
+      "knowledgePoints": [
+        {
+          "ref": "kp-1",
+          "title": "条件与输入 41cf430"
+        }
+      ]
+    },
+    "attempt": {
+      "language": "python",
+      "code": "print(0)",
+      "verdict": "WA",
+      "visibleFeedback": [
+        {
+          "caseId": 1,
+          "status": "WA",
+          "executionTimeMs": 17
+        }
+      ]
+    },
+    "history": [
+      {
+        "order": 1,
+        "verdict": "WA"
+      },
+      {
+        "order": 2,
+        "verdict": "AC"
+      }
+    ]
+  }
+}

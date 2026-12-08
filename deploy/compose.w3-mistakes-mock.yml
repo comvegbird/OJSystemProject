@@ -1,0 +1,18 @@
+services:
+  backend:
+    environment:
+      AI_ENABLED: "true"
+      AI_PROVIDER: mock
+      AI_BASE_URL: http://mock-model:8000
+      AI_MODEL: mock-mistakes-v1
+      AI_API_KEY: ""
+      AI_TIMEOUT_SECONDS: 4
+      AI_CALL_LIMIT: 40
+    depends_on:
+      mock-model:
+        condition: service_started
+  mock-model:
+    image: python:3.12.12-slim-bookworm
+    command: ["python", "-u", "/mock.py"]
+    volumes:
+      - ./deploy/mock-w3-mistake-model.py:/mock.py:ro

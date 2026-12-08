@@ -1,0 +1,82 @@
+ Image ojw2business1206-backend Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 600B 0.0s done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 1.16kB done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#3 DONE 1.3s
+
+#4 [internal] load metadata for docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble
+#4 DONE 2.1s
+
+#5 [internal] load build context
+#5 transferring context: 94.68kB 0.0s done
+#5 DONE 0.1s
+
+#6 [source 1/6] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#6 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.1s done
+#6 DONE 0.1s
+
+#7 [stage-3 1/8] FROM docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443
+#7 resolve docker.io/library/eclipse-temurin:21.0.13.1_2-jre-noble@sha256:d8c4be3c3bfbb003cf84ce7ad32dd73533cee8f21bd8a0a1f9a38eaddcdfd443 0.1s done
+#7 DONE 0.1s
+
+#8 [source 3/6] COPY backend/pom.xml .
+#8 CACHED
+
+#9 [source 4/6] COPY backend/.mvn .mvn
+#9 CACHED
+
+#10 [source 5/6] RUN mvn -q -s .mvn/settings.xml -Pintegration -DskipTests dependency:go-offline
+#10 CACHED
+
+#11 [source 2/6] WORKDIR /build
+#11 CACHED
+
+#12 [source 6/6] COPY backend/src ./src
+#12 CACHED
+
+#13 [build 1/1] RUN mvn -q -s .mvn/settings.xml -DskipTests package
+#13 DONE 9.6s
+
+#14 [stage-3 2/8] RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
+#14 CACHED
+
+#15 [stage-3 3/8] WORKDIR /app
+#15 CACHED
+
+#16 [stage-3 4/8] COPY --from=build /build/target/oj-system-0.2.0-SNAPSHOT.jar /app/app.jar
+#16 DONE 0.1s
+
+#17 [stage-3 5/8] COPY frontend/student /app/frontend/student
+#17 DONE 0.1s
+
+#18 [stage-3 6/8] COPY frontend/shared /app/frontend/shared
+#18 DONE 0.1s
+
+#19 [stage-3 7/8] COPY frontend/teacher /app/frontend/teacher
+#19 DONE 0.1s
+
+#20 [stage-3 8/8] COPY frontend/admin /app/frontend/admin
+#20 DONE 0.1s
+
+#21 exporting to image
+#21 exporting layers
+#21 exporting layers 1.7s done
+#21 exporting manifest sha256:2e93fb8bda7b92f4d1acda92adcc3c4b4523e74046516d45a372623d404d453c 0.0s done
+#21 exporting config sha256:1efd557201e2ee42bbcc55764b21cd293b8ddf682de50e6ffd789ade91cda40f 0.0s done
+#21 exporting attestation manifest sha256:eba3f02678dd5b117027d7157417d2cd86546b5d9c6b0ad2c9a23c4032d9d578 0.0s done
+#21 exporting manifest list sha256:9c51d45c385e8f6b91b004fb98dc0bf23706f6488a7c59d74eb6be4764be78f8
+#21 exporting manifest list sha256:9c51d45c385e8f6b91b004fb98dc0bf23706f6488a7c59d74eb6be4764be78f8 0.0s done
+#21 naming to docker.io/library/ojw2business1206-backend:latest done
+#21 unpacking to docker.io/library/ojw2business1206-backend:latest
+#21 unpacking to docker.io/library/ojw2business1206-backend:latest 0.4s done
+#21 DONE 2.3s
+
+#22 resolving provenance for metadata file
+#22 DONE 0.0s
+ Image ojw2business1206-backend Built 

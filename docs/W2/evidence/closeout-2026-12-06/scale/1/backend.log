@@ -1,0 +1,413 @@
+backend-1  | 
+backend-1  |   .   ____          _            __ _ _
+backend-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+backend-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+backend-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+backend-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+backend-1  |  =========|_|==============|___/=/_/_/_/
+backend-1  | 
+backend-1  |  :: Spring Boot ::                (v3.3.5)
+backend-1  | 
+backend-1  | 2026-12-06T05:15:00.020Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : Starting OjApplication v0.2.0-SNAPSHOT using Java 21.0.13.1 with PID 1 (/app/app.jar started by root in /app)
+backend-1  | 2026-12-06T05:15:00.022Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : No active profile set, falling back to 1 default profile: "default"
+backend-1  | 2026-12-06T05:15:00.581Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+backend-1  | 2026-12-06T05:15:00.582Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data MongoDB repositories in DEFAULT mode.
+backend-1  | 2026-12-06T05:15:00.596Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 10 ms. Found 0 MongoDB repository interfaces.
+backend-1  | 2026-12-06T05:15:00.606Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Multiple Spring Data modules found, entering strict repository configuration mode
+backend-1  | 2026-12-06T05:15:00.606Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data Redis repositories in DEFAULT mode.
+backend-1  | 2026-12-06T05:15:00.615Z  INFO 1 --- [oj-system] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 3 ms. Found 0 Redis repository interfaces.
+backend-1  | 2026-12-06T05:15:01.155Z  INFO 1 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat initialized with port 8080 (http)
+backend-1  | 2026-12-06T05:15:01.180Z  INFO 1 --- [oj-system] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+backend-1  | 2026-12-06T05:15:01.181Z  INFO 1 --- [oj-system] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/10.1.31]
+backend-1  | 2026-12-06T05:15:01.206Z  INFO 1 --- [oj-system] [           main] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring embedded WebApplicationContext
+backend-1  | 2026-12-06T05:15:01.208Z  INFO 1 --- [oj-system] [           main] w.s.c.ServletWebServerApplicationContext : Root WebApplicationContext: initialization completed in 1149 ms
+backend-1  | 2026-12-06T05:15:01.452Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+backend-1  | 2026-12-06T05:15:01.673Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection com.mysql.cj.jdbc.ConnectionImpl@66d2885c
+backend-1  | 2026-12-06T05:15:01.674Z  INFO 1 --- [oj-system] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+backend-1  | 2026-12-06T05:15:01.713Z  INFO 1 --- [oj-system] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:mysql://mysql:3306/oj (MySQL 8.0)
+backend-1  | 2026-12-06T05:15:01.750Z  INFO 1 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Schema history table `oj`.`flyway_schema_history` does not exist yet
+backend-1  | 2026-12-06T05:15:01.753Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 3 migrations (execution time 00:00.013s)
+backend-1  | 2026-12-06T05:15:01.766Z  INFO 1 --- [oj-system] [           main] o.f.c.i.s.JdbcTableSchemaHistory         : Creating Schema History table `oj`.`flyway_schema_history` ...
+backend-1  | 2026-12-06T05:15:01.933Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema `oj`: << Empty Schema >>
+backend-1  | 2026-12-06T05:15:01.951Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "1 - init"
+backend-1  | 2026-12-06T05:15:02.240Z  WARN 1 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+backend-1  | 2026-12-06T05:15:02.357Z  WARN 1 --- [oj-system] [           main] o.f.c.i.s.DefaultSqlScriptExecutor       : DB: Integer display width is deprecated and will be removed in a future release. (SQL State: HY000 - Error Code: 1681)
+backend-1  | 2026-12-06T05:15:02.728Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "2 - teaching"
+backend-1  | 2026-12-06T05:15:03.833Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Migrating schema `oj` to version "3 - judge recovery"
+backend-1  | 2026-12-06T05:15:04.125Z  INFO 1 --- [oj-system] [           main] o.f.core.internal.command.DbMigrate      : Successfully applied 3 migrations to schema `oj`, now at version v3 (execution time 00:02.092s)
+backend-1  | 2026-12-06T05:15:04.470Z  INFO 1 --- [oj-system] [           main] org.mongodb.driver.client                : MongoClient with metadata {"driver": {"name": "mongo-java-driver|sync|spring-boot", "version": "5.0.1"}, "os": {"type": "Linux", "name": "Linux", "architecture": "amd64", "version": "6.18.58.1-microsoft-standard-WSL2"}, "platform": "Java/Eclipse Adoptium/21.0.13.1+2-LTS", "env": {"container": {"runtime": "docker"}}} created with settings MongoClientSettings{readPreference=primary, writeConcern=WriteConcern{w=null, wTimeout=null ms, journal=null}, retryWrites=true, retryReads=true, readConcern=ReadConcern{level=null}, credential=null, transportSettings=null, commandListeners=[], codecRegistry=ProvidersCodecRegistry{codecProviders=[ValueCodecProvider{}, BsonValueCodecProvider{}, DBRefCodecProvider{}, DBObjectCodecProvider{}, DocumentCodecProvider{}, CollectionCodecProvider{}, IterableCodecProvider{}, MapCodecProvider{}, GeoJsonCodecProvider{}, GridFSFileCodecProvider{}, Jsr310CodecProvider{}, JsonObjectCodecProvider{}, BsonCodecProvider{}, EnumCodecProvider{}, com.mongodb.client.model.mql.ExpressionCodecProvider@2919aff3, com.mongodb.Jep395RecordCodecProvider@639948a2, com.mongodb.KotlinCodecProvider@416d90f0]}, loggerSettings=LoggerSettings{maxDocumentLength=1000}, clusterSettings={hosts=[mongodb:27017], srvServiceName=mongodb, mode=SINGLE, requiredClusterType=UNKNOWN, requiredReplicaSetName='null', serverSelector='null', clusterListeners='[]', serverSelectionTimeout='3000 ms', localThreshold='15 ms'}, socketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=0, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, heartbeatSocketSettings=SocketSettings{connectTimeoutMS=10000, readTimeoutMS=10000, receiveBufferSize=0, proxySettings=ProxySettings{host=null, port=null, username=null, password=null}}, connectionPoolSettings=ConnectionPoolSettings{maxSize=100, minSize=0, maxWaitTimeMS=120000, maxConnectionLifeTimeMS=0, maxConnectionIdleTimeMS=0, maintenanceInitialDelayMS=0, maintenanceFrequencyMS=60000, connectionPoolListeners=[], maxConnecting=2}, serverSettings=ServerSettings{heartbeatFrequencyMS=10000, minHeartbeatFrequencyMS=500, serverListeners='[]', serverMonitorListeners='[]'}, sslSettings=SslSettings{enabled=false, invalidHostNameAllowed=false, context=null}, applicationName='null', compressorList=[], uuidRepresentation=JAVA_LEGACY, serverApi=null, autoEncryptionSettings=null, dnsClient=null, inetAddressResolver=null, contextProvider=null}
+backend-1  | 2026-12-06T05:15:04.479Z  INFO 1 --- [oj-system] [}-mongodb:27017] org.mongodb.driver.cluster               : Monitor thread successfully connected to server with description ServerDescription{address=mongodb:27017, type=STANDALONE, state=CONNECTED, ok=true, minWireVersion=0, maxWireVersion=21, maxDocumentSize=16777216, logicalSessionTimeoutMinutes=30, roundTripTimeNanos=14013238}
+backend-1  | 2026-12-06T05:15:05.074Z  WARN 1 --- [oj-system] [           main] .s.s.UserDetailsServiceAutoConfiguration : 
+backend-1  | 
+backend-1  | Using generated security password: ef7410bc-f16c-41c5-80a8-21067777b9c0
+backend-1  | 
+backend-1  | This generated password is for development use only. Your security configuration must be updated before running your application in production.
+backend-1  | 
+backend-1  | 2026-12-06T05:15:05.079Z  INFO 1 --- [oj-system] [           main] r$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name inMemoryUserDetailsManager
+backend-1  | 2026-12-06T05:15:05.428Z  INFO 1 --- [oj-system] [           main] o.s.b.w.embedded.tomcat.TomcatWebServer  : Tomcat started on port 8080 (http) with context path '/'
+backend-1  | 2026-12-06T05:15:05.447Z  INFO 1 --- [oj-system] [           main] com.oj.OjApplication                     : Started OjApplication in 5.732 seconds (process running for 6.154)
+backend-1  | 2026-12-06T05:15:09.415Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+backend-1  | 2026-12-06T05:15:09.415Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+backend-1  | 2026-12-06T05:15:09.416Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 0 ms
+backend-1  | 2026-12-06T05:15:09.667Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [rabbitmq:5672]
+backend-1  | 2026-12-06T05:15:09.695Z  INFO 1 --- [oj-system] [nio-8080-exec-1] o.s.a.r.c.CachingConnectionFactory       : Created new connection: rabbitConnectionFactory#3a751535:0/SimpleConnection@2fabb78a [delegate=amqp://oj@172.18.0.5:5672/, localPort=54782]
+backend-1  | W2_OUTBOX claimed 1 6 CODE_JUDGE 1796534240842
+backend-1  | W2_OUTBOX mark_enter 1 - - 1796534240859
+backend-1  | W2_OUTBOX mark_exit 1 - 1 1796534240870
+backend-1  | W2_OUTBOX claimed 2 9 CODE_JUDGE 1796534240891
+backend-1  | W2_OUTBOX mark_enter 2 - - 1796534240900
+backend-1  | W2_OUTBOX mark_exit 2 - 1 1796534240914
+backend-1  | W2_OUTBOX claimed 3 7 CODE_JUDGE 1796534240930
+backend-1  | W2_OUTBOX mark_enter 3 - - 1796534240936
+backend-1  | W2_OUTBOX mark_exit 3 - 1 1796534240950
+backend-1  | W2_OUTBOX claimed 4 8 CODE_JUDGE 1796534240970
+backend-1  | W2_OUTBOX mark_enter 4 - - 1796534240979
+backend-1  | W2_OUTBOX mark_exit 4 - 1 1796534241001
+backend-1  | W2_OUTBOX claimed 5 4 CODE_JUDGE 1796534241016
+backend-1  | W2_OUTBOX mark_enter 5 - - 1796534241023
+backend-1  | W2_OUTBOX mark_exit 5 - 1 1796534241035
+backend-1  | W2_OUTBOX claimed 6 5 CODE_JUDGE 1796534241053
+backend-1  | W2_OUTBOX mark_enter 6 - - 1796534241059
+backend-1  | W2_OUTBOX mark_exit 6 - 1 1796534241077
+backend-1  | W2_OUTBOX claimed 7 1 CODE_JUDGE 1796534241094
+backend-1  | W2_OUTBOX mark_enter 7 - - 1796534241106
+backend-1  | W2_OUTBOX mark_exit 7 - 1 1796534241124
+backend-1  | W2_OUTBOX claimed 8 3 CODE_JUDGE 1796534241142
+backend-1  | W2_OUTBOX mark_enter 8 - - 1796534241156
+backend-1  | W2_OUTBOX mark_exit 8 - 1 1796534241169
+backend-1  | W2_OUTBOX claimed 9 10 CODE_JUDGE 1796534241188
+backend-1  | W2_OUTBOX mark_enter 9 - - 1796534241194
+backend-1  | W2_OUTBOX mark_exit 9 - 1 1796534241207
+backend-1  | W2_OUTBOX claimed 10 2 CODE_JUDGE 1796534241220
+backend-1  | W2_OUTBOX mark_enter 10 - - 1796534241230
+backend-1  | W2_OUTBOX mark_exit 10 - 1 1796534241240
+backend-1  | W2_OUTBOX claimed 11 11 CODE_JUDGE 1796534241256
+backend-1  | W2_OUTBOX mark_enter 11 - - 1796534241266
+backend-1  | W2_OUTBOX mark_exit 11 - 1 1796534241286
+backend-1  | W2_OUTBOX claimed 12 15 CODE_JUDGE 1796534241299
+backend-1  | W2_OUTBOX mark_enter 12 - - 1796534241308
+backend-1  | W2_OUTBOX mark_exit 12 - 1 1796534241321
+backend-1  | W2_OUTBOX claimed 13 13 CODE_JUDGE 1796534241337
+backend-1  | W2_OUTBOX mark_enter 13 - - 1796534241346
+backend-1  | W2_OUTBOX mark_exit 13 - 1 1796534241357
+backend-1  | W2_OUTBOX claimed 14 17 CODE_JUDGE 1796534241373
+backend-1  | W2_OUTBOX mark_enter 14 - - 1796534241378
+backend-1  | W2_OUTBOX mark_exit 14 - 1 1796534241391
+backend-1  | W2_OUTBOX claimed 15 12 CODE_JUDGE 1796534241405
+backend-1  | W2_OUTBOX mark_enter 15 - - 1796534241411
+backend-1  | W2_OUTBOX mark_exit 15 - 1 1796534241423
+backend-1  | W2_OUTBOX claimed 16 16 CODE_JUDGE 1796534241435
+backend-1  | W2_OUTBOX mark_enter 16 - - 1796534241443
+backend-1  | W2_OUTBOX mark_exit 16 - 1 1796534241456
+backend-1  | W2_OUTBOX claimed 17 18 CODE_JUDGE 1796534241478
+backend-1  | W2_OUTBOX mark_enter 17 - - 1796534241485
+backend-1  | W2_OUTBOX mark_exit 17 - 1 1796534241501
+backend-1  | W2_OUTBOX claimed 18 14 CODE_JUDGE 1796534241516
+backend-1  | W2_OUTBOX mark_enter 18 - - 1796534241524
+backend-1  | W2_OUTBOX mark_exit 18 - 1 1796534241542
+backend-1  | W2_OUTBOX claimed 19 19 CODE_JUDGE 1796534241560
+backend-1  | W2_OUTBOX mark_enter 19 - - 1796534241568
+backend-1  | W2_OUTBOX mark_exit 19 - 1 1796534241584
+backend-1  | W2_OUTBOX claimed 20 20 CODE_JUDGE 1796534241600
+backend-1  | W2_OUTBOX mark_enter 20 - - 1796534241608
+backend-1  | W2_OUTBOX mark_exit 20 - 1 1796534241624
+backend-1  | W2_OUTBOX claimed 61 6 JUDGE_DIAGNOSTICS 1796534243860
+backend-1  | W2_OUTBOX mark_enter 61 - - 1796534243882
+backend-1  | W2_OUTBOX mark_exit 61 - 1 1796534243898
+backend-1  | W2_OUTBOX claimed 21 21 CODE_JUDGE 1796534244644
+backend-1  | W2_OUTBOX mark_enter 21 - - 1796534244653
+backend-1  | W2_OUTBOX mark_exit 21 - 1 1796534244673
+backend-1  | W2_OUTBOX claimed 22 22 CODE_JUDGE 1796534244694
+backend-1  | W2_OUTBOX mark_enter 22 - - 1796534244702
+backend-1  | W2_OUTBOX mark_exit 22 - 1 1796534244720
+backend-1  | W2_OUTBOX claimed 23 25 CODE_JUDGE 1796534244739
+backend-1  | W2_OUTBOX mark_enter 23 - - 1796534244747
+backend-1  | W2_OUTBOX mark_exit 23 - 1 1796534244769
+backend-1  | W2_OUTBOX claimed 24 30 CODE_JUDGE 1796534244788
+backend-1  | W2_OUTBOX mark_enter 24 - - 1796534244794
+backend-1  | W2_OUTBOX mark_exit 24 - 1 1796534244809
+backend-1  | W2_OUTBOX claimed 25 24 CODE_JUDGE 1796534244825
+backend-1  | W2_OUTBOX mark_enter 25 - - 1796534244831
+backend-1  | W2_OUTBOX mark_exit 25 - 1 1796534244843
+backend-1  | W2_OUTBOX claimed 26 26 CODE_JUDGE 1796534244859
+backend-1  | W2_OUTBOX mark_enter 26 - - 1796534244869
+backend-1  | W2_OUTBOX mark_exit 26 - 1 1796534244881
+backend-1  | W2_OUTBOX claimed 27 28 CODE_JUDGE 1796534244902
+backend-1  | W2_OUTBOX mark_enter 27 - - 1796534244915
+backend-1  | W2_OUTBOX mark_exit 27 - 1 1796534244930
+backend-1  | W2_OUTBOX claimed 28 27 CODE_JUDGE 1796534244952
+backend-1  | W2_OUTBOX mark_enter 28 - - 1796534244962
+backend-1  | W2_OUTBOX mark_exit 28 - 1 1796534244973
+backend-1  | W2_OUTBOX claimed 29 23 CODE_JUDGE 1796534244987
+backend-1  | W2_OUTBOX mark_enter 29 - - 1796534244995
+backend-1  | W2_OUTBOX mark_exit 29 - 1 1796534245010
+backend-1  | W2_OUTBOX claimed 30 29 CODE_JUDGE 1796534245029
+backend-1  | W2_OUTBOX mark_enter 30 - - 1796534245035
+backend-1  | W2_OUTBOX mark_exit 30 - 1 1796534245049
+backend-1  | W2_OUTBOX claimed 31 31 CODE_JUDGE 1796534245063
+backend-1  | W2_OUTBOX mark_enter 31 - - 1796534245071
+backend-1  | W2_OUTBOX mark_exit 31 - 1 1796534245084
+backend-1  | W2_OUTBOX claimed 32 32 CODE_JUDGE 1796534245096
+backend-1  | W2_OUTBOX mark_enter 32 - - 1796534245109
+backend-1  | W2_OUTBOX mark_exit 32 - 1 1796534245123
+backend-1  | W2_OUTBOX claimed 33 33 CODE_JUDGE 1796534245145
+backend-1  | W2_OUTBOX mark_enter 33 - - 1796534245152
+backend-1  | W2_OUTBOX mark_exit 33 - 1 1796534245170
+backend-1  | W2_OUTBOX claimed 34 39 CODE_JUDGE 1796534245192
+backend-1  | W2_OUTBOX mark_enter 34 - - 1796534245201
+backend-1  | W2_OUTBOX mark_exit 34 - 1 1796534245218
+backend-1  | W2_OUTBOX claimed 35 38 CODE_JUDGE 1796534245235
+backend-1  | W2_OUTBOX mark_enter 35 - - 1796534245243
+backend-1  | W2_OUTBOX mark_exit 35 - 1 1796534245261
+backend-1  | W2_OUTBOX claimed 36 34 CODE_JUDGE 1796534245281
+backend-1  | W2_OUTBOX mark_enter 36 - - 1796534245289
+backend-1  | W2_OUTBOX mark_exit 36 - 1 1796534245312
+backend-1  | W2_OUTBOX claimed 37 40 CODE_JUDGE 1796534245331
+backend-1  | W2_OUTBOX mark_enter 37 - - 1796534245341
+backend-1  | W2_OUTBOX mark_exit 37 - 1 1796534245366
+backend-1  | W2_OUTBOX claimed 38 41 CODE_JUDGE 1796534245384
+backend-1  | W2_OUTBOX mark_enter 38 - - 1796534245396
+backend-1  | W2_OUTBOX mark_exit 38 - 1 1796534245411
+backend-1  | W2_OUTBOX claimed 39 37 CODE_JUDGE 1796534245428
+backend-1  | W2_OUTBOX mark_enter 39 - - 1796534245437
+backend-1  | W2_OUTBOX mark_exit 39 - 1 1796534245455
+backend-1  | W2_OUTBOX claimed 40 35 CODE_JUDGE 1796534245471
+backend-1  | W2_OUTBOX mark_enter 40 - - 1796534245482
+backend-1  | W2_OUTBOX mark_exit 40 - 1 1796534245494
+backend-1  | W2_OUTBOX claimed 62 9 JUDGE_DIAGNOSTICS 1796534246914
+backend-1  | W2_OUTBOX mark_enter 62 - - 1796534246916
+backend-1  | W2_OUTBOX mark_exit 62 - 1 1796534246922
+backend-1  | W2_OUTBOX claimed 63 7 JUDGE_DIAGNOSTICS 1796534246944
+backend-1  | W2_OUTBOX mark_enter 63 - - 1796534246946
+backend-1  | W2_OUTBOX mark_exit 63 - 1 1796534246967
+backend-1  | W2_OUTBOX claimed 41 36 CODE_JUDGE 1796534248506
+backend-1  | W2_OUTBOX mark_enter 41 - - 1796534248512
+backend-1  | W2_OUTBOX mark_exit 41 - 1 1796534248524
+backend-1  | W2_OUTBOX claimed 42 42 CODE_JUDGE 1796534248536
+backend-1  | W2_OUTBOX mark_enter 42 - - 1796534248544
+backend-1  | W2_OUTBOX mark_exit 42 - 1 1796534248557
+backend-1  | W2_OUTBOX claimed 43 43 CODE_JUDGE 1796534248573
+backend-1  | W2_OUTBOX mark_enter 43 - - 1796534248584
+backend-1  | W2_OUTBOX mark_exit 43 - 1 1796534248596
+backend-1  | W2_OUTBOX claimed 44 46 CODE_JUDGE 1796534248608
+backend-1  | W2_OUTBOX mark_enter 44 - - 1796534248616
+backend-1  | W2_OUTBOX mark_exit 44 - 1 1796534248627
+backend-1  | W2_OUTBOX claimed 45 49 CODE_JUDGE 1796534248647
+backend-1  | W2_OUTBOX mark_enter 45 - - 1796534248660
+backend-1  | W2_OUTBOX mark_exit 45 - 1 1796534248677
+backend-1  | W2_OUTBOX claimed 46 48 CODE_JUDGE 1796534248693
+backend-1  | W2_OUTBOX mark_enter 46 - - 1796534248701
+backend-1  | W2_OUTBOX mark_exit 46 - 1 1796534248719
+backend-1  | W2_OUTBOX claimed 47 45 CODE_JUDGE 1796534248737
+backend-1  | W2_OUTBOX mark_enter 47 - - 1796534248751
+backend-1  | W2_OUTBOX mark_exit 47 - 1 1796534248773
+backend-1  | W2_OUTBOX claimed 48 51 CODE_JUDGE 1796534248791
+backend-1  | W2_OUTBOX mark_enter 48 - - 1796534248799
+backend-1  | W2_OUTBOX mark_exit 48 - 1 1796534248816
+backend-1  | W2_OUTBOX claimed 49 44 CODE_JUDGE 1796534248840
+backend-1  | W2_OUTBOX mark_enter 49 - - 1796534248847
+backend-1  | W2_OUTBOX mark_exit 49 - 1 1796534248867
+backend-1  | W2_OUTBOX claimed 50 47 CODE_JUDGE 1796534248883
+backend-1  | W2_OUTBOX mark_enter 50 - - 1796534248897
+backend-1  | W2_OUTBOX mark_exit 50 - 1 1796534248916
+backend-1  | W2_OUTBOX claimed 51 50 CODE_JUDGE 1796534248931
+backend-1  | W2_OUTBOX mark_enter 51 - - 1796534248941
+backend-1  | W2_OUTBOX mark_exit 51 - 1 1796534248953
+backend-1  | W2_OUTBOX claimed 52 52 CODE_JUDGE 1796534248972
+backend-1  | W2_OUTBOX mark_enter 52 - - 1796534248979
+backend-1  | W2_OUTBOX mark_exit 52 - 1 1796534248997
+backend-1  | W2_OUTBOX claimed 53 53 CODE_JUDGE 1796534249010
+backend-1  | W2_OUTBOX mark_enter 53 - - 1796534249019
+backend-1  | W2_OUTBOX mark_exit 53 - 1 1796534249029
+backend-1  | W2_OUTBOX claimed 54 54 CODE_JUDGE 1796534249043
+backend-1  | W2_OUTBOX mark_enter 54 - - 1796534249049
+backend-1  | W2_OUTBOX mark_exit 54 - 1 1796534249060
+backend-1  | W2_OUTBOX claimed 55 56 CODE_JUDGE 1796534249071
+backend-1  | W2_OUTBOX mark_enter 55 - - 1796534249079
+backend-1  | W2_OUTBOX mark_exit 55 - 1 1796534249101
+backend-1  | W2_OUTBOX claimed 56 55 CODE_JUDGE 1796534249116
+backend-1  | W2_OUTBOX mark_enter 56 - - 1796534249123
+backend-1  | W2_OUTBOX mark_exit 56 - 1 1796534249139
+backend-1  | W2_OUTBOX claimed 57 57 CODE_JUDGE 1796534249156
+backend-1  | W2_OUTBOX mark_enter 57 - - 1796534249164
+backend-1  | W2_OUTBOX mark_exit 57 - 1 1796534249176
+backend-1  | W2_OUTBOX claimed 58 58 CODE_JUDGE 1796534249187
+backend-1  | W2_OUTBOX mark_enter 58 - - 1796534249195
+backend-1  | W2_OUTBOX mark_exit 58 - 1 1796534249207
+backend-1  | W2_OUTBOX claimed 59 59 CODE_JUDGE 1796534249220
+backend-1  | W2_OUTBOX mark_enter 59 - - 1796534249228
+backend-1  | W2_OUTBOX mark_exit 59 - 1 1796534249239
+backend-1  | W2_OUTBOX claimed 60 60 CODE_JUDGE 1796534249252
+backend-1  | W2_OUTBOX mark_enter 60 - - 1796534249265
+backend-1  | W2_OUTBOX mark_exit 60 - 1 1796534249287
+backend-1  | W2_OUTBOX claimed 64 8 JUDGE_DIAGNOSTICS 1796534249981
+backend-1  | W2_OUTBOX mark_enter 64 - - 1796534249983
+backend-1  | W2_OUTBOX mark_exit 64 - 1 1796534249996
+backend-1  | W2_OUTBOX claimed 65 4 JUDGE_DIAGNOSTICS 1796534250008
+backend-1  | W2_OUTBOX mark_enter 65 - - 1796534250010
+backend-1  | W2_OUTBOX mark_exit 65 - 1 1796534250023
+backend-1  | W2_OUTBOX claimed 66 5 JUDGE_DIAGNOSTICS 1796534253832
+backend-1  | W2_OUTBOX mark_enter 66 - - 1796534253834
+backend-1  | W2_OUTBOX mark_exit 66 - 1 1796534253845
+backend-1  | W2_OUTBOX claimed 67 1 JUDGE_DIAGNOSTICS 1796534256860
+backend-1  | W2_OUTBOX mark_enter 67 - - 1796534256862
+backend-1  | W2_OUTBOX mark_exit 67 - 1 1796534256874
+backend-1  | W2_OUTBOX claimed 68 3 JUDGE_DIAGNOSTICS 1796534256894
+backend-1  | W2_OUTBOX mark_enter 68 - - 1796534256897
+backend-1  | W2_OUTBOX mark_exit 68 - 1 1796534256917
+backend-1  | W2_OUTBOX claimed 69 10 JUDGE_DIAGNOSTICS 1796534259932
+backend-1  | W2_OUTBOX mark_enter 69 - - 1796534259934
+backend-1  | W2_OUTBOX mark_exit 69 - 1 1796534259953
+backend-1  | W2_OUTBOX claimed 70 2 JUDGE_DIAGNOSTICS 1796534259971
+backend-1  | W2_OUTBOX mark_enter 70 - - 1796534259974
+backend-1  | W2_OUTBOX mark_exit 70 - 1 1796534259991
+backend-1  | W2_OUTBOX claimed 71 11 JUDGE_DIAGNOSTICS 1796534263010
+backend-1  | W2_OUTBOX mark_enter 71 - - 1796534263013
+backend-1  | W2_OUTBOX mark_exit 71 - 1 1796534263032
+backend-1  | W2_OUTBOX claimed 72 15 JUDGE_DIAGNOSTICS 1796534263050
+backend-1  | W2_OUTBOX mark_enter 72 - - 1796534263052
+backend-1  | W2_OUTBOX mark_exit 72 - 1 1796534263066
+backend-1  | W2_OUTBOX claimed 73 13 JUDGE_DIAGNOSTICS 1796534266082
+backend-1  | W2_OUTBOX mark_enter 73 - - 1796534266083
+backend-1  | W2_OUTBOX mark_exit 73 - 1 1796534266096
+backend-1  | W2_OUTBOX claimed 74 17 JUDGE_DIAGNOSTICS 1796534269110
+backend-1  | W2_OUTBOX mark_enter 74 - - 1796534269113
+backend-1  | W2_OUTBOX mark_exit 74 - 1 1796534269125
+backend-1  | W2_OUTBOX claimed 75 12 JUDGE_DIAGNOSTICS 1796534269145
+backend-1  | W2_OUTBOX mark_enter 75 - - 1796534269147
+backend-1  | W2_OUTBOX mark_exit 75 - 1 1796534269166
+backend-1  | W2_OUTBOX claimed 76 16 JUDGE_DIAGNOSTICS 1796534272184
+backend-1  | W2_OUTBOX mark_enter 76 - - 1796534272186
+backend-1  | W2_OUTBOX mark_exit 76 - 1 1796534272202
+backend-1  | W2_OUTBOX claimed 77 18 JUDGE_DIAGNOSTICS 1796534272219
+backend-1  | W2_OUTBOX mark_enter 77 - - 1796534272221
+backend-1  | W2_OUTBOX mark_exit 77 - 1 1796534272232
+backend-1  | W2_OUTBOX claimed 78 14 JUDGE_DIAGNOSTICS 1796534275252
+backend-1  | W2_OUTBOX mark_enter 78 - - 1796534275254
+backend-1  | W2_OUTBOX mark_exit 78 - 1 1796534275268
+backend-1  | W2_OUTBOX claimed 79 19 JUDGE_DIAGNOSTICS 1796534275283
+backend-1  | W2_OUTBOX mark_enter 79 - - 1796534275285
+backend-1  | W2_OUTBOX mark_exit 79 - 1 1796534275299
+backend-1  | W2_OUTBOX claimed 80 20 JUDGE_DIAGNOSTICS 1796534278319
+backend-1  | W2_OUTBOX mark_enter 80 - - 1796534278321
+backend-1  | W2_OUTBOX mark_exit 80 - 1 1796534278336
+backend-1  | W2_OUTBOX claimed 81 21 JUDGE_DIAGNOSTICS 1796534281353
+backend-1  | W2_OUTBOX mark_enter 81 - - 1796534281354
+backend-1  | W2_OUTBOX mark_exit 81 - 1 1796534281373
+backend-1  | W2_OUTBOX claimed 82 22 JUDGE_DIAGNOSTICS 1796534281393
+backend-1  | W2_OUTBOX mark_enter 82 - - 1796534281395
+backend-1  | W2_OUTBOX mark_exit 82 - 1 1796534281415
+backend-1  | W2_OUTBOX claimed 83 25 JUDGE_DIAGNOSTICS 1796534285222
+backend-1  | W2_OUTBOX mark_enter 83 - - 1796534285224
+backend-1  | W2_OUTBOX mark_exit 83 - 1 1796534285241
+backend-1  | W2_OUTBOX claimed 84 30 JUDGE_DIAGNOSTICS 1796534285255
+backend-1  | W2_OUTBOX mark_enter 84 - - 1796534285258
+backend-1  | W2_OUTBOX mark_exit 84 - 1 1796534285278
+backend-1  | W2_OUTBOX claimed 85 24 JUDGE_DIAGNOSTICS 1796534288291
+backend-1  | W2_OUTBOX mark_enter 85 - - 1796534288293
+backend-1  | W2_OUTBOX mark_exit 85 - 1 1796534288306
+backend-1  | W2_OUTBOX claimed 86 26 JUDGE_DIAGNOSTICS 1796534288319
+backend-1  | W2_OUTBOX mark_enter 86 - - 1796534288321
+backend-1  | W2_OUTBOX mark_exit 86 - 1 1796534288346
+backend-1  | W2_OUTBOX claimed 87 28 JUDGE_DIAGNOSTICS 1796534291362
+backend-1  | W2_OUTBOX mark_enter 87 - - 1796534291364
+backend-1  | W2_OUTBOX mark_exit 87 - 1 1796534291376
+backend-1  | W2_OUTBOX claimed 88 27 JUDGE_DIAGNOSTICS 1796534294395
+backend-1  | W2_OUTBOX mark_enter 88 - - 1796534294397
+backend-1  | W2_OUTBOX mark_exit 88 - 1 1796534294416
+backend-1  | W2_OUTBOX claimed 89 23 JUDGE_DIAGNOSTICS 1796534294432
+backend-1  | W2_OUTBOX mark_enter 89 - - 1796534294434
+backend-1  | W2_OUTBOX mark_exit 89 - 1 1796534294450
+backend-1  | W2_OUTBOX claimed 90 29 JUDGE_DIAGNOSTICS 1796534297471
+backend-1  | W2_OUTBOX mark_enter 90 - - 1796534297473
+backend-1  | W2_OUTBOX mark_exit 90 - 1 1796534297494
+backend-1  | W2_OUTBOX claimed 91 31 JUDGE_DIAGNOSTICS 1796534297515
+backend-1  | W2_OUTBOX mark_enter 91 - - 1796534297517
+backend-1  | W2_OUTBOX mark_exit 91 - 1 1796534297528
+backend-1  | W2_OUTBOX claimed 92 32 JUDGE_DIAGNOSTICS 1796534300544
+backend-1  | W2_OUTBOX mark_enter 92 - - 1796534300546
+backend-1  | W2_OUTBOX mark_exit 92 - 1 1796534300563
+backend-1  | W2_OUTBOX claimed 93 33 JUDGE_DIAGNOSTICS 1796534300576
+backend-1  | W2_OUTBOX mark_enter 93 - - 1796534300578
+backend-1  | W2_OUTBOX mark_exit 93 - 1 1796534300591
+backend-1  | W2_OUTBOX claimed 94 39 JUDGE_DIAGNOSTICS 1796534303613
+backend-1  | W2_OUTBOX mark_enter 94 - - 1796534303615
+backend-1  | W2_OUTBOX mark_exit 94 - 1 1796534303631
+backend-1  | W2_OUTBOX claimed 95 38 JUDGE_DIAGNOSTICS 1796534303647
+backend-1  | W2_OUTBOX mark_enter 95 - - 1796534303649
+backend-1  | W2_OUTBOX mark_exit 95 - 1 1796534303661
+backend-1  | W2_OUTBOX claimed 96 34 JUDGE_DIAGNOSTICS 1796534306687
+backend-1  | W2_OUTBOX mark_enter 96 - - 1796534306688
+backend-1  | W2_OUTBOX mark_exit 96 - 1 1796534306729
+backend-1  | W2_OUTBOX claimed 97 40 JUDGE_DIAGNOSTICS 1796534309743
+backend-1  | W2_OUTBOX mark_enter 97 - - 1796534309745
+backend-1  | W2_OUTBOX mark_exit 97 - 1 1796534309756
+backend-1  | W2_OUTBOX claimed 98 41 JUDGE_DIAGNOSTICS 1796534309773
+backend-1  | W2_OUTBOX mark_enter 98 - - 1796534309775
+backend-1  | W2_OUTBOX mark_exit 98 - 1 1796534309786
+backend-1  | W2_OUTBOX claimed 99 37 JUDGE_DIAGNOSTICS 1796534312799
+backend-1  | W2_OUTBOX mark_enter 99 - - 1796534312800
+backend-1  | W2_OUTBOX mark_exit 99 - 1 1796534312813
+backend-1  | W2_OUTBOX claimed 100 35 JUDGE_DIAGNOSTICS 1796534312827
+backend-1  | W2_OUTBOX mark_enter 100 - - 1796534312828
+backend-1  | W2_OUTBOX mark_exit 100 - 1 1796534312841
+backend-1  | W2_OUTBOX claimed 101 36 JUDGE_DIAGNOSTICS 1796534315864
+backend-1  | W2_OUTBOX mark_enter 101 - - 1796534315866
+backend-1  | W2_OUTBOX mark_exit 101 - 1 1796534315880
+backend-1  | W2_OUTBOX claimed 102 42 JUDGE_DIAGNOSTICS 1796534315900
+backend-1  | W2_OUTBOX mark_enter 102 - - 1796534315902
+backend-1  | W2_OUTBOX mark_exit 102 - 1 1796534315918
+backend-1  | W2_OUTBOX claimed 103 43 JUDGE_DIAGNOSTICS 1796534319734
+backend-1  | W2_OUTBOX mark_enter 103 - - 1796534319736
+backend-1  | W2_OUTBOX mark_exit 103 - 1 1796534319755
+backend-1  | W2_OUTBOX claimed 104 46 JUDGE_DIAGNOSTICS 1796534322786
+backend-1  | W2_OUTBOX mark_enter 104 - - 1796534322788
+backend-1  | W2_OUTBOX mark_exit 104 - 1 1796534322805
+backend-1  | W2_OUTBOX claimed 105 49 JUDGE_DIAGNOSTICS 1796534322822
+backend-1  | W2_OUTBOX mark_enter 105 - - 1796534322824
+backend-1  | W2_OUTBOX mark_exit 105 - 1 1796534322837
+backend-1  | W2_OUTBOX claimed 106 48 JUDGE_DIAGNOSTICS 1796534325850
+backend-1  | W2_OUTBOX mark_enter 106 - - 1796534325853
+backend-1  | W2_OUTBOX mark_exit 106 - 1 1796534325866
+backend-1  | W2_OUTBOX claimed 107 45 JUDGE_DIAGNOSTICS 1796534325881
+backend-1  | W2_OUTBOX mark_enter 107 - - 1796534325884
+backend-1  | W2_OUTBOX mark_exit 107 - 1 1796534325894
+backend-1  | W2_OUTBOX claimed 108 51 JUDGE_DIAGNOSTICS 1796534328911
+backend-1  | W2_OUTBOX mark_enter 108 - - 1796534328913
+backend-1  | W2_OUTBOX mark_exit 108 - 1 1796534328932
+backend-1  | W2_OUTBOX claimed 109 44 JUDGE_DIAGNOSTICS 1796534331952
+backend-1  | W2_OUTBOX mark_enter 109 - - 1796534331954
+backend-1  | W2_OUTBOX mark_exit 109 - 1 1796534331972
+backend-1  | W2_OUTBOX claimed 110 47 JUDGE_DIAGNOSTICS 1796534331996
+backend-1  | W2_OUTBOX mark_enter 110 - - 1796534331999
+backend-1  | W2_OUTBOX mark_exit 110 - 1 1796534332013
+backend-1  | W2_OUTBOX claimed 111 50 JUDGE_DIAGNOSTICS 1796534335036
+backend-1  | W2_OUTBOX mark_enter 111 - - 1796534335038
+backend-1  | W2_OUTBOX mark_exit 111 - 1 1796534335055
+backend-1  | W2_OUTBOX claimed 112 52 JUDGE_DIAGNOSTICS 1796534335081
+backend-1  | W2_OUTBOX mark_enter 112 - - 1796534335083
+backend-1  | W2_OUTBOX mark_exit 112 - 1 1796534335098
+backend-1  | W2_OUTBOX claimed 113 53 JUDGE_DIAGNOSTICS 1796534338112
+backend-1  | W2_OUTBOX mark_enter 113 - - 1796534338114
+backend-1  | W2_OUTBOX mark_exit 113 - 1 1796534338127
+backend-1  | W2_OUTBOX claimed 114 54 JUDGE_DIAGNOSTICS 1796534338140
+backend-1  | W2_OUTBOX mark_enter 114 - - 1796534338142
+backend-1  | W2_OUTBOX mark_exit 114 - 1 1796534338157
+backend-1  | W2_OUTBOX claimed 115 56 JUDGE_DIAGNOSTICS 1796534341175
+backend-1  | W2_OUTBOX mark_enter 115 - - 1796534341176
+backend-1  | W2_OUTBOX mark_exit 115 - 1 1796534341193
+backend-1  | W2_OUTBOX claimed 116 55 JUDGE_DIAGNOSTICS 1796534344211
+backend-1  | W2_OUTBOX mark_enter 116 - - 1796534344213
+backend-1  | W2_OUTBOX mark_exit 116 - 1 1796534344227
+backend-1  | W2_OUTBOX claimed 117 57 JUDGE_DIAGNOSTICS 1796534344248
+backend-1  | W2_OUTBOX mark_enter 117 - - 1796534344249
+backend-1  | W2_OUTBOX mark_exit 117 - 1 1796534344270
+backend-1  | W2_OUTBOX claimed 118 58 JUDGE_DIAGNOSTICS 1796534347290
+backend-1  | W2_OUTBOX mark_enter 118 - - 1796534347292
+backend-1  | W2_OUTBOX mark_exit 118 - 1 1796534347307
+backend-1  | W2_OUTBOX claimed 119 59 JUDGE_DIAGNOSTICS 1796534347324
+backend-1  | W2_OUTBOX mark_enter 119 - - 1796534347326
+backend-1  | W2_OUTBOX mark_exit 119 - 1 1796534347343
+backend-1  | W2_OUTBOX claimed 120 60 JUDGE_DIAGNOSTICS 1796534351173
+backend-1  | W2_OUTBOX mark_enter 120 - - 1796534351175
+backend-1  | W2_OUTBOX mark_exit 120 - 1 1796534351188

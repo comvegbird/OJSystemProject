@@ -1,0 +1,89 @@
+> docker compose up -d --no-deps --force-recreate --wait --wait-timeout 90 backend
+ Container ojw2reliability1206-backend-1 Recreate 
+ Container ojw2reliability1206-backend-1 Recreated 
+ Container ojw2reliability1206-backend-1 Starting 
+ Container ojw2reliability1206-backend-1 Started 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+> python -u deploy/verify-w2-reliability.py redis mysql mysql-inflight
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+2026-12-06T03:53:52.616+00:00 START {"check": "redis"}
+> docker compose stop judge-worker
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+> docker compose stop redis
+ Container ojw2reliability1206-redis-1 Stopping 
+ Container ojw2reliability1206-redis-1 Stopped 
+> docker compose ps -aq judge-worker
+> docker start 005c98fa82bcebe2cbfa789ddabc9e57f5efc7b72cc9600a581669108098ea82 e00fdc344b97c9ef82b66e7a8a513dee63154373725cbde64b3c070821c893be
+2026-12-06T03:54:19.956+00:00 Redis outage {"api_state": "AC", "job": {"id": 19, "retries": 0, "status": "AC", "version": 2}, "queued_submission": 19, "rejected_http": 503, "rejected_rows": 0}
+> docker compose start redis
+ Container ojw2reliability1206-redis-1 Starting 
+ Container ojw2reliability1206-redis-1 Started 
+> docker compose start judge-worker
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+2026-12-06T03:54:26.508+00:00 final {"code_outbox": [["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 19, "retries": 0, "status": "AC", "version": 2}, "mysql": ["AC", "17", "13788"], "submission": 19}
+2026-12-06T03:54:26.528+00:00 PASS {"check": "redis"}
+2026-12-06T03:54:26.528+00:00 START {"check": "mysql"}
+> docker compose stop judge-worker
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+> docker compose stop mysql
+ Container ojw2reliability1206-mysql-1 Stopping 
+ Container ojw2reliability1206-mysql-1 Stopped 
+> docker compose ps -aq judge-worker
+> docker start 005c98fa82bcebe2cbfa789ddabc9e57f5efc7b72cc9600a581669108098ea82 e00fdc344b97c9ef82b66e7a8a513dee63154373725cbde64b3c070821c893be
+2026-12-06T03:54:59.255+00:00 MySQL outage {"queue_after": {"ack": 13, "consumers": 2, "deliver_get": 20, "messages_ready": 0, "messages_unacknowledged": 1, "publish": 13, "redeliver": 7}, "queue_before": {"ack": 13, "consumers": 0, "deliver_get": 18, "messages_ready": 1, "messages_unacknowledged": 0, "publish": 13, "redeliver": 6}, "rejected_http": 503, "rejection_ms": 5125, "submission": 20}
+> docker compose start mysql
+ Container ojw2reliability1206-mysql-1 Starting 
+ Container ojw2reliability1206-mysql-1 Started 
+> docker compose start judge-worker
+ Container ojw2reliability1206-mysql-1 Waiting 
+ Container ojw2reliability1206-rabbitmq-1 Waiting 
+ Container ojw2reliability1206-mongodb-1 Waiting 
+ Container ojw2reliability1206-redis-1 Waiting 
+ Container ojw2reliability1206-rabbitmq-1 Healthy 
+ Container ojw2reliability1206-redis-1 Healthy 
+ Container ojw2reliability1206-mongodb-1 Healthy 
+ Container ojw2reliability1206-mysql-1 Healthy 
+ Container ojw2reliability1206-backend-1 Waiting 
+ Container ojw2reliability1206-backend-1 Healthy 
+2026-12-06T03:55:05.074+00:00 MySQL rejected submission absent {"marker": "# w2-db-rejected-1796529270101476800", "rows": 0}
+2026-12-06T03:55:10.482+00:00 final {"code_outbox": [["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 20, "retries": 0, "status": "AC", "version": 2}, "mysql": ["AC", "17", "13796"], "submission": 20}
+2026-12-06T03:55:14.534+00:00 PASS {"check": "mysql"}
+2026-12-06T03:55:14.534+00:00 START {"check": "mysql-inflight"}
+> docker compose stop mysql
+ Container ojw2reliability1206-mysql-1 Stopping 
+ Container ojw2reliability1206-mysql-1 Stopped 
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+> docker compose logs --no-color judge-worker
+2026-12-06T03:55:32.963+00:00 in-flight MySQL outage {"before": {"ack": 14, "consumers": 2, "deliver_get": 23, "messages_ready": 0, "messages_unacknowledged": 1, "publish": 14, "redeliver": 9}, "during": {"ack": 14, "consumers": 2, "deliver_get": 23, "messages_ready": 0, "messages_unacknowledged": 1, "publish": 14, "redeliver": 9}, "job": {"id": 21, "retries": 0, "status": "RUNNING", "version": 1}, "submission": 21, "worker_errors": ["judge-worker-2  | 2026-12-06 03:55:32,609 WARNING Judge API failed for job=21 with HTTP 503"]}
+> docker compose start mysql
+ Container ojw2reliability1206-mysql-1 Starting 
+ Container ojw2reliability1206-mysql-1 Started 
+2026-12-06T03:56:25.121+00:00 final {"code_outbox": [["SENT", "0"], ["SENT", "0"]], "diagnostics_outbox": [["SENT", "0"]], "job": {"id": 21, "retries": 1, "status": "AC", "version": 4}, "mysql": ["AC", "5027", "13776"], "submission": 21}
+2026-12-06T03:56:30.985+00:00 PASS {"check": "mysql-inflight"}
+2026-12-06T03:56:30.985+00:00 SUMMARY {"checks": ["redis", "mysql", "mysql-inflight"], "failed": []}

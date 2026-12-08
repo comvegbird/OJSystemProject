@@ -1,13 +1,14 @@
 package com.oj.controller;
 
 import com.oj.dto.ApiDtos.*;
-import com.oj.service.AuthService;
 import com.oj.service.ProblemService;
 import com.oj.service.TeachingService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/problems")
@@ -24,6 +25,18 @@ public class ProblemController {
     @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
     public ApiResponse<ProblemDto> create(@Valid @RequestBody ProblemCreateRequest request) {
         return ApiResponse.ok(problemService.create(request, userId(), role()));
+    }
+
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<ProblemDto> update(@PathVariable Long id, @Valid @RequestBody ProblemUpdateRequest request) {
+        return ApiResponse.ok(problemService.update(id, request, userId(), role()));
+    }
+
+    @PutMapping("/{id}/test-cases")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<ProblemDto> replaceTestCases(@PathVariable Long id, @Valid @RequestBody ProblemTestCasesRequest request) {
+        return ApiResponse.ok(problemService.replaceTestCases(id, request, userId(), role()));
     }
 
     @GetMapping
@@ -50,6 +63,12 @@ public class ProblemController {
                                                @Valid @RequestBody com.oj.dto.TeachingDtos.ProblemKnowledgePointsRequest request) {
         teachingService.setProblemKnowledgePoints(id, request.knowledgePointIds(), userId(), role());
         return ApiResponse.ok(null);
+    }
+
+    @GetMapping("/{id}/knowledge-points")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<List<Long>> knowledgePoints(@PathVariable Long id) {
+        return ApiResponse.ok(teachingService.listProblemKnowledgePoints(id, userId(), role()));
     }
 
     private Long userId() {

@@ -10,11 +10,16 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
+import java.util.Set;
 
 @Service
 public class SubmissionService {
+    private static final Set<String> STATUSES = Set.of("PENDING", "RUNNING", "AC", "WA", "TLE", "MLE", "RE", "CE", "SYSTEM_ERROR");
     private final SubmissionMapper submissionMapper;
     private final ProblemMapper problemMapper;
     private final JudgeJobMapper judgeJobMapper;
@@ -41,7 +46,7 @@ public class SubmissionService {
 
     @Transactional
     public SubmissionCreated create(SubmissionCreateRequest request, Long userId) {
-        Problem problem = problemMapper.findById(request.problemId());
+        Problem problem = problemMapper.readForSubmission(request.problemId());
         if (problem == null) throw new AuthService.ApiException(404, "题目不存在");
         if (!"public".equals(problem.getVisibility())
                 && !("class".equals(problem.getVisibility()) && request.assignmentId() != null)) {
@@ -50,8 +55,9 @@ public class SubmissionService {
         String language = request.language() == null ? "python" : request.language().toLowerCase();
         if (!"python".equals(language)) throw new AuthService.ApiException(400, "当前仅支持 python 语言");
 
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
         if (request.assignmentId() != null) {
-            var assignment = teachingService.requirePublishedAssignment(request.assignmentId(), userId);
+            var assignment = teachingService.requireStudentAssignment(request.assignmentId(), userId, request.practice(), now);
             teachingService.requireProblemInAssignment(assignment.getId(), problem.getId());
         }
 
@@ -63,12 +69,11 @@ public class SubmissionService {
         }
         if (quota.count() > rateLimit) throw new SubmissionRateLimitException(quota.retryAfterSeconds());
 
-        LocalDateTime now = LocalDateTime.now();
         Submission submission = new Submission();
         submission.setUserId(userId);
         submission.setProblemId(problem.getId());
         submission.setAssignmentId(request.assignmentId());
-        submission.setIsPractice(request.assignmentId() == null);
+        submission.setIsPractice(request.assignmentId() == null || request.practice());
         submission.setLanguage(language);
         submission.setCode(request.code());
         submission.setStatus("PENDING");
@@ -92,6 +97,7 @@ public class SubmissionService {
 
     public Page<SubmissionDto> listMine(Long userId, int page, int pageSize, String status, Long problemId, Long assignmentId) {
         long offset = ProblemService.pageOffset(page, pageSize);
+        status = normalizeStatus(status);
         List<Submission> rows = submissionMapper.findByUser(userId, status, problemId, assignmentId, offset, pageSize);
         long total = submissionMapper.countByUser(userId, status, problemId, assignmentId);
         List<SubmissionDto> items = rows.stream().map(row -> toDto(row, Map.of())).toList();
@@ -99,12 +105,7 @@ public class SubmissionService {
     }
 
     public SubmissionDto detail(Long id, Long userId, String role) {
-        Submission submission = submissionMapper.findById(id);
-        if (submission == null) throw new AuthService.ApiException(404, "提交不存在");
-        if ("STUDENT".equals(role) && !submission.getUserId().equals(userId)) {
-            throw new AuthService.ApiException(403, "无权访问该提交");
-        }
-        if ("TEACHER".equals(role)) teachingService.requireTeacherSubmissionAccess(submission.getAssignmentId(), userId);
+        Submission submission = requireSubmissionAccess(id, userId, role);
         var cached = redisService.getStatus(id);
         Map<String, Object> progress = Map.of();
         if (cached == null) {
@@ -118,12 +119,53 @@ public class SubmissionService {
         return toDto(submission, progress);
     }
 
+    public Submission requireSubmissionAccess(Long id, Long userId, String role) {
+        Submission submission = submissionMapper.findById(id);
+        if (submission == null) throw new AuthService.ApiException(404, "提交不存在");
+        if ("STUDENT".equals(role) && !submission.getUserId().equals(userId)) {
+            throw new AuthService.ApiException(403, "无权访问该提交");
+        }
+        if ("TEACHER".equals(role)) {
+            teachingService.requireTeacherSubmissionAccess(Boolean.TRUE.equals(submission.getIsPractice())
+                    ? null : submission.getAssignmentId(), userId);
+        }
+        return submission;
+    }
+
+    public Page<StaffSubmissionItem> listForStaff(Long userId, String role, Long assignmentId, int page, int pageSize,
+                                                   String status, Long problemId, Long studentId, String keyword) {
+        boolean admin = "ADMIN".equals(role);
+        if (assignmentId != null) {
+            teachingService.requireAssignmentManagement(assignmentId, userId, role);
+        } else if (!admin) {
+            throw new AuthService.ApiException(403, "全站提交仅管理员可查");
+        }
+        long offset = ProblemService.pageOffset(page, pageSize);
+        if ((studentId != null && studentId < 1) || (problemId != null && problemId < 1)
+                || (keyword != null && keyword.length() > 100)) {
+            throw new AuthService.ApiException(400, "筛选条件无效");
+        }
+        String verdict = normalizeStatus(status);
+        String search = keyword == null ? null : keyword.trim();
+        var items = submissionMapper.findForStaff(assignmentId, verdict, problemId, studentId, search, admin, offset, pageSize);
+        long total = submissionMapper.countForStaff(assignmentId, verdict, problemId, studentId, search);
+        return new Page<>(items, page, pageSize, total);
+    }
+
+    private String normalizeStatus(String status) {
+        if (status == null || status.isBlank()) return null;
+        String normalized = status.trim().toUpperCase(Locale.ROOT);
+        if ("QUEUED".equals(normalized)) return "PENDING";
+        if (!STATUSES.contains(normalized)) throw new AuthService.ApiException(400, "判定状态无效");
+        return normalized;
+    }
+
     private SubmissionDto toDto(Submission submission, Map<String, Object> progress) {
         Problem problem = problemMapper.findById(submission.getProblemId());
         return new SubmissionDto(submission.getId(), submission.getProblemId(), problem.getTitle(),
                 submission.getLanguage(), submission.getStatus(), submission.getCode(),
                 submission.getTimeUsedMs(), submission.getMemoryKb(), submission.getSampleResults(),
-                "STUDENT".equals(currentRole()) ? null : submission.getErrorMessage(),
+                "ADMIN".equals(currentRole()) ? submission.getErrorMessage() : null,
                 submission.getCreatedAt(), submission.getStartedAt(), submission.getFinishedAt(),
                 submission.getAssignmentId(), submission.getIsPractice(),
                 progress.get("passedCases") instanceof Number passed ? passed.intValue() : null,

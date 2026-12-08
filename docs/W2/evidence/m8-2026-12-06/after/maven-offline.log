@@ -1,0 +1,69 @@
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------------< com.oj:oj-system >--------------------------
+[INFO] Building OJ System W2 0.2.0-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] The POM for com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.17.2 is missing, no dependency information available
+[WARNING] The POM for io.micrometer:micrometer-observation:jar:1.13.6 is missing, no dependency information available
+[WARNING] The POM for org.jboss.logging:jboss-logging:jar:3.5.3.Final is missing, no dependency information available
+[WARNING] The POM for com.fasterxml:classmate:jar:1.7.0 is missing, no dependency information available
+[WARNING] The POM for org.springframework.boot:spring-boot-starter-jdbc:jar:3.3.5 is missing, no dependency information available
+[WARNING] The POM for com.fasterxml.jackson.dataformat:jackson-dataformat-toml:jar:2.17.2 is missing, no dependency information available
+[WARNING] The POM for io.netty:netty-common:jar:4.1.114.Final is missing, no dependency information available
+[WARNING] The POM for io.netty:netty-handler:jar:4.1.114.Final is missing, no dependency information available
+[WARNING] The POM for io.netty:netty-transport:jar:4.1.114.Final is missing, no dependency information available
+[WARNING] The POM for io.projectreactor:reactor-core:jar:3.6.11 is missing, no dependency information available
+[WARNING] The POM for org.springframework.retry:spring-retry:jar:2.0.10 is missing, no dependency information available
+[WARNING] The POM for com.rabbitmq:amqp-client:jar:5.21.0 is missing, no dependency information available
+[WARNING] The POM for net.bytebuddy:byte-buddy:jar:1.14.19 is missing, no dependency information available
+[WARNING] The POM for net.bytebuddy:byte-buddy-agent:jar:1.14.19 is missing, no dependency information available
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  0.979 s
+[INFO] Finished at: 2026-12-06T13:21:05Z
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal on project oj-system: Could not resolve dependencies for project com.oj:oj-system:jar:0.2.0-SNAPSHOT
+[ERROR] dependency: com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.17.2 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:jar:2.17.2 has not been downloaded from it before.
+[ERROR] dependency: io.micrometer:micrometer-observation:jar:1.13.6 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact io.micrometer:micrometer-observation:jar:1.13.6 has not been downloaded from it before.
+[ERROR] dependency: org.jboss.logging:jboss-logging:jar:3.5.3.Final (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact org.jboss.logging:jboss-logging:jar:3.5.3.Final has not been downloaded from it before.
+[ERROR] dependency: com.fasterxml:classmate:jar:1.7.0 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact com.fasterxml:classmate:jar:1.7.0 has not been downloaded from it before.
+[ERROR] dependency: org.springframework.boot:spring-boot-starter-jdbc:jar:3.3.5 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact org.springframework.boot:spring-boot-starter-jdbc:jar:3.3.5 has not been downloaded from it before.
+[ERROR] 	Cannot access sonatype-oss-snapshots (https://oss.sonatype.org/content/repositories/snapshots) in offline mode and the artifact org.springframework.boot:spring-boot-starter-jdbc:jar:3.3.5 has not been downloaded from it before.
+[ERROR] 	Cannot access spring-milestone (https://repo.spring.io/milestone) in offline mode and the artifact org.springframework.boot:spring-boot-starter-jdbc:jar:3.3.5 has not been downloaded from it before.
+[ERROR] 	Cannot access spring-snapshot (https://repo.spring.io/snapshot) in offline mode and the artifact org.springframework.boot:spring-boot-starter-jdbc:jar:3.3.5 has not been downloaded from it before.
+[ERROR] dependency: com.fasterxml.jackson.dataformat:jackson-dataformat-toml:jar:2.17.2 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact com.fasterxml.jackson.dataformat:jackson-dataformat-toml:jar:2.17.2 has not been downloaded from it before.
+[ERROR] 	Cannot access maven-central (https://repo1.maven.org/maven2) in offline mode and the artifact com.fasterxml.jackson.dataformat:jackson-dataformat-toml:jar:2.17.2 has not been downloaded from it before.
+[ERROR] 	Cannot access repo.gradle.org (https://repo.gradle.org/gradle/libs-releases-local/) in offline mode and the artifact com.fasterxml.jackson.dataformat:jackson-dataformat-toml:jar:2.17.2 has not been downloaded from it before.
+[ERROR] 	Cannot access flyway-repo (https://nexus.flywaydb.org/repository/flyway/) in offline mode and the artifact com.fasterxml.jackson.dataformat:jackson-dataformat-toml:jar:2.17.2 has not been downloaded from it before.
+[ERROR] 	Cannot access flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support) in offline mode and the artifact com.fasterxml.jackson.dataformat:jackson-dataformat-toml:jar:2.17.2 has not been downloaded from it before.
+[ERROR] dependency: io.netty:netty-common:jar:4.1.114.Final (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact io.netty:netty-common:jar:4.1.114.Final has not been downloaded from it before.
+[ERROR] dependency: io.netty:netty-handler:jar:4.1.114.Final (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact io.netty:netty-handler:jar:4.1.114.Final has not been downloaded from it before.
+[ERROR] dependency: io.netty:netty-transport:jar:4.1.114.Final (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact io.netty:netty-transport:jar:4.1.114.Final has not been downloaded from it before.
+[ERROR] dependency: io.projectreactor:reactor-core:jar:3.6.11 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact io.projectreactor:reactor-core:jar:3.6.11 has not been downloaded from it before.
+[ERROR] dependency: org.springframework.retry:spring-retry:jar:2.0.10 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact org.springframework.retry:spring-retry:jar:2.0.10 has not been downloaded from it before.
+[ERROR] dependency: com.rabbitmq:amqp-client:jar:5.21.0 (compile)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact com.rabbitmq:amqp-client:jar:5.21.0 has not been downloaded from it before.
+[ERROR] dependency: net.bytebuddy:byte-buddy:jar:1.14.19 (test)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact net.bytebuddy:byte-buddy:jar:1.14.19 has not been downloaded from it before.
+[ERROR] dependency: net.bytebuddy:byte-buddy-agent:jar:1.14.19 (test)
+[ERROR] 	Cannot access aliyun (https://maven.aliyun.com/repository/public) in offline mode and the artifact net.bytebuddy:byte-buddy-agent:jar:1.14.19 has not been downloaded from it before.
+[ERROR] -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/DependencyResolutionException

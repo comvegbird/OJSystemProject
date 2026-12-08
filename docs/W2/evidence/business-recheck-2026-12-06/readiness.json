@@ -1,0 +1,11 @@
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "status": "UP",
+    "database": "UP",
+    "redis": "UP",
+    "mongodb": "UP",
+    "rabbitmq": "UP"
+  }
+}

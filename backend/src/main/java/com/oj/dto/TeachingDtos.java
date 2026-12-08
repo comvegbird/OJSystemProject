@@ -20,6 +20,20 @@ public final class TeachingDtos {
     public record AssignmentProblemProgress(Long problemId, String status) {}
     public record AssignmentStatisticsDto(Long assignmentId, long studentCount, long submissionCount,
                                            long acceptedStudents, double acceptanceRate) {}
+    public record AssignmentStudentProgress(Long studentId, String username, String displayName,
+                                            long acceptedProblems, long totalProblems) {}
+
+    public record ChapterUpdateRequest(@NotBlank @Size(max = 200) String title, Integer sortOrder) {}
+    public record KnowledgePointUpdateRequest(@NotBlank @Size(max = 200) String title,
+                                              @Size(max = 2000) String description) {}
+    public record ClassUpdateRequest(@NotBlank @Size(max = 128) String name) {}
+    public record AssignmentUpdateRequest(
+            @Positive Long chapterId,
+            @NotBlank @Size(max = 200) String title,
+            @Size(max = 5000) String description,
+            LocalDateTime deadline,
+            @NotEmpty List<@NotNull @Positive Long> problemIds
+    ) {}
 
     public record CreateChapterRequest(
             @NotNull Long courseId,
@@ -38,7 +52,7 @@ public final class TeachingDtos {
             @NotBlank @Size(max = 128) String name
     ) {}
 
-    public record AddStudentRequest(@NotNull @Positive Long studentId) {}
+    public record AddStudentRequest(@Positive Long studentId, @Size(max = 64) String username) {}
 
     public record ProblemKnowledgePointsRequest(
             @NotNull @Size(max = 100) List<@NotNull @Positive Long> knowledgePointIds
@@ -50,6 +64,6 @@ public final class TeachingDtos {
             @NotBlank @Size(max = 200) String title,
             @Size(max = 5000) String description,
             LocalDateTime deadline,
-            @NotEmpty List<@Positive Long> problemIds
+            @NotEmpty List<@NotNull @Positive Long> problemIds
     ) {}
 }

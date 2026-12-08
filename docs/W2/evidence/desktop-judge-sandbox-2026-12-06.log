@@ -1,0 +1,192 @@
+docker version; docker info --format; docker compose version; wsl --version; wsl -d Ubuntu-24.04 -- uname -r; docker image inspect
+Client: Docker Engine - Community
+ Version:           29.10.1
+ API version:       1.57
+ Go version:        go1.27.4
+ Git commit:        c48360f
+ Built:             Tue Nov 24 19:49:13 2026
+ OS/Arch:           windows/amd64
+ Context:           desktop-linux
+
+Server: Docker Desktop 4.101.0 (247714)
+ Engine:
+  Version:          29.10.1
+  API version:      1.57 (minimum version 1.40)
+  Go version:       go1.27.4
+  Git commit:       54cd494
+  Built:            Tue Nov 24 19:44:43 2026
+  OS/Arch:          linux/amd64
+  Experimental:     false
+ containerd:
+  Version:          v2.4.2
+  GitCommit:        b7a25261e029d68978bbf290df0a62fc819b3c51
+ runc:
+  Version:          1.5.3
+  GitCommit:        v1.5.3-0-g46365c62
+ docker-init:
+  Version:          0.19.0
+  GitCommit:        de40ad0
+Kernel=6.18.58.1-microsoft-standard-WSL2 OSType=linux CgroupDriver=cgroupfs CgroupVersion=2 CPUS=32 Security=["name=seccomp,profile=builtin","name=cgroupns"]
+Docker Compose version v5.8.1
+WSL 版本: 3.0.5.0
+内核版本: 6.18.58.1-1
+WSLg 版本: 1.0.79
+MSRDC 版本: 1.2.7391
+Direct3D 版本: 1.611.1-81528511
+DXCore 版本: 10.0.26100.1-240331-1435.ge-release
+Windows 版本: 10.0.26300.9974
+6.18.58.1-microsoft-standard-WSL2
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+["ojw2desktop1206-judge-worker:latest"] sha256:be43876dbb3739388623374ca0bf1247eaff8f9f5cc754a917dc9d8ee08d060e ["ojw2desktop1206-judge-worker@sha256:be43876dbb3739388623374ca0bf1247eaff8f9f5cc754a917dc9d8ee08d060e"]
+["python:3.12.12-slim-bookworm"] sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c ["python@sha256:593bd06efe90efa80dc4eee3948be7c0fde4134606dd40d8dd8dbcade98e669c"]
+docker network create --internal ojw2desktop1206-probe
+29f198e193b909d9446c1b0808d5c3760133d606bd37247280ab0d9e13714068
+docker run -d --name ojw2desktop1206-probe-peer --network ojw2desktop1206-probe --network-alias probe-peer --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 ojw2desktop1206-judge-worker python -B -m http.server 18191 --directory /tmp
+e7b28d260f426243901ee0c6908df8a9ac34146c5a8df5b71e935befbc44749a
+Get-Content -Raw deploy/verify-w2-desktop-sandbox.py | docker run --rm -i --name ojw2desktop1206-probe-runner --network ojw2desktop1206-probe -e JUDGE_SANDBOX_SCOPE=ojw2desktop1206-probe -v /var/run/docker.sock:/var/run/docker.sock --entrypoint python ojw2desktop1206-judge-worker -B -
+PEER_POSITIVE_CONTROL {"http": 200, "ip": "172.18.0.2"}
+Traceback (most recent call last):
+  File "<stdin>", line 274, in <module>
+  File "<stdin>", line 246, in main
+TypeError: 'DockerClient' object does not support the context manager protocol
+docker rm -f ojw2desktop1206-probe-peer; docker network rm ojw2desktop1206-probe
+ojw2desktop1206-probe-peer
+ojw2desktop1206-probe
+PROBE_EXIT=1
+--- Retry with Docker SDK closing() and file-backed Python source ---
+docker network create --internal ojw2desktop1206-probe
+0c7b8f82bfe81eae760719d3f81892f49acd6fec6e32ee0cd8a5666127690ed3
+docker run -d --name ojw2desktop1206-probe-peer --network ojw2desktop1206-probe --network-alias probe-peer --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 ojw2desktop1206-judge-worker python -B -m http.server 18191 --directory /tmp
+27b7795e548ef70c664c58cc112665be9a130fe03e9cdffa207ac2ebecacd6ac
+Get-Content -Raw deploy/verify-w2-desktop-sandbox.py | docker run --rm -i --name ojw2desktop1206-probe-runner --network ojw2desktop1206-probe -e JUDGE_SANDBOX_SCOPE=ojw2desktop1206-probe -v /var/run/docker.sock:/var/run/docker.sock --entrypoint sh ojw2desktop1206-judge-worker -c cat > /tmp/verify-w2-desktop-sandbox.py && PYTHONPATH=/app python -B /tmp/verify-w2-desktop-sandbox.py
+PEER_POSITIVE_CONTROL {"http": 200, "ip": "172.18.0.2"}
+ENGINE {"cgroup": "2", "kernel": "6.18.58.1-microsoft-standard-WSL2", "security": ["name=seccomp,profile=builtin", "name=cgroupns"], "version": "29.10.1"}
+CLEANUP {"new_dangling_volumes": [], "scoped_containers": []}
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 275, in _raise_for_status
+    response.raise_for_status()
+  File "/usr/local/lib/python3.12/site-packages/requests/models.py", line 1024, in raise_for_status
+    raise HTTPError(http_error_msg, response=self)
+requests.exceptions.HTTPError: 500 Server Error: Internal Server Error for url: http+docker://localhost/v1.57/containers/create
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/tmp/verify-w2-desktop-sandbox.py", line 272, in <module>
+    main()
+  File "/tmp/verify-w2-desktop-sandbox.py", line 257, in main
+    result = judge(source)
+             ^^^^^^^^^^^^^
+  File "/tmp/verify-w2-desktop-sandbox.py", line 30, in judge
+    return worker.judge({'language': 'python', 'code': code, 'testCases': [CASE],
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/worker.py", line 123, in judge
+    result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'])
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/worker.py", line 65, in execute_case
+    container = client.containers.create(
+                ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/docker/models/containers.py", line 935, in create
+    resp = self.client.api.create_container(**create_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/docker/api/container.py", line 440, in create_container
+    return self.create_container_from_config(config, name, platform)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/docker/api/container.py", line 457, in create_container_from_config
+    return self._result(res, True)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 281, in _result
+    self._raise_for_status(response)
+  File "/usr/local/lib/python3.12/site-packages/docker/api/client.py", line 277, in _raise_for_status
+    raise create_api_error_from_http_exception(e) from e
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/site-packages/docker/errors.py", line 39, in create_api_error_from_http_exception
+    raise cls(e, response=response, explanation=explanation) from e
+docker.errors.APIError: 500 Server Error for http+docker://localhost/v1.57/containers/create: Internal Server Error ("mount denied: the source path "/work" doesn't contains colon")
+docker rm -f ojw2desktop1206-probe-peer; docker network rm ojw2desktop1206-probe
+ojw2desktop1206-probe-peer
+ojw2desktop1206-probe
+PROBE_EXIT=1
+--- Retest explicit anonymous /work volume ---
+Worker image sha256:d7844a6f4af245f60ed2e1a5edaa66156cc7cf4b5c7b500c188c3ca86b11b8b9
+docker network create --internal ojw2desktop1206-probe
+bf4ea5c9f003a100025839f1f70e61581069ee428b71c2156042835d6874c740
+docker run -d --name ojw2desktop1206-probe-peer --network ojw2desktop1206-probe --network-alias probe-peer --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 ojw2desktop1206-judge-worker python -B -m http.server 18191 --directory /tmp
+39cf4c1d7e6c9e83a47d77b7f74ff61c7c2daa3ea7e098acc711784badb6a5b2
+Get-Content -Raw deploy/verify-w2-desktop-sandbox.py | docker run --rm -i --name ojw2desktop1206-probe-runner --network ojw2desktop1206-probe -e JUDGE_SANDBOX_SCOPE=ojw2desktop1206-probe -v /var/run/docker.sock:/var/run/docker.sock --entrypoint sh ojw2desktop1206-judge-worker -c 'cat > /tmp/verify-w2-desktop-sandbox.py && PYTHONPATH=/app python -B /tmp/verify-w2-desktop-sandbox.py'
+PEER_POSITIVE_CONTROL {"http": 200, "ip": "172.18.0.2"}
+ENGINE {"cgroup": "2", "kernel": "6.18.58.1-microsoft-standard-WSL2", "security": ["name=seccomp,profile=builtin", "name=cgroupns"], "version": "29.10.1"}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"AC\", \"executionTimeMs\": 17}]}", "errorMessage": null, "expected": "AC", "memoryKb": 13848, "sampleResults": "[{\"caseNo\": 1, \"passed\": true, \"timeUsedMs\": 17}]", "status": "AC", "test": "normal", "timeUsedMs": 17}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"WA\", \"executionTimeMs\": 17}]}", "errorMessage": "Judge result: WA", "expected": "WA", "memoryKb": 13872, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 17}]", "status": "WA", "test": "wrong output", "timeUsedMs": 17}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"CE\", \"executionTimeMs\": null}]}", "errorMessage": "Judge result: CE", "expected": "CE", "memoryKb": null, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": null}]", "status": "CE", "test": "syntax error", "timeUsedMs": null}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"RE\", \"executionTimeMs\": 17}]}", "errorMessage": "Judge result: RE", "expected": "RE", "memoryKb": 13840, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 17}]", "status": "RE", "test": "runtime exception", "timeUsedMs": 17}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"TLE\", \"executionTimeMs\": 1002}]}", "errorMessage": "Judge result: TLE", "expected": "TLE", "memoryKb": 13804, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 1002}]", "status": "TLE", "test": "wall deadline", "timeUsedMs": 1002}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"TLE\", \"executionTimeMs\": 1002}]}", "errorMessage": "Judge result: TLE", "expected": "TLE", "memoryKb": 13764, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 1002}]", "status": "TLE", "test": "busy loop", "timeUsedMs": 1002}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"MLE\", \"executionTimeMs\": 17}]}", "errorMessage": "Judge result: MLE", "expected": "MLE", "memoryKb": 13932, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 17}]", "status": "MLE", "test": "address space", "timeUsedMs": 17}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"RE\", \"executionTimeMs\": 17}]}", "errorMessage": "Judge result: RE", "expected": "RE", "memoryKb": 13532, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 17}]", "status": "RE", "test": "output cap", "timeUsedMs": 17}
+LIVE_SANDBOX {"CapDrop": ["ALL"], "Memory": 67108864, "MemorySwap": 67108864, "NanoCpus": 1000000000, "NetworkMode": "none", "PidsLimit": 32, "Privileged": false, "ReadonlyRootfs": true, "SecurityOpt": ["no-new-privileges"], "Tmpfs": {"/tmp": "rw,noexec,nosuid,nodev,size=16m"}, "id": "73532d148ef3046808f7190562832204b6cfb38b1b1d214172e57cd8362abff1", "mounts": [{"Destination": "/work", "Driver": "local", "Mode": "z", "Name": "5de4a591e588208a7105da00dbe5b2fdc8c16786bdcf5c40d2064f22c2b1bdd0", "Propagation": "", "RW": true, "Source": "/var/lib/docker/volumes/5de4a591e588208a7105da00dbe5b2fdc8c16786bdcf5c40d2064f22c2b1bdd0/_data", "Type": "volume"}], "user": "65534:65534", "work_volume": "5de4a591e588208a7105da00dbe5b2fdc8c16786bdcf5c40d2064f22c2b1bdd0"}
+SUBMISSION_BOUNDARIES {"cap_eff_bnd": ["0000000000000000", "0000000000000000"], "cpu_affinity": 1, "docker_socket_exists": false, "input": "1 2", "input_mode": 292, "interfaces": ["lo"], "no_new_privs": 1, "peer_connect_errno": 101, "rlimit_as": [67108864, 67108864], "rlimit_cpu": [15, 16], "rlimit_fsize": [65536, 65536], "rlimit_nproc": [32, 32], "rootfs_write_errno": 30, "seccomp_mode": 2, "setuid_zero_errno": 1, "source_mode": 292, "tmp_execute_errno": 13, "uid_gid": [65534, 65534], "unshare_zero_errno": 1, "work_write_errno": 13}
+CPU 100000 100000 [0, 1] [0, 0] {'usage_usec': 936895, 'nr_throttled': 9, 'throttled_usec': 883212}
+MEMORY 67108864 0 -9 {'max': 23, 'oom': 1, 'oom_kill': 1}
+PIDS 32 32 29 can't start new thread 1
+TMPFS 16777216 16769024 28
+BOUNDARY_JOB {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"MLE\", \"executionTimeMs\": null}]}", "errorMessage": "Judge result: MLE", "memoryKb": null, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": null}]", "status": "MLE", "timeUsedMs": null}
+CLEANUP {"new_dangling_volumes": [], "scoped_containers": []}
+Traceback (most recent call last):
+  File "/tmp/verify-w2-desktop-sandbox.py", line 272, in <module>
+    main()
+  File "/tmp/verify-w2-desktop-sandbox.py", line 262, in main
+    check_boundaries(client, peer_ip, scope_filter)
+  File "/tmp/verify-w2-desktop-sandbox.py", line 222, in check_boundaries
+    assert result['status'] == 'AC', result
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'status': 'MLE', 'timeUsedMs': None, 'memoryKb': None, 'sampleResults': '[{"caseNo": 1, "passed": false, "timeUsedMs": null}]', 'diagnostics': '{"testCases": [{"caseId": 1, "status": "MLE", "executionTimeMs": null}]}', 'errorMessage': 'Judge result: MLE'}
+docker rm -f ojw2desktop1206-probe-peer; docker network rm ojw2desktop1206-probe
+ojw2desktop1206-probe-peer
+ojw2desktop1206-probe
+PROBE_EXIT=1
+--- Retest with MLE asserted after deliberate cgroup OOM ---
+Worker image sha256:d7844a6f4af245f60ed2e1a5edaa66156cc7cf4b5c7b500c188c3ca86b11b8b9
+docker network create --internal ojw2desktop1206-probe
+e66f9e206a943cd12db021db423ca5ce88fef3c2a84d6c13454fc61b3d132b53
+docker run -d --name ojw2desktop1206-probe-peer --network ojw2desktop1206-probe --network-alias probe-peer --read-only --cap-drop ALL --security-opt no-new-privileges --user 65534:65534 ojw2desktop1206-judge-worker python -B -m http.server 18191 --directory /tmp
+1d336abdec234ead440a6b26b0f57ec35d18ab7c473815aaf11ed2cbc248ac39
+Get-Content -Raw deploy/verify-w2-desktop-sandbox.py | docker run --rm -i --name ojw2desktop1206-probe-runner --network ojw2desktop1206-probe -e JUDGE_SANDBOX_SCOPE=ojw2desktop1206-probe -v /var/run/docker.sock:/var/run/docker.sock --entrypoint sh ojw2desktop1206-judge-worker -c 'cat > /tmp/verify-w2-desktop-sandbox.py && PYTHONPATH=/app python -B /tmp/verify-w2-desktop-sandbox.py'
+PEER_POSITIVE_CONTROL {"http": 200, "ip": "172.19.0.2"}
+ENGINE {"cgroup": "2", "kernel": "6.18.58.1-microsoft-standard-WSL2", "security": ["name=seccomp,profile=builtin", "name=cgroupns"], "version": "29.10.1"}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"AC\", \"executionTimeMs\": 34}]}", "errorMessage": null, "expected": "AC", "memoryKb": 13796, "sampleResults": "[{\"caseNo\": 1, \"passed\": true, \"timeUsedMs\": 34}]", "status": "AC", "test": "normal", "timeUsedMs": 34}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"WA\", \"executionTimeMs\": 34}]}", "errorMessage": "Judge result: WA", "expected": "WA", "memoryKb": 13788, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 34}]", "status": "WA", "test": "wrong output", "timeUsedMs": 34}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"CE\", \"executionTimeMs\": null}]}", "errorMessage": "Judge result: CE", "expected": "CE", "memoryKb": null, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": null}]", "status": "CE", "test": "syntax error", "timeUsedMs": null}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"RE\", \"executionTimeMs\": 35}]}", "errorMessage": "Judge result: RE", "expected": "RE", "memoryKb": 13532, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 35}]", "status": "RE", "test": "runtime exception", "timeUsedMs": 35}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"TLE\", \"executionTimeMs\": 1004}]}", "errorMessage": "Judge result: TLE", "expected": "TLE", "memoryKb": 13796, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 1004}]", "status": "TLE", "test": "wall deadline", "timeUsedMs": 1004}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"TLE\", \"executionTimeMs\": 1007}]}", "errorMessage": "Judge result: TLE", "expected": "TLE", "memoryKb": 13884, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 1007}]", "status": "TLE", "test": "busy loop", "timeUsedMs": 1007}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"MLE\", \"executionTimeMs\": 36}]}", "errorMessage": "Judge result: MLE", "expected": "MLE", "memoryKb": 13656, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 36}]", "status": "MLE", "test": "address space", "timeUsedMs": 36}
+VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"RE\", \"executionTimeMs\": 17}]}", "errorMessage": "Judge result: RE", "expected": "RE", "memoryKb": 13732, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": 17}]", "status": "RE", "test": "output cap", "timeUsedMs": 17}
+LIVE_SANDBOX {"CapDrop": ["ALL"], "Memory": 67108864, "MemorySwap": 67108864, "NanoCpus": 1000000000, "NetworkMode": "none", "PidsLimit": 32, "Privileged": false, "ReadonlyRootfs": true, "SecurityOpt": ["no-new-privileges"], "Tmpfs": {"/tmp": "rw,noexec,nosuid,nodev,size=16m"}, "id": "0a0e7718205a6a9d02b78f4584d685c8b5b229f0d36b0ebf4937a2be1ec77d7b", "mounts": [{"Destination": "/work", "Driver": "local", "Mode": "z", "Name": "17339dc3cbb31a2f55125321c0be3db62cd65ac3060ac8cbe17f3d529bae36b0", "Propagation": "", "RW": true, "Source": "/var/lib/docker/volumes/17339dc3cbb31a2f55125321c0be3db62cd65ac3060ac8cbe17f3d529bae36b0/_data", "Type": "volume"}], "user": "65534:65534", "work_volume": "17339dc3cbb31a2f55125321c0be3db62cd65ac3060ac8cbe17f3d529bae36b0"}
+SUBMISSION_BOUNDARIES {"cap_eff_bnd": ["0000000000000000", "0000000000000000"], "cpu_affinity": 1, "docker_socket_exists": false, "input": "1 2", "input_mode": 292, "interfaces": ["lo"], "no_new_privs": 1, "peer_connect_errno": 101, "rlimit_as": [67108864, 67108864], "rlimit_cpu": [15, 16], "rlimit_fsize": [65536, 65536], "rlimit_nproc": [32, 32], "rootfs_write_errno": 30, "seccomp_mode": 2, "setuid_zero_errno": 1, "source_mode": 292, "tmp_execute_errno": 13, "uid_gid": [65534, 65534], "unshare_zero_errno": 1, "work_write_errno": 13}
+CPU 100000 100000 [0, 1] [0, 0] {'usage_usec': 942909, 'nr_throttled': 9, 'throttled_usec': 792251}
+MEMORY 67108864 0 -9 {'max': 46, 'oom': 1, 'oom_kill': 1}
+PIDS 32 32 29 can't start new thread 1
+TMPFS 16777216 16769024 28
+CGROUP_OOM_VERDICT {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"MLE\", \"executionTimeMs\": null}]}", "errorMessage": "Judge result: MLE", "memoryKb": null, "sampleResults": "[{\"caseNo\": 1, \"passed\": false, \"timeUsedMs\": null}]", "status": "MLE", "timeUsedMs": null}
+REMOVED "0a0e7718205a6a9d02b78f4584d685c8b5b229f0d36b0ebf4937a2be1ec77d7b"
+REMOVED "17339dc3cbb31a2f55125321c0be3db62cd65ac3060ac8cbe17f3d529bae36b0"
+NEXT_CASE_TEMP_ISOLATION {"diagnostics": "{\"testCases\": [{\"caseId\": 1, \"status\": \"AC\", \"executionTimeMs\": 167}]}", "errorMessage": null, "memoryKb": 14468, "sampleResults": "[{\"caseNo\": 1, \"passed\": true, \"timeUsedMs\": 167}]", "status": "AC", "timeUsedMs": 167}
+CLEANUP {"new_dangling_volumes": [], "scoped_containers": []}
+PASS production Worker and live Docker sandbox checks
+docker rm -f ojw2desktop1206-probe-peer; docker network rm ojw2desktop1206-probe
+ojw2desktop1206-probe-peer
+ojw2desktop1206-probe
+PROBE_EXIT=0

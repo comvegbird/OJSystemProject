@@ -1,0 +1,101 @@
+{"event": "browser", "version": "158.0.8127.108", "channel": "chrome"}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "POST", "path": "/admin/users", "actual": 201, "expected": 201}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/courses", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/chapters", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/classes", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/classes/2/students", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/problems", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/problems", "status": 200}
+{"event": "API", "method": "PUT", "path": "/problems/3/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "PUT", "path": "/problems/4/knowledge-points", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/assignments", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/assignments/2/publish", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/1", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 1, "assignment": 2, "initial": "PENDING", "running_observed": false, "final": "WA", "practice": false}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/2", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 2, "assignment": 2, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": false}
+{"event": "API", "method": "GET", "path": "/assignments/2/solution-candidates?problemId=3&pageSize=1", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/assignments/2/solution-candidates?problemId=999999", "actual": 400, "expected": 400}
+{"event": "API", "method": "GET", "path": "/assignments/2/solution-candidates?problemId=3&pageSize=1", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/assignments/2/solution-candidates?problemId=3&pageSize=1", "actual": 403, "expected": 403}
+{"event": "browser write", "method": "POST", "path": "/solutions", "status": 200}
+{"event": "API", "method": "POST", "path": "/solutions", "actual": 400, "expected": 400}
+{"event": "API", "method": "POST", "path": "/solutions", "actual": 400, "expected": 400}
+{"event": "API", "method": "POST", "path": "/solutions/1/publish", "actual": 409, "expected": 409}
+{"event": "API", "method": "PUT", "path": "/solutions/1", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions/1/publish", "actual": 409, "expected": 409}
+{"event": "browser write", "method": "POST", "path": "/solutions", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/solutions/2/publish", "status": 200}
+{"event": "API", "method": "POST", "path": "/solutions/2/publish", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/solutions", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/solutions/3/publish", "status": 200}
+{"event": "API", "method": "POST", "path": "/solutions/3/publish", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/2?assignmentId=2", "actual": 404, "expected": 404}
+{"event": "browser write", "method": "PUT", "path": "/solutions/2", "status": 200}
+{"event": "API", "method": "PUT", "path": "/solutions/2", "actual": 409, "expected": 409}
+{"event": "API", "method": "POST", "path": "/solutions", "actual": 403, "expected": 403}
+{"event": "API", "method": "PUT", "path": "/solutions/2", "actual": 403, "expected": 403}
+{"event": "API", "method": "POST", "path": "/solutions/2/publish", "actual": 403, "expected": 403}
+{"event": "API", "method": "DELETE", "path": "/solutions/2", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/solutions/2/revisions", "actual": 403, "expected": 403}
+{"event": "API", "method": "GET", "path": "/solutions/2/revisions", "actual": 404, "expected": 404}
+{"event": "API", "method": "PUT", "path": "/solutions/2", "actual": 404, "expected": 404}
+{"event": "API", "method": "POST", "path": "/solutions/2/publish", "actual": 404, "expected": 404}
+{"event": "API", "method": "DELETE", "path": "/solutions/2", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/problems/3?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/submissions/1/diagnostics", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/me/submissions?problemId=3", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/chapters/3/knowledge-points", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/chapters/3/problems?knowledgePointId=4", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/4", "actual": 200, "expected": 200}
+{"event": "PASS AI data from real WA and AC", "failed": 1, "corrected": 2, "knowledgePoint": 4, "candidate": 4}
+{"event": "waiting for real assignment deadline", "utc": "2026-12-06T12:00:00+00:00", "seconds": 100}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2&pageSize=1", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2&pageSize=1&page=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/2?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/3?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/1?assignmentId=2", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/solutions/2", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/solutions/999999?assignmentId=2", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/solutions/2?assignmentId=2", "actual": 404, "expected": 404}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2&tag=%E8%A7%A3%E5%8C%85", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2&strategy=%E4%B8%8D%E5%AD%98%E5%9C%A8&tag=%E8%A7%A3%E5%8C%85", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "DELETE", "path": "/solutions/3", "status": 200}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/3?assignmentId=2", "actual": 404, "expected": 404}
+{"event": "browser write", "method": "POST", "path": "/solutions/3/publish", "status": 200}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/assignments", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/assignments/3/publish", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions/4/publish", "actual": 409, "expected": 409}
+{"event": "API", "method": "GET", "path": "/problems/3/solutions?assignmentId=3", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/4?assignmentId=3", "actual": 404, "expected": 404}
+{"event": "API", "method": "POST", "path": "/assignments", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/assignments/4/publish", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions/5/publish", "actual": 409, "expected": 409}
+{"event": "API", "method": "GET", "path": "/problems/4/solutions?assignmentId=4", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/5?assignmentId=4", "actual": 404, "expected": 404}
+{"event": "API", "method": "POST", "path": "/solutions", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions/6/publish", "actual": 409, "expected": 409}
+{"event": "API", "method": "POST", "path": "/solutions", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions/7/publish", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/4/solutions", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/7", "actual": 404, "expected": 404}
+{"event": "API", "method": "DELETE", "path": "/solutions/7", "actual": 200, "expected": 200}
+{"event": "API", "method": "POST", "path": "/solutions/7/publish", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/solutions/7", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/problems/4/solutions?assignmentId=2", "actual": 200, "expected": 200}
+{"event": "PASS public practice, scheduled opening, no-deadline and public assignment boundaries"}
+{"event": "PASS reference solution browser, authorization and revision acceptance", "assignment": 2, "problem": 3, "published": [2, 3], "private": 1}

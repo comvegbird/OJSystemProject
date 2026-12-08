@@ -3,8 +3,10 @@ package com.oj.controller;
 import com.oj.dto.ApiDtos.ApiResponse;
 import com.oj.dto.ApiDtos.Page;
 import com.oj.dto.ApiDtos.ProblemDto;
+import com.oj.dto.ApiDtos.StaffSubmissionItem;
 import com.oj.dto.TeachingDtos.*;
 import com.oj.service.TeachingService;
+import com.oj.service.SubmissionService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -16,9 +18,11 @@ import java.util.List;
 @RequestMapping("/api")
 public class TeachingController {
     private final TeachingService teachingService;
+    private final SubmissionService submissionService;
 
-    public TeachingController(TeachingService teachingService) {
+    public TeachingController(TeachingService teachingService, SubmissionService submissionService) {
         this.teachingService = teachingService;
+        this.submissionService = submissionService;
     }
 
     @GetMapping("/courses")
@@ -35,6 +39,12 @@ public class TeachingController {
     @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
     public ApiResponse<ChapterDto> createChapter(@Valid @RequestBody CreateChapterRequest request) {
         return ApiResponse.ok(teachingService.createChapter(request, userId(), role()));
+    }
+
+    @PutMapping("/chapters/{id}")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<ChapterDto> updateChapter(@PathVariable Long id, @Valid @RequestBody ChapterUpdateRequest request) {
+        return ApiResponse.ok(teachingService.updateChapter(id, request, userId(), role()));
     }
 
     @GetMapping("/chapters/{id}/knowledge-points")
@@ -57,6 +67,13 @@ public class TeachingController {
         return ApiResponse.ok(teachingService.createKnowledgePoint(request, userId(), role()));
     }
 
+    @PutMapping("/knowledge-points/{id}")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<KnowledgePointDto> updateKnowledgePoint(@PathVariable Long id,
+                                                               @Valid @RequestBody KnowledgePointUpdateRequest request) {
+        return ApiResponse.ok(teachingService.updateKnowledgePoint(id, request, userId(), role()));
+    }
+
     @GetMapping("/classes")
     public ApiResponse<List<ClassDto>> classes() {
         return ApiResponse.ok(teachingService.listClasses(userId(), role()));
@@ -68,7 +85,14 @@ public class TeachingController {
         return ApiResponse.ok(teachingService.createClass(request, userId(), role()));
     }
 
+    @PutMapping("/classes/{id}")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<ClassDto> updateClass(@PathVariable Long id, @Valid @RequestBody ClassUpdateRequest request) {
+        return ApiResponse.ok(teachingService.updateClass(id, request, userId(), role()));
+    }
+
     @GetMapping("/classes/{id}/students")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
     public ApiResponse<List<StudentDto>> students(@PathVariable Long id) {
         return ApiResponse.ok(teachingService.listStudents(id, userId(), role()));
     }
@@ -98,6 +122,13 @@ public class TeachingController {
         return ApiResponse.ok(teachingService.createAssignment(request, userId(), role()));
     }
 
+    @PutMapping("/assignments/{id}")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<AssignmentDto> updateAssignment(@PathVariable Long id,
+                                                         @Valid @RequestBody AssignmentUpdateRequest request) {
+        return ApiResponse.ok(teachingService.updateAssignment(id, request, userId(), role()));
+    }
+
     @GetMapping("/assignments/{id}")
     public ApiResponse<AssignmentDto> assignment(@PathVariable Long id) {
         return ApiResponse.ok(teachingService.assignmentDetail(id, userId(), role()));
@@ -113,6 +144,25 @@ public class TeachingController {
     @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
     public ApiResponse<AssignmentStatisticsDto> statistics(@PathVariable Long id) {
         return ApiResponse.ok(teachingService.statistics(id, userId(), role()));
+    }
+
+    @GetMapping("/assignments/{id}/students")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<List<AssignmentStudentProgress>> assignmentStudents(@PathVariable Long id) {
+        return ApiResponse.ok(teachingService.assignmentStudentProgress(id, userId(), role()));
+    }
+
+    @GetMapping("/assignments/{id}/submissions")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<Page<StaffSubmissionItem>> assignmentSubmissions(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "20") int pageSize,
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false) Long problemId,
+            @RequestParam(required = false) Long studentId) {
+        return ApiResponse.ok(submissionService.listForStaff(userId(), role(), id, page, pageSize,
+                status, problemId, studentId, null));
     }
 
     private Long userId() {

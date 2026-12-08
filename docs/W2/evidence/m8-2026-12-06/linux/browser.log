@@ -1,0 +1,16 @@
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "browser write", "method": "POST", "path": "/submissions", "status": 200}
+{"event": "API", "method": "GET", "path": "/submissions/1", "actual": 200, "expected": 200}
+{"event": "real verdict", "submission": 1, "assignment": null, "initial": "PENDING", "running_observed": false, "final": "AC", "practice": true}
+{"event": "API", "method": "GET", "path": "/submissions/1/diagnostics", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "POST", "path": "/admin/users", "actual": 201, "expected": 201}
+{"event": "API", "method": "POST", "path": "/admin/transfer-super", "actual": 200, "expected": 200}
+{"event": "browser write", "method": "POST", "path": "/auth/login", "status": 200}
+{"event": "API", "method": "GET", "path": "/admin/users", "actual": 200, "expected": 200}
+{"event": "API", "method": "PATCH", "path": "/admin/users/1", "actual": 200, "expected": 200}
+{"event": "API", "method": "PATCH", "path": "/admin/users/2", "actual": 200, "expected": 200}
+{"event": "API", "method": "PATCH", "path": "/admin/users/3", "actual": 200, "expected": 200}
+{"event": "API", "method": "PATCH", "path": "/admin/users/4", "actual": 200, "expected": 200}
+{"event": "API", "method": "GET", "path": "/admin/users", "actual": 200, "expected": 200}
+{"event": "PASS distinct admin, authority transfer and four disabled seed accounts", "seed_login": 403}

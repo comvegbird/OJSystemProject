@@ -1,0 +1,12 @@
+POST /api/auth/login -> 200
+POST /api/auth/login -> 200
+POST /api/auth/login -> 200
+GET /ui/teacher/ -> 200
+GET /ui/admin/ -> 200
+GET /api/admin/users?pageSize=1 -> 200
+GET /api/admin/submissions?pageSize=1 -> 200
+GET /api/admin/submissions/11 -> 200
+GET /api/assignments/8/submissions?status=WA -> 200
+GET /api/assignments/8/submissions -> 403
+GET /api/admin/users -> 403
+PASS five baseline 404 paths reachable under current role policy

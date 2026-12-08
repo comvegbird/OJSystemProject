@@ -1,0 +1,60 @@
+Confirmed isolated project: ojw2reliability1206
+> docker compose ps --all
+NAME                                 IMAGE                              COMMAND                  SERVICE        CREATED          STATUS                    PORTS
+ojw2reliability1206-backend-1        ojw2reliability1206-backend        "java -jar /app/app.…"   backend        15 minutes ago   Up 15 minutes (healthy)   127.0.0.1:28080->8080/tcp
+ojw2reliability1206-judge-worker-1   ojw2reliability1206-judge-worker   "python /app/worker.…"   judge-worker   2 minutes ago    Up 2 minutes              
+ojw2reliability1206-judge-worker-2   ojw2reliability1206-judge-worker   "python /app/worker.…"   judge-worker   2 minutes ago    Up 2 minutes              
+ojw2reliability1206-mongodb-1        mongo:7.0.48                       "docker-entrypoint.s…"   mongodb        31 minutes ago   Up 24 minutes (healthy)   27017/tcp
+ojw2reliability1206-mysql-1          mysql:8.0.46                       "docker-entrypoint.s…"   mysql          31 minutes ago   Up 13 minutes (healthy)   3306/tcp, 33060/tcp
+ojw2reliability1206-rabbitmq-1       rabbitmq:3.13.7-management         "docker-entrypoint.s…"   rabbitmq       31 minutes ago   Up 20 minutes (healthy)   127.0.0.1:25672->15672/tcp
+ojw2reliability1206-redis-1          redis:7.4.12-alpine                "docker-entrypoint.s…"   redis          31 minutes ago   Up 15 minutes (healthy)   6379/tcp
+> docker compose exec -T rabbitmq rabbitmqctl list_queues name messages_ready messages_unacknowledged consumers
+Timeout: 60.0 seconds ...
+Listing queues for vhost / ...
+name	messages_ready	messages_unacknowledged	consumers
+oj.judge.queue	0	0	2
+oj.judge.dlq	3	0	0
+> docker ps -aq --filter label=oj.judge.scope=ojw2reliability1206
+Pre-cleanup test sandbox count=0
+> docker compose down --volumes
+ Container ojw2reliability1206-judge-worker-2 Stopping 
+ Container ojw2reliability1206-judge-worker-1 Stopping 
+ Container ojw2reliability1206-judge-worker-2 Stopped 
+ Container ojw2reliability1206-judge-worker-2 Removing 
+ Container ojw2reliability1206-judge-worker-2 Removed 
+ Container ojw2reliability1206-judge-worker-1 Stopped 
+ Container ojw2reliability1206-judge-worker-1 Removing 
+ Container ojw2reliability1206-judge-worker-1 Removed 
+ Container ojw2reliability1206-backend-1 Stopping 
+ Container ojw2reliability1206-backend-1 Stopped 
+ Container ojw2reliability1206-backend-1 Removing 
+ Container ojw2reliability1206-backend-1 Removed 
+ Container ojw2reliability1206-redis-1 Stopping 
+ Container ojw2reliability1206-mongodb-1 Stopping 
+ Container ojw2reliability1206-rabbitmq-1 Stopping 
+ Container ojw2reliability1206-mysql-1 Stopping 
+ Container ojw2reliability1206-mongodb-1 Stopped 
+ Container ojw2reliability1206-mongodb-1 Removing 
+ Container ojw2reliability1206-mongodb-1 Removed 
+ Container ojw2reliability1206-redis-1 Stopped 
+ Container ojw2reliability1206-redis-1 Removing 
+ Container ojw2reliability1206-redis-1 Removed 
+ Container ojw2reliability1206-rabbitmq-1 Stopped 
+ Container ojw2reliability1206-rabbitmq-1 Removing 
+ Container ojw2reliability1206-mysql-1 Stopped 
+ Container ojw2reliability1206-mysql-1 Removing 
+ Container ojw2reliability1206-rabbitmq-1 Removed 
+ Container ojw2reliability1206-mysql-1 Removed 
+ Volume ojw2reliability1206_mysql-data Removing 
+ Volume ojw2reliability1206_rabbit-data Removing 
+ Volume ojw2reliability1206_mongo-data Removing 
+ Network ojw2reliability1206_default Removing 
+ Volume ojw2reliability1206_rabbit-data Removed 
+ Volume ojw2reliability1206_mongo-data Removed 
+ Volume ojw2reliability1206_mysql-data Removed 
+ Network ojw2reliability1206_default Removed 
+> docker ps -aq --filter label=com.docker.compose.project=ojw2reliability1206
+> docker volume ls -q --filter label=com.docker.compose.project=ojw2reliability1206
+> docker network ls -q --filter label=com.docker.compose.project=ojw2reliability1206
+> docker ps -aq --filter label=oj.judge.scope=ojw2reliability1206
+Cleanup: containers=0 volumes=0 networks=0 sandboxes=0

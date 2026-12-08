@@ -1,0 +1,48 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 1.16kB done
+#1 DONE 0.0s
+
+#2 [auth] library/maven:pull token for registry-1.docker.io
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/maven:3.9.9-eclipse-temurin-21
+#3 DONE 3.4s
+
+#4 [source 1/6] FROM docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e
+#4 resolve docker.io/library/maven:3.9.9-eclipse-temurin-21@sha256:3a4ab3276a087bf276f79cae96b1af04f53731bec53fb2e651aca79e4b10211e 0.0s done
+#4 DONE 0.1s
+
+#5 [internal] load build context
+#5 transferring context: 40.84kB 0.0s done
+#5 DONE 0.1s
+
+#6 [source 2/6] WORKDIR /build
+#6 CACHED
+
+#7 [source 3/6] COPY backend/pom.xml .
+#7 CACHED
+
+#8 [source 4/6] COPY backend/.mvn .mvn
+#8 CACHED
+
+#9 [source 5/6] RUN mvn -q -s .mvn/settings.xml -Pintegration -DskipTests dependency:go-offline
+#9 CACHED
+
+#10 [source 6/6] COPY backend/src ./src
+#10 DONE 0.1s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.2s done
+#11 exporting manifest sha256:f7324416aa6680bbff07197b0245f813427eb885a0b0c03dda30252f8b9c7494 0.0s done
+#11 exporting config sha256:b999e37ee40e54fbcd33dbf384253239bd94ece4b558f8a107843c618f2fdb2d 0.0s done
+#11 exporting attestation manifest sha256:fc5a7f7839b45d605874e37d83d02ccf3c4aaceb27653087b27ced51a1539da6 0.0s done
+#11 exporting manifest list sha256:ec5418122ee54ca73fb5918e78590bec30f9d6e8800aaaad5bf4b04f2e55c7c6
+#11 exporting manifest list sha256:ec5418122ee54ca73fb5918e78590bec30f9d6e8800aaaad5bf4b04f2e55c7c6 0.0s done
+#11 naming to docker.io/library/ojw2reference1206-tests:latest done
+#11 unpacking to docker.io/library/ojw2reference1206-tests:latest 0.1s done
+#11 DONE 0.5s
+
+View build details: docker-desktop://dashboard/build/desktop-linux/desktop-linux/qhshvwg0jzf74i2t3p93yuhck

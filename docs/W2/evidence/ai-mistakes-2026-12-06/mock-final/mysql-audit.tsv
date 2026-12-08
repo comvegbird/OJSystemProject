@@ -1,0 +1,10 @@
+id	scope	provider	model	input_tokens	cached_input_tokens	output_tokens	duration_ms	status	estimated_usd
+1	mock	mock	mock-mistakes-v1	310	0	95	57	SUCCESS	NULL
+2	mock	mock	mock-mistakes-v1	310	0	95	4	SCHEMA_REJECTED	NULL
+3	mock	mock	mock-mistakes-v1	NULL	NULL	NULL	3	HTTP_503	NULL
+4	mock	mock	mock-mistakes-v1	NULL	NULL	NULL	2	HTTP_503	NULL
+scope	attempts
+mock	4
+real	0
+scope	calls	known_input	known_output	estimated_usd
+mock	4	620	190	NULL

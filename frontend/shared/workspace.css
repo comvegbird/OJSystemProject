@@ -1,0 +1,48 @@
+:root {
+  color-scheme: light;
+  --canvas: #f1f5f3;
+  --surface: #fff;
+  --ink: #192925;
+  --muted: #52645e;
+  --line: #dbe5df;
+  --accent: #086651;
+  --accent-hover: #064d3d;
+  --accent-soft: #e3f2eb;
+  --warning: #805500;
+  --warning-soft: #fbf1d8;
+  --error: #9f2c38;
+  --error-soft: #fcebef;
+  --radius: 12px;
+  --control-radius: 8px;
+  --control-border: #bdcec5;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 15px/1.6 system-ui, "Microsoft YaHei", sans-serif; }
+a { color: var(--accent); text-underline-offset: .2em; }
+button, input, select, textarea { font: inherit; }
+:focus-visible { outline: 2px solid #16795f; outline-offset: 3px; }
+.shell { width: min(1160px, calc(100% - 3rem)); margin-inline: auto; }
+.topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar-inner, .workspace-nav, .identity { display: flex; align-items: center; gap: .85rem; }
+.topbar-inner { min-height: 66px; column-gap: 1.65rem; }
+.brand { display: inline-flex; align-items: center; gap: .55rem; color: var(--ink); font-weight: 750; text-decoration: none; white-space: nowrap; }
+.brand-mark { display: grid; place-items: center; background: #193a33; color: white; width: 36px; height: 36px; border-radius: 8px; font: 700 16px ui-monospace, monospace; }
+.workspace-nav a { text-decoration: none; color: var(--muted); padding-block: 1.3rem; border-bottom: 2px solid transparent; white-space: nowrap; }
+.workspace-nav a:hover, .workspace-nav a[aria-current="page"] { color: var(--accent); border-color: var(--accent); }
+.workspace-nav a[aria-current="page"] { font-weight: 650; }
+.identity { margin-left: auto; gap: .65rem; color: var(--muted); min-width: 0; }
+.identity span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.identity button { flex: none; }
+.table-wrap, .table-scroll { overflow-x: auto; margin-block-start: .75rem; }
+.table-wrap table, .table-scroll table { min-width: var(--table-min, 20rem); }
+tbody tr:hover { background: #f6faf8; }
+
+@media (max-width: 780px) {
+  .shell { width: calc(100% - 1.5rem); }
+  .topbar-inner { flex-wrap: wrap; gap: .35rem .8rem; padding-top: .55rem; }
+  .workspace-nav { order: 2; width: 100%; flex-wrap: wrap; gap: 0 .75rem; }
+  .workspace-nav a { padding-block: .55rem; font-size: .89rem; }
+  .identity { max-width: 59%; }
+}

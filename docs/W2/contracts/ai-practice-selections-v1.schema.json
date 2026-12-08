@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AI 举一反三候选选择 v1",
+  "type": "array",
+  "maxItems": 3,
+  "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["candidateRef", "reason"],
+    "properties": {
+      "candidateRef": {"type": "string", "pattern": "^candidate-[1-8]$"},
+      "reason": {"type": "string", "minLength": 1, "maxLength": 600}
+    }
+  }
+}

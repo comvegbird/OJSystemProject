@@ -4,19 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OJ 学生端</title>
+  <link rel="stylesheet" href="/assets/workspace.css">
   <link rel="stylesheet" href="/ui/student.css">
+  <link rel="stylesheet" href="/assets/code.css">
   <script src="/assets/api.js" defer></script>
+  <script src="/assets/code.js" defer></script>
+  <script src="/ui/mistakes.js" defer></script>
   <script src="/ui/student.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="#courses"><span class="brand-mark" aria-hidden="true">OJ</span>学生端</a>
-      <nav id="navigation" aria-label="主导航" hidden>
+      <nav id="navigation" class="workspace-nav" aria-label="主导航" hidden>
         <a href="#courses">我的课程</a>
         <a href="#assignments">作业</a>
         <a href="#problems">题库</a>
         <a href="#records">提交记录</a>
+        <a href="#mistakes">智能错题本</a>
       </nav>
       <div class="identity" id="identity" hidden>
         <span id="user-name"></span>
@@ -36,6 +41,7 @@
         <p id="login-error" class="notice error" role="alert" hidden></p>
         <button class="button primary" type="submit">登录</button>
       </form>
+      <p class="row"><a href="/ui/teacher/">教师工作区</a><a href="/ui/admin/">管理员工作区</a></p>
     </section>
     <div id="workspace" tabindex="-1" aria-live="off" hidden></div>
     <p id="startup" class="empty" role="status">正在检查登录状态…</p>

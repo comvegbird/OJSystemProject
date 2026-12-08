@@ -1,0 +1,38 @@
+> docker compose config --format json
+> docker compose port backend 8080
+> docker compose port rabbitmq 15672
+2026-12-06T05:22:43.300+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:22:43.316+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:22:43.351+00:00 HTTP {"method": "GET", "path": "/courses", "status": 200}
+2026-12-06T05:22:43.373+00:00 HTTP {"method": "POST", "path": "/chapters", "status": 200}
+2026-12-06T05:22:43.395+00:00 HTTP {"method": "POST", "path": "/knowledge-points", "status": 200}
+2026-12-06T05:22:43.430+00:00 HTTP {"method": "POST", "path": "/classes", "status": 200}
+2026-12-06T05:22:43.445+00:00 HTTP {"method": "GET", "path": "/me", "status": 200}
+2026-12-06T05:22:43.473+00:00 HTTP {"method": "POST", "path": "/classes/2/students", "status": 200}
+2026-12-06T05:22:43.489+00:00 HTTP {"method": "GET", "path": "/classes/2/students", "status": 200}
+2026-12-06T05:22:43.509+00:00 HTTP {"method": "POST", "path": "/problems", "status": 403}
+2026-12-06T05:22:43.544+00:00 HTTP {"method": "POST", "path": "/problems", "status": 200}
+2026-12-06T05:22:43.590+00:00 HTTP {"method": "PUT", "path": "/problems/3/knowledge-points", "status": 200}
+2026-12-06T05:22:43.607+00:00 HTTP {"method": "GET", "path": "/problems/3", "status": 200}
+2026-12-06T05:22:43.618+00:00 HTTP {"method": "GET", "path": "/problems/3", "status": 404}
+2026-12-06T05:22:43.669+00:00 HTTP {"method": "POST", "path": "/assignments", "status": 200}
+2026-12-06T05:22:43.693+00:00 HTTP {"method": "GET", "path": "/assignments/2", "status": 404}
+2026-12-06T05:22:43.730+00:00 HTTP {"method": "POST", "path": "/assignments/2/publish", "status": 200}
+2026-12-06T05:22:43.735+00:00 HTTP {"method": "GET", "path": "/assignments/2", "status": 403}
+2026-12-06T05:22:43.739+00:00 HTTP {"method": "GET", "path": "/assignments/2", "status": 200}
+2026-12-06T05:22:43.766+00:00 HTTP {"method": "GET", "path": "/problems/3?assignmentId=2", "status": 200}
+2026-12-06T05:22:59.864+00:00 HTTP {"method": "GET", "path": "/submissions/241", "status": 200}
+2026-12-06T05:22:59.876+00:00 HTTP {"method": "GET", "path": "/submissions/241", "status": 200}
+2026-12-06T05:22:59.896+00:00 HTTP {"method": "GET", "path": "/submissions/241", "status": 403}
+2026-12-06T05:22:59.912+00:00 HTTP {"method": "GET", "path": "/submissions/241", "status": 403}
+2026-12-06T05:22:59.984+00:00 HTTP {"method": "GET", "path": "/submissions/241/diagnostics", "status": 403}
+2026-12-06T05:23:00.004+00:00 HTTP {"method": "GET", "path": "/assignments/2/statistics", "status": 200}
+2026-12-06T05:23:00.010+00:00 HTTP {"method": "GET", "path": "/assignments/2/statistics", "status": 200}
+2026-12-06T05:23:00.026+00:00 HTTP {"method": "GET", "path": "/assignments/2/statistics", "status": 403}
+2026-12-06T05:23:00.039+00:00 HTTP {"method": "GET", "path": "/me/submissions?assignmentId=2", "status": 200}
+2026-12-06T05:23:00.059+00:00 HTTP {"method": "GET", "path": "/assignments/2/submissions", "status": 404}
+2026-12-06T05:23:00.063+00:00 HTTP {"method": "GET", "path": "/admin/users", "status": 404}
+2026-12-06T05:23:00.079+00:00 HTTP {"method": "GET", "path": "/admin/submissions", "status": 404}
+2026-12-06T05:23:00.485+00:00 student portal excludes other role {"backend_role": "TEACHER", "username": "teacher1"}
+2026-12-06T05:23:00.884+00:00 student portal excludes other role {"backend_role": "ADMIN", "username": "admin"}
+2026-12-06T05:23:00.890+00:00 PASS verified teaching flow and observed route gaps {"assignment": 2, "problem": 3, "statistics": {"acceptanceRate": 100.0, "acceptedStudents": 1, "assignmentId": 2, "studentCount": 1, "submissionCount": 1}, "submission": 241}

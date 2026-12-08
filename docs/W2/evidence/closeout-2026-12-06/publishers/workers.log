@@ -1,0 +1,4 @@
+judge-worker-2  | 2026-12-06 05:25:54,417 INFO Completed job=244 attempt=0 verdict=AC
+judge-worker-2  | 2026-12-06 05:25:54,427 INFO Ignored duplicate or stale delivery for job=243 attempt=0
+judge-worker-1  | 2026-12-06 05:25:54,308 INFO Completed job=243 attempt=0 verdict=AC
+judge-worker-1  | 2026-12-06 05:25:56,121 INFO Completed job=242 attempt=0 verdict=AC

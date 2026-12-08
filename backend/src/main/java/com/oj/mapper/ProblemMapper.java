@@ -32,6 +32,12 @@ public interface ProblemMapper {
     @Select("SELECT * FROM problem WHERE id = #{id}")
     Problem findById(@Param("id") Long id);
 
+    @Select("SELECT * FROM problem WHERE id = #{id} FOR SHARE")
+    Problem readForSubmission(Long id);
+
+    @Select("SELECT * FROM problem WHERE id = #{id} FOR UPDATE")
+    Problem lockProblem(Long id);
+
     @Select("<script>SELECT p.* " + SEARCH_FILTER + " ORDER BY p.created_at DESC, p.id DESC LIMIT #{limit} OFFSET #{offset}</script>")
     List<Problem> search(@Param("role") String role,
                          @Param("userId") Long userId,

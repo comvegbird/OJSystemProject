@@ -1,0 +1,1950 @@
+[
+  {
+    "elapsed_s": 2.453,
+    "states": {
+      "PENDING": 60
+    },
+    "queue": {
+      "messages_ready": 0,
+      "messages_unacknowledged": 0,
+      "consumers": 2,
+      "ack": 60,
+      "publish": 60,
+      "redeliver": 0,
+      "deliver_get": 60
+    },
+    "vm_cpu_percent": null,
+    "vm_used_mib": 2670.2,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 34.33,
+    "services": [
+      {
+        "BlockIO": "135MB / 3.55MB",
+        "CPUPerc": "2.07%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.82%",
+        "MemUsage": "530.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.22MB / 1.83MB",
+        "PIDs": "131"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.28%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "40.88MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "284kB / 232kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.35%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.32%",
+        "MemUsage": "24.83MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "6.01kB / 3.88kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.27MB",
+        "CPUPerc": "36.38%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "4.48%",
+        "MemUsage": "348.4MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "64kB / 37.3kB",
+        "PIDs": "51"
+      },
+      {
+        "BlockIO": "105MB / 369MB",
+        "CPUPerc": "2.72%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "501.4MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.14MB / 1.74MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.32MB",
+        "CPUPerc": "1.33%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "121kB / 335kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.28%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.12%",
+        "MemUsage": "9.031MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "138kB / 42.5kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 3.516,
+    "states": {
+      "RUNNING": 2,
+      "PENDING": 56,
+      "AC": 2
+    },
+    "queue": {
+      "messages_ready": 0,
+      "messages_unacknowledged": 0,
+      "consumers": 2,
+      "ack": 60,
+      "publish": 60,
+      "redeliver": 0,
+      "deliver_get": 60
+    },
+    "vm_cpu_percent": 8.02,
+    "vm_used_mib": 2721.7,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 34.99,
+    "services": []
+  },
+  {
+    "elapsed_s": 6.734,
+    "states": {
+      "RUNNING": 2,
+      "PENDING": 56,
+      "AC": 2
+    },
+    "queue": {
+      "messages_ready": 0,
+      "messages_unacknowledged": 0,
+      "consumers": 2,
+      "ack": 62,
+      "publish": 80,
+      "redeliver": 0,
+      "deliver_get": 64
+    },
+    "vm_cpu_percent": 27.58,
+    "vm_used_mib": 2719.3,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 34.96,
+    "services": [
+      {
+        "BlockIO": "135MB / 3.72MB",
+        "CPUPerc": "6.18%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.84%",
+        "MemUsage": "531.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.33MB / 1.93MB",
+        "PIDs": "130"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.62%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "40.89MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "293kB / 239kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.69%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.31%",
+        "MemUsage": "24.23MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "15.2kB / 11.4kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.33MB",
+        "CPUPerc": "0.48%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "67.3kB / 38.9kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 370MB",
+        "CPUPerc": "7.55%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "501.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.2MB / 1.84MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.44MB",
+        "CPUPerc": "0.20%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "138kB / 346kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.30%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.773MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "142kB / 43.3kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 7.781,
+    "states": {
+      "AC": 6,
+      "RUNNING": 2,
+      "PENDING": 52
+    },
+    "queue": {
+      "messages_ready": 0,
+      "messages_unacknowledged": 0,
+      "consumers": 2,
+      "ack": 62,
+      "publish": 80,
+      "redeliver": 0,
+      "deliver_get": 64
+    },
+    "vm_cpu_percent": 8.13,
+    "vm_used_mib": 2797.2,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.96,
+    "services": []
+  },
+  {
+    "elapsed_s": 10.969,
+    "states": {
+      "AC": 6,
+      "RUNNING": 2,
+      "PENDING": 52
+    },
+    "queue": {
+      "messages_ready": 0,
+      "messages_unacknowledged": 0,
+      "consumers": 2,
+      "ack": 62,
+      "publish": 80,
+      "redeliver": 0,
+      "deliver_get": 64
+    },
+    "vm_cpu_percent": 10.75,
+    "vm_used_mib": 2740.0,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.22,
+    "services": [
+      {
+        "BlockIO": "135MB / 3.88MB",
+        "CPUPerc": "8.68%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.85%",
+        "MemUsage": "532.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.45MB / 2.02MB",
+        "PIDs": "129"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.34%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.52%",
+        "MemUsage": "40.15MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "302kB / 247kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.92%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.32%",
+        "MemUsage": "24.97MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "23.5kB / 18.1kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.37MB",
+        "CPUPerc": "0.33%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.43%",
+        "MemUsage": "189.4MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "70.2kB / 39.7kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 372MB",
+        "CPUPerc": "1.76%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.44%",
+        "MemUsage": "501.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.26MB / 1.94MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.54MB",
+        "CPUPerc": "465.14%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "190MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "152kB / 357kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.31%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.10%",
+        "MemUsage": "7.816MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "146kB / 44.4kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 12.047,
+    "states": {
+      "AC": 10,
+      "RUNNING": 2,
+      "PENDING": 48
+    },
+    "queue": {
+      "messages_ready": 33,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 66,
+      "publish": 102,
+      "redeliver": 0,
+      "deliver_get": 68
+    },
+    "vm_cpu_percent": 14.15,
+    "vm_used_mib": 2767.1,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.57,
+    "services": []
+  },
+  {
+    "elapsed_s": 15.25,
+    "states": {
+      "AC": 10,
+      "RUNNING": 2,
+      "PENDING": 48
+    },
+    "queue": {
+      "messages_ready": 33,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 66,
+      "publish": 102,
+      "redeliver": 0,
+      "deliver_get": 68
+    },
+    "vm_cpu_percent": 8.71,
+    "vm_used_mib": 2761.6,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.5,
+    "services": [
+      {
+        "BlockIO": "135MB / 4.04MB",
+        "CPUPerc": "1.66%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.83%",
+        "MemUsage": "531.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.52MB / 2.07MB",
+        "PIDs": "127"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.62%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "40.89MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "311kB / 254kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.77%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.31%",
+        "MemUsage": "24.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "33.6kB / 26.6kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.43MB",
+        "CPUPerc": "0.37%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "71.8kB / 40.1kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 373MB",
+        "CPUPerc": "1.35%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.44%",
+        "MemUsage": "501.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.29MB / 1.99MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.54MB",
+        "CPUPerc": "1.45%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.43%",
+        "MemUsage": "189.3MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "154kB / 366kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.33%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.605MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "150kB / 45.1kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 16.375,
+    "states": {
+      "AC": 14,
+      "PENDING": 44,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 50,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 72,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 74
+    },
+    "vm_cpu_percent": 12.92,
+    "vm_used_mib": 2815.2,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 36.19,
+    "services": []
+  },
+  {
+    "elapsed_s": 19.562,
+    "states": {
+      "AC": 14,
+      "PENDING": 44,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 50,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 72,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 74
+    },
+    "vm_cpu_percent": 14.81,
+    "vm_used_mib": 2752.7,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.39,
+    "services": [
+      {
+        "BlockIO": "135MB / 4.15MB",
+        "CPUPerc": "10.27%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.86%",
+        "MemUsage": "533.9MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.59MB / 2.12MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.47%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "41.23MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "321kB / 262kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.42%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.31%",
+        "MemUsage": "24.25MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "42.8kB / 34.1kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.46MB",
+        "CPUPerc": "58.17%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.46%",
+        "MemUsage": "191.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "76.2kB / 42.1kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 374MB",
+        "CPUPerc": "2.51%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "501.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.32MB / 2.05MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.55MB",
+        "CPUPerc": "1.47%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "155kB / 375kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.28%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.254MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "154kB / 46.2kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 20.609,
+    "states": {
+      "AC": 16,
+      "PENDING": 42,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 44,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 76,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 78
+    },
+    "vm_cpu_percent": 8.84,
+    "vm_used_mib": 2753.1,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.39,
+    "services": []
+  },
+  {
+    "elapsed_s": 23.828,
+    "states": {
+      "AC": 18,
+      "RUNNING": 2,
+      "PENDING": 40
+    },
+    "queue": {
+      "messages_ready": 44,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 76,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 78
+    },
+    "vm_cpu_percent": 7.72,
+    "vm_used_mib": 2758.0,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.45,
+    "services": [
+      {
+        "BlockIO": "135MB / 4.33MB",
+        "CPUPerc": "8.95%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.85%",
+        "MemUsage": "533.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.67MB / 2.18MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.54%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.54%",
+        "MemUsage": "41.62MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "330kB / 269kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "2.45%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.32%",
+        "MemUsage": "25.02MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "52.2kB / 41.8kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.51MB",
+        "CPUPerc": "0.34%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "77.8kB / 42.5kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 382MB",
+        "CPUPerc": "2.78%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "502.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.35MB / 2.11MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.56MB",
+        "CPUPerc": "583.14%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.46%",
+        "MemUsage": "191.2MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "157kB / 383kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.34%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.254MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "158kB / 47.1kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 24.906,
+    "states": {
+      "AC": 20,
+      "PENDING": 38,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 38,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 80,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 82
+    },
+    "vm_cpu_percent": 15.27,
+    "vm_used_mib": 2879.1,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 37.01,
+    "services": []
+  },
+  {
+    "elapsed_s": 28.109,
+    "states": {
+      "AC": 22,
+      "PENDING": 36,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 38,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 80,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 82
+    },
+    "vm_cpu_percent": 8.94,
+    "vm_used_mib": 2742.0,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.25,
+    "services": [
+      {
+        "BlockIO": "135MB / 4.46MB",
+        "CPUPerc": "8.62%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.86%",
+        "MemUsage": "533.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.75MB / 2.24MB",
+        "PIDs": "129"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.19%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "41.14MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "339kB / 277kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "0.92%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.31%",
+        "MemUsage": "24.08MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "56.8kB / 45.6kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.55MB",
+        "CPUPerc": "0.32%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "80.7kB / 44kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 383MB",
+        "CPUPerc": "2.61%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "501.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.39MB / 2.17MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.57MB",
+        "CPUPerc": "148.79%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "3.33%",
+        "MemUsage": "259.2MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "159kB / 393kB",
+        "PIDs": "170"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.25%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.34MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "160kB / 47.5kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 29.156,
+    "states": {
+      "AC": 24,
+      "PENDING": 34,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 38,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 80,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 82
+    },
+    "vm_cpu_percent": 13.93,
+    "vm_used_mib": 2725.7,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.04,
+    "services": []
+  },
+  {
+    "elapsed_s": 32.359,
+    "states": {
+      "AC": 26,
+      "PENDING": 32,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 38,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 84,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 86
+    },
+    "vm_cpu_percent": 7.71,
+    "vm_used_mib": 2773.7,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.66,
+    "services": [
+      {
+        "BlockIO": "135MB / 4.6MB",
+        "CPUPerc": "6.20%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.86%",
+        "MemUsage": "533.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.83MB / 2.3MB",
+        "PIDs": "127"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.30%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "41.61MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "348kB / 285kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "2.32%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.32%",
+        "MemUsage": "24.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "70.6kB / 57kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.58MB",
+        "CPUPerc": "0.58%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.9MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "85kB / 45.2kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 384MB",
+        "CPUPerc": "9.29%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "501.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.42MB / 2.23MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.58MB",
+        "CPUPerc": "0.30%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "161kB / 402kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "4.18%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.391MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "164kB / 48.4kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 33.406,
+    "states": {
+      "AC": 28,
+      "RUNNING": 2,
+      "PENDING": 30
+    },
+    "queue": {
+      "messages_ready": 38,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 84,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 86
+    },
+    "vm_cpu_percent": 8.67,
+    "vm_used_mib": 2751.6,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.37,
+    "services": []
+  },
+  {
+    "elapsed_s": 36.672,
+    "states": {
+      "AC": 30,
+      "PENDING": 28,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 38,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 84,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 86
+    },
+    "vm_cpu_percent": 22.24,
+    "vm_used_mib": 2800.9,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 36.01,
+    "services": [
+      {
+        "BlockIO": "135MB / 4.73MB",
+        "CPUPerc": "4.96%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.85%",
+        "MemUsage": "532.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.89MB / 2.34MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.08%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "41.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "357kB / 291kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.49%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.32%",
+        "MemUsage": "24.55MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "75.2kB / 60.7kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.77MB",
+        "CPUPerc": "52.14%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.45%",
+        "MemUsage": "190.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "86.9kB / 46.4kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 385MB",
+        "CPUPerc": "2.55%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.44%",
+        "MemUsage": "500.9MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.45MB / 2.28MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.59MB",
+        "CPUPerc": "0.31%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "190.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "162kB / 411kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "3.66%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.13%",
+        "MemUsage": "9.969MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "168kB / 49.3kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 37.703,
+    "states": {
+      "AC": 32,
+      "PENDING": 26,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 32,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 90,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 92
+    },
+    "vm_cpu_percent": 10.05,
+    "vm_used_mib": 2769.4,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.6,
+    "services": []
+  },
+  {
+    "elapsed_s": 40.906,
+    "states": {
+      "AC": 34,
+      "PENDING": 24,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 32,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 90,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 92
+    },
+    "vm_cpu_percent": 7.18,
+    "vm_used_mib": 2784.2,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.79,
+    "services": [
+      {
+        "BlockIO": "135MB / 4.87MB",
+        "CPUPerc": "6.72%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.85%",
+        "MemUsage": "533.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "2.97MB / 2.4MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.12%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.52%",
+        "MemUsage": "40.81MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "366kB / 299kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "2.10%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.33%",
+        "MemUsage": "25.35MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "88.1kB / 71.2kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.78MB",
+        "CPUPerc": "0.33%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "89.8kB / 47.2kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 393MB",
+        "CPUPerc": "2.55%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.43%",
+        "MemUsage": "500.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.48MB / 2.34MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.59MB",
+        "CPUPerc": "583.99%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.46%",
+        "MemUsage": "191.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "164kB / 420kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.29%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.527MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "172kB / 50.3kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 41.969,
+    "states": {
+      "AC": 36,
+      "RUNNING": 2,
+      "PENDING": 22
+    },
+    "queue": {
+      "messages_ready": 26,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 94,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 96
+    },
+    "vm_cpu_percent": 14.89,
+    "vm_used_mib": 2756.9,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.44,
+    "services": []
+  },
+  {
+    "elapsed_s": 45.172,
+    "states": {
+      "AC": 38,
+      "PENDING": 20,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 26,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 94,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 96
+    },
+    "vm_cpu_percent": 9.51,
+    "vm_used_mib": 2747.8,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.32,
+    "services": [
+      {
+        "BlockIO": "135MB / 5.03MB",
+        "CPUPerc": "4.57%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.87%",
+        "MemUsage": "534.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "3.04MB / 2.45MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.08%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.54%",
+        "MemUsage": "41.87MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "375kB / 306kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.47%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.31%",
+        "MemUsage": "24.14MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "93.6kB / 75.9kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.84MB",
+        "CPUPerc": "0.44%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.45%",
+        "MemUsage": "190.3MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "92.7kB / 48kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 399MB",
+        "CPUPerc": "2.82%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "501.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.52MB / 2.4MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.6MB",
+        "CPUPerc": "1.57%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.45%",
+        "MemUsage": "190.3MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "166kB / 429kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.28%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.10%",
+        "MemUsage": "8.121MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "176kB / 51.2kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 46.25,
+    "states": {
+      "AC": 40,
+      "PENDING": 18,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 20,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 98,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 100
+    },
+    "vm_cpu_percent": 9.24,
+    "vm_used_mib": 2814.9,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 36.19,
+    "services": []
+  },
+  {
+    "elapsed_s": 49.469,
+    "states": {
+      "AC": 42,
+      "PENDING": 16,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 20,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 98,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 100
+    },
+    "vm_cpu_percent": 24.51,
+    "vm_used_mib": 2906.5,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 37.36,
+    "services": [
+      {
+        "BlockIO": "135MB / 5.16MB",
+        "CPUPerc": "12.67%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.86%",
+        "MemUsage": "534MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "3.12MB / 2.51MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.10%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.54%",
+        "MemUsage": "41.64MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "384kB / 314kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "2.30%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.33%",
+        "MemUsage": "25.86MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "107kB / 86.3kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.87MB",
+        "CPUPerc": "0.35%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "190MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "96kB / 49.6kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 401MB",
+        "CPUPerc": "2.45%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.45%",
+        "MemUsage": "501.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.55MB / 2.46MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.61MB",
+        "CPUPerc": "0.52%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "190.2MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "168kB / 438kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.29%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.18MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "180kB / 52kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 50.516,
+    "states": {
+      "AC": 44,
+      "PENDING": 14,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 20,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 104,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 106
+    },
+    "vm_cpu_percent": 7.86,
+    "vm_used_mib": 2762.8,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.52,
+    "services": []
+  },
+  {
+    "elapsed_s": 53.687,
+    "states": {
+      "AC": 44,
+      "PENDING": 14,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 20,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 104,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 106
+    },
+    "vm_cpu_percent": 7.36,
+    "vm_used_mib": 2776.0,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.69,
+    "services": [
+      {
+        "BlockIO": "135MB / 5.26MB",
+        "CPUPerc": "5.59%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.86%",
+        "MemUsage": "533.5MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "3.16MB / 2.54MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.17%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "40.88MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "390kB / 319kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.09%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.31%",
+        "MemUsage": "24.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "112kB / 91.1kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.93MB",
+        "CPUPerc": "48.52%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.45%",
+        "MemUsage": "190.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "97.4kB / 49.9kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 406MB",
+        "CPUPerc": "0.75%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.43%",
+        "MemUsage": "500.2MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.57MB / 2.49MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.61MB",
+        "CPUPerc": "175.31%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "169kB / 446kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.25%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.10%",
+        "MemUsage": "8.016MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "184kB / 52.9kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 54.734,
+    "states": {
+      "AC": 48,
+      "RUNNING": 2,
+      "PENDING": 10
+    },
+    "queue": {
+      "messages_ready": 20,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 104,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 106
+    },
+    "vm_cpu_percent": 14.93,
+    "vm_used_mib": 2787.2,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.83,
+    "services": []
+  },
+  {
+    "elapsed_s": 57.891,
+    "states": {
+      "AC": 48,
+      "RUNNING": 2,
+      "PENDING": 10
+    },
+    "queue": {
+      "messages_ready": 14,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 108,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 110
+    },
+    "vm_cpu_percent": 8.12,
+    "vm_used_mib": 2789.2,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.86,
+    "services": [
+      {
+        "BlockIO": "135MB / 5.39MB",
+        "CPUPerc": "3.82%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.87%",
+        "MemUsage": "534.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "3.23MB / 2.6MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.34%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.52%",
+        "MemUsage": "40.18MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "399kB / 326kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.28%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.31%",
+        "MemUsage": "24.38MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "121kB / 98.6kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.95MB",
+        "CPUPerc": "0.46%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.45%",
+        "MemUsage": "190.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "102kB / 51.9kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 407MB",
+        "CPUPerc": "7.19%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.46%",
+        "MemUsage": "502.9MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.6MB / 2.56MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.62MB",
+        "CPUPerc": "0.22%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.8MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "171kB / 455kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.28%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.10%",
+        "MemUsage": "7.902MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "188kB / 53.8kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 58.969,
+    "states": {
+      "AC": 52,
+      "PENDING": 6,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 14,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 108,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 110
+    },
+    "vm_cpu_percent": 15.13,
+    "vm_used_mib": 2746.4,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.3,
+    "services": []
+  },
+  {
+    "elapsed_s": 62.156,
+    "states": {
+      "AC": 52,
+      "PENDING": 6,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 14,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 108,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 110
+    },
+    "vm_cpu_percent": 8.14,
+    "vm_used_mib": 2742.7,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.26,
+    "services": [
+      {
+        "BlockIO": "135MB / 5.51MB",
+        "CPUPerc": "8.75%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.89%",
+        "MemUsage": "536.3MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "3.31MB / 2.65MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "1.43%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.53%",
+        "MemUsage": "40.91MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "408kB / 334kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.50%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.32%",
+        "MemUsage": "24.84MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "131kB / 106kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 3.97MB",
+        "CPUPerc": "0.31%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.6MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "105kB / 52.7kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 415MB",
+        "CPUPerc": "2.97%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.44%",
+        "MemUsage": "501.1MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.64MB / 2.61MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.63MB",
+        "CPUPerc": "0.19%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.4MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "173kB / 464kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "3.63%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.469MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "192kB / 54.8kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 63.203,
+    "states": {
+      "AC": 56,
+      "PENDING": 2,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 8,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 112,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 114
+    },
+    "vm_cpu_percent": 8.04,
+    "vm_used_mib": 2741.5,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.24,
+    "services": []
+  },
+  {
+    "elapsed_s": 66.422,
+    "states": {
+      "AC": 56,
+      "PENDING": 2,
+      "RUNNING": 2
+    },
+    "queue": {
+      "messages_ready": 8,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 112,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 114
+    },
+    "vm_cpu_percent": 11.77,
+    "vm_used_mib": 2933.2,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 37.71,
+    "services": [
+      {
+        "BlockIO": "135MB / 5.69MB",
+        "CPUPerc": "1.69%",
+        "Container": "c95e92bd8810df55fec08a245cf7a7a389b75e26ff3af66c6b720e3f86fe40fb",
+        "ID": "c95e92bd8810",
+        "MemPerc": "6.88%",
+        "MemUsage": "535MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-backend-1",
+        "NetIO": "3.39MB / 2.71MB",
+        "PIDs": "126"
+      },
+      {
+        "BlockIO": "26.7MB / 53.2kB",
+        "CPUPerc": "2.25%",
+        "Container": "cf3b3f1553f6619d9fd3138cdc90fda881b0837e468f27e17066f2185bb19ea0",
+        "ID": "cf3b3f1553f6",
+        "MemPerc": "0.52%",
+        "MemUsage": "40.63MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-1",
+        "NetIO": "417kB / 340kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "0B / 53.2kB",
+        "CPUPerc": "1.38%",
+        "Container": "50a296a7d340d322766e9d0ee9b87469b953d5895ec7a51230e3e5d78011a2b0",
+        "ID": "50a296a7d340",
+        "MemPerc": "0.32%",
+        "MemUsage": "24.59MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-judge-worker-2",
+        "NetIO": "140kB / 114kB",
+        "PIDs": "4"
+      },
+      {
+        "BlockIO": "342MB / 4.04MB",
+        "CPUPerc": "0.29%",
+        "Container": "8d316035f1059026cd21ce07206f3b186a517328969f71fb27feb37703eb45f2",
+        "ID": "8d316035f105",
+        "MemPerc": "2.44%",
+        "MemUsage": "189.7MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mongodb-1",
+        "NetIO": "106kB / 53.1kB",
+        "PIDs": "38"
+      },
+      {
+        "BlockIO": "105MB / 416MB",
+        "CPUPerc": "1.17%",
+        "Container": "f3aed1413ef2e9f499532a5f72d006f066893dca140a747f5196b0caf9ff1406",
+        "ID": "f3aed1413ef2",
+        "MemPerc": "6.44%",
+        "MemUsage": "500.9MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-mysql-1",
+        "NetIO": "1.67MB / 2.67MB",
+        "PIDs": "48"
+      },
+      {
+        "BlockIO": "69.9MB / 1.64MB",
+        "CPUPerc": "1.23%",
+        "Container": "cd01a6b9c4a77a943311fc3742ad4d520744b1b6239318b5af1e91fd0cf5c63a",
+        "ID": "cd01a6b9c4a7",
+        "MemPerc": "2.45%",
+        "MemUsage": "190.4MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-rabbitmq-1",
+        "NetIO": "174kB / 473kB",
+        "PIDs": "88"
+      },
+      {
+        "BlockIO": "31.6MB / 0B",
+        "CPUPerc": "0.34%",
+        "Container": "2613f7e68410d465a708e4a403633e3899e877febae403f51b9f2bf561edcf9c",
+        "ID": "2613f7e68410",
+        "MemPerc": "0.11%",
+        "MemUsage": "8.25MiB / 7.597GiB",
+        "Name": "ojw2reliabilityclose1206-redis-1",
+        "NetIO": "195kB / 55.5kB",
+        "PIDs": "6"
+      }
+    ]
+  },
+  {
+    "elapsed_s": 67.437,
+    "states": {
+      "AC": 60
+    },
+    "queue": {
+      "messages_ready": 2,
+      "messages_unacknowledged": 2,
+      "consumers": 2,
+      "ack": 118,
+      "publish": 120,
+      "redeliver": 0,
+      "deliver_get": 120
+    },
+    "vm_cpu_percent": 13.13,
+    "vm_used_mib": 2735.7,
+    "vm_total_mib": 7779.2,
+    "vm_memory_percent": 35.17,
+    "services": []
+  }
+]

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OJ 管理员工作区</title>
+  <link rel="stylesheet" href="/assets/workspace.css">
+  <link rel="stylesheet" href="/assets/staff.css">
+  <link rel="stylesheet" href="/assets/code.css">
+  <script src="/assets/api.js" defer></script>
+  <script src="/assets/code.js" defer></script>
+  <script src="/assets/staff.js" defer></script>
+  <script src="/ui/admin/admin.js" defer></script>
+</head>
+<body data-role="ADMIN">
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/ui/admin/"><span class="brand-mark" aria-hidden="true">OJ</span>管理员工作区</a>
+      <nav id="staff-nav" class="workspace-nav" aria-label="工作区导航" hidden>
+        <a href="#users">用户与权限</a>
+        <a href="#submissions">判题记录</a>
+        <a href="#courses">课程分配</a>
+      </nav>
+      <div id="identity" class="identity" hidden><span id="staff-name"></span><button id="logout" type="button">退出</button></div>
+    </div>
+  </header>
+  <main class="shell page">
+    <section id="staff-login" class="panel login" hidden>
+      <h1>管理员工作区登录</h1>
+      <form id="staff-login-form">
+        <label>用户名<input name="username" autocomplete="username" maxlength="64" required></label>
+        <label>密码<input type="password" name="password" autocomplete="current-password" maxlength="128" required></label>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button class="primary">登录</button>
+      </form>
+      <nav class="role-links" aria-label="角色入口">
+        <a href="/ui/">学生端</a>
+        <a href="/ui/teacher/">教师工作区</a>
+      </nav>
+    </section>
+    <p id="staff-startup" role="status">正在检查登录状态…</p>
+    <div id="staff-workspace" hidden>
+      <p id="staff-notice" role="status" class="notice" hidden></p>
+      <p id="staff-loading" class="empty" role="status" hidden>正在加载…</p>
+      <section id="staff-view" aria-live="polite"></section>
+    </div>
+  </main>
+  <dialog id="staff-dialog" aria-labelledby="dialog-title">
+    <header><h2 id="dialog-title"></h2><button id="dialog-close" type="button" aria-label="关闭弹窗">关闭</button></header>
+    <div id="dialog-body"></div>
+  </dialog>
+</body>
+</html>

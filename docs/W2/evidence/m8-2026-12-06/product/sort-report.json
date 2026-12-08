@@ -1,0 +1,50 @@
+{
+  "state": "READY",
+  "available": true,
+  "analysis": {
+    "hypotheses": [
+      {
+        "summary": "使用冒泡排序，最坏和逆序输入下为 O(n²)，在最多 4200 个整数且要求处理逆序大输入时超时。",
+        "evidenceRefs": [
+          "attempt",
+          "problem"
+        ],
+        "verification": "构造 4200 个逆序整数，比较冒泡排序与内置排序的运行时间；确认冒泡在时限内无法完成。"
+      },
+      {
+        "summary": "实现本身正确，样例通过；问题在算法选择而非边界处理。",
+        "evidenceRefs": [
+          "attempt",
+          "sample-1"
+        ],
+        "verification": "用随机小数据与 sorted 结果对比，验证输出格式和排序正确性。"
+      }
+    ],
+    "practiceFocus": [
+      {
+        "reason": "练习分析不同排序算法在逆序、接近逆序和随机输入下的最坏与平均复杂度，并比较实际运行时间。",
+        "knowledgeRef": "kp-1"
+      }
+    ],
+    "schemaVersion": "1.0",
+    "knowledgeSummaries": [
+      {
+        "summary": "比较排序需关注最坏时间复杂度；冒泡排序为 O(n²)，大规模或逆序输入易超时，应选用 O(n log n) 的排序方法。",
+        "knowledgeRef": "kp-1"
+      }
+    ]
+  },
+  "knowledgeLabels": {
+    "kp-1": "比较排序最坏时间复杂度"
+  },
+  "recommendations": [
+    {
+      "problemId": 14,
+      "title": "按分数排序并以编号处理并列 90c4f",
+      "difficulty": 3,
+      "reason": "该题涉及排序与并列处理，可巩固比较排序复杂度及稳定排序的选择。",
+      "feedback": []
+    }
+  ],
+  "readyAt": "2026-12-06T13:10:27.751"
+}
