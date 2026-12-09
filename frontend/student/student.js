@@ -151,39 +151,166 @@ function assignmentList(assignments, chapters = [], classes = []) {
 }
 
 async function renderCourses(get) {
-  const [courses, classes, assignments] = await Promise.all([get('/courses'), get('/classes'), get('/assignments')]);
-  const cards = courses.map((course) => {
+  const [courses, classes, assignments, recentResult] = await Promise.all([
+    get('/courses'),
+    get('/classes'),
+    get('/assignments'),
+    get('/me/submissions?page=1&pageSize=5').then(
+      (data) => ({data, failed: false}),
+      () => ({data: {items: []}, failed: true})
+    )
+  ]);
+
+  const pendingAssignments = assignments
+    .filter((assignment) => {
+      const progress = assignmentProgress(assignment);
+      return !isClosed(assignment) && progress.completed < progress.total;
+    })
+    .sort((a, b) => {
+      const left = a.deadline ? Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(a.deadline) ? a.deadline : a.deadline + 'Z') : Infinity;
+      const right = b.deadline ? Date.parse(/(?:Z|[+-]\d{2}:\d{2})$/.test(b.deadline) ? b.deadline : b.deadline + 'Z') : Infinity;
+      return left - right;
+    });
+
+  const totals = assignments.reduce((sum, assignment) => {
+    const progress = assignmentProgress(assignment);
+    return {
+      problems: sum.problems + progress.total,
+      completed: sum.completed + progress.completed
+    };
+  }, {problems: 0, completed: 0});
+
+  const metric = (label, value, unit, detail) => element('article', {class: 'dashboard-metric'},
+    element('span', {class: 'dashboard-metric-label'}, label),
+    element('div', {class: 'dashboard-metric-value'},
+      element('strong', {}, value), element('span', {}, unit)),
+    text(detail, 'dashboard-metric-detail'));
+
+  const courseCards = courses.map((course) => {
     const groups = classes.filter((item) => item.courseId === course.id);
     const groupIds = new Set(groups.map(({id}) => id));
     const work = assignments.filter((item) => groupIds.has(item.classId));
-    const {total, completed} = work.reduce((sum, item) => {
-      const progress = assignmentProgress(item);
-      return {total: sum.total + progress.total, completed: sum.completed + progress.completed};
-    }, {total: 0, completed: 0});
-    const due = work.filter((item) => {
-      const progress = assignmentProgress(item);
-      return !isClosed(item) && progress.completed < progress.total;
-    });
-    return element('article', {class: 'panel course-card'},
-      element('div', {class: 'row between'},
-        element('span', {class: 'muted small'}, course.code), badge(groups.map(({name}) => name).join('、'))),
-      element('h2', {class: 'meta'}, link(course.title, route('course/' + course.id))),
-      course.description ? text(course.description, 'muted text') : null,
-      element('div', {class: 'progress-line row between'},
-        element('span', {}, '作业已通过 ' + completed + ' / ' + total + ' 题'),
-        element('span', {class: 'muted small'}, due.length + ' 项待完成')));
+    const progress = work.reduce((sum, item) => {
+      const current = assignmentProgress(item);
+      return {
+        problems: sum.problems + current.total,
+        completed: sum.completed + current.completed
+      };
+    }, {problems: 0, completed: 0});
+    const percent = progress.problems
+      ? Math.round(progress.completed / progress.problems * 100)
+      : 0;
+
+    return element('article', {class: 'dashboard-course-card'},
+      element('div', {class: 'dashboard-course-top'},
+        element('span', {class: 'dashboard-course-code'}, course.code || '课程'),
+        badge(groups.map(({name}) => name).join('、') || '暂未分班')),
+      element('h3', {}, link(course.title, route('course/' + course.id))),
+      course.description ? text(course.description, 'dashboard-course-description') : null,
+      element('div', {class: 'dashboard-course-progress'},
+        element('div', {class: 'row between'},
+          element('span', {}, '作业通过进度'),
+          element('strong', {}, progress.problems ? percent + '%' : '暂无作业')),
+        progress.problems
+          ? element('progress', {max: progress.problems, value: progress.completed, 'aria-label': course.title + '作业通过进度'})
+          : text('教师发布作业后，这里会显示你的学习进度。', 'muted small'),
+        text('已通过 ' + progress.completed + ' / ' + progress.problems + ' 题', 'muted small')),
+      link('进入课程', route('course/' + course.id), 'button'));
   });
+
+  const taskCards = pendingAssignments.slice(0, 6).map((assignment) => {
+    const {total, completed} = assignmentProgress(assignment);
+    const group = classes.find((item) => item.id === assignment.classId);
+    const detail = [
+      group?.name,
+      assignment.deadline ? '截止 ' + formatDate(assignment.deadline) : '无截止时间'
+    ].filter(Boolean).join(' · ');
+    return element('article', {class: 'dashboard-task'},
+      element('div', {class: 'dashboard-task-head'},
+        link(assignment.title, route('assignment/' + assignment.id)),
+        badge(completed ? '进行中' : '待完成', 'wait')),
+      text(detail || '课程作业', 'muted small'),
+      element('div', {class: 'dashboard-task-progress'},
+        element('div', {class: 'row between'},
+          element('span', {}, '已通过 ' + completed + ' / ' + total + ' 题'),
+          element('strong', {}, total ? Math.round(completed / total * 100) + '%' : '—')),
+        total ? element('progress', {max: total, value: completed, 'aria-label': assignment.title + '完成进度'}) : null));
+  });
+
+  const recentItems = recentResult.data.items || [];
+  const recentList = recentItems.length
+    ? element('ul', {class: 'dashboard-submission-list'}, recentItems.map((item) =>
+      element('li', {class: 'dashboard-submission'},
+        element('div', {class: 'dashboard-submission-main'},
+          link(item.problemTitle || ('提交 #' + item.id), route('submission/' + item.id)),
+          text('提交 #' + item.id + ' · ' + formatDate(item.createdAt), 'muted small')),
+        verdictBadge(item.status, true))))
+    : empty(recentResult.failed ? '最近提交暂时无法加载，可前往提交记录查看。' : '还没有提交记录，选择一道题开始练习吧。');
+
+  const userName = state.user?.displayName || state.user?.username || '同学';
+
   return [
-    heading('我的课程', '查看所属班级、课程章节和待完成作业。'),
-    cards.length ? element('div', {class: 'grid section'}, cards) : panel(empty('你还没有加入课程班级。')),
-    element('section', {class: 'panel section'}, element('h2', {}, '待完成作业'),
-      assignmentList(assignments.filter((item) => {
-        const progress = assignmentProgress(item);
-        return !isClosed(item) && progress.completed < progress.total;
-      }), [], classes))
+    element('section', {class: 'dashboard-hero'},
+      element('div', {class: 'dashboard-hero-copy'},
+        text('ALGORITHM DESIGN & ANALYSIS · STUDENT SPACE', 'dashboard-eyebrow'),
+        element('h1', {}, '欢迎回来，' + userName),
+        text('把今天的学习目标拆成一道道题，稳步积累每一次进步。', 'dashboard-hero-description')),
+      element('div', {class: 'dashboard-hero-actions'},
+        link('浏览题库', '#problems', 'button primary'),
+        link('查看错题', '#mistakes', 'button'))),
+
+    element('section', {class: 'dashboard-metrics', 'aria-label': '学习概览'},
+      metric('我的课程', courses.length, '门', '当前可学习的课程'),
+      metric('待完成作业', pendingAssignments.length, '项', '尚未全部通过的开放作业'),
+      metric('作业累计通过', totals.completed, '题', '共 ' + totals.problems + ' 道作业题目')),
+
+    element('div', {class: 'dashboard-layout'},
+      element('div', {class: 'dashboard-main'},
+        element('section', {class: 'dashboard-section'},
+          element('div', {class: 'dashboard-section-heading'},
+            element('div', {},
+              element('h2', {}, '我的课程'),
+              text('从课程和章节进入对应的学习内容。', 'muted small')),
+            courses.length ? badge(courses.length + ' 门课程') : null),
+          courseCards.length
+            ? element('div', {class: 'dashboard-course-grid'}, courseCards)
+            : empty('你还没有加入课程班级。')),
+
+        element('section', {class: 'dashboard-section'},
+          element('div', {class: 'dashboard-section-heading'},
+            element('div', {},
+              element('h2', {}, '最近提交'),
+              text('快速回看最近的代码评测结果。', 'muted small')),
+            link('全部记录', '#records', 'dashboard-section-link')),
+          recentList)),
+
+      element('aside', {class: 'dashboard-aside'},
+        element('section', {class: 'dashboard-section'},
+          element('div', {class: 'dashboard-section-heading'},
+            element('div', {},
+              element('h2', {}, '待完成作业'),
+              text('优先处理临近截止的学习任务。', 'muted small')),
+            pendingAssignments.length ? badge(pendingAssignments.length + ' 项待办', 'wait') : null),
+          taskCards.length
+            ? element('div', {class: 'dashboard-task-list'}, taskCards)
+            : empty('目前没有待完成作业，保持节奏继续练习。'),
+          pendingAssignments.length > 6
+            ? link('查看全部作业', '#assignments', 'dashboard-section-link')
+            : null),
+
+        element('section', {class: 'dashboard-section'},
+          element('div', {class: 'dashboard-section-heading'},
+            element('div', {},
+              element('h2', {}, '快捷入口'),
+              text('常用功能，一步直达。', 'muted small'))),
+          element('div', {class: 'dashboard-quick-links'},
+            link('题库与自主练习', '#problems', 'dashboard-quick-link'),
+            link('课程作业', '#assignments', 'dashboard-quick-link'),
+            link('提交历史', '#records', 'dashboard-quick-link'),
+            link('智能错题本', '#mistakes', 'dashboard-quick-link'))))
+    )
   ];
 }
-
 async function renderCourse(id, get) {
   const [courses, groups, chapters, assignments] = await Promise.all([
     get('/courses'), get('/classes'), get('/courses/' + id + '/chapters'), get('/assignments')
