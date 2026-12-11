@@ -79,4 +79,12 @@ Compose 会把静态文件随 Spring Boot 镜像构建。在 Docker 中更新前
 
 依次验证中间件故障时，先通过 `/api/health` 确认上一个服务已恢复，再暂停下一个。阶段 5 的浏览器日志和截图见 [W2 开发进度](progress.md#阶段-5-浏览器验收)。
 
+编辑器快捷键、复制代码、主题切换和错题本统计由 [verify-student-workspace.py](../../deploy/verify-student-workspace.py) 回归。它在宿主机直接对着本地 Compose 运行，默认目标 `http://127.0.0.1:8080`，需要本机已安装 Playwright 与 Chromium；断言全部对着接口计算，没有错题的账号也能跑。每次运行会真实提交一次代码，请指向开发环境。
+
+```bash
+python deploy/verify-student-workspace.py
+```
+
+在 Compose 网络内运行时设置 `OJ_BROWSER_BASE=http://backend:8080`；设置 `OJ_BROWSER_EVIDENCE` 才会输出截图。
+
 题目页的“优秀题解”入口保留作业上下文。学生可按算法策略或标签筛选列表，查看发布版本的思路、复杂度、参考代码和点评。班级题解在作业截止且教师开放后可见。失败提交详情页提供“打开本题错题复盘”入口，可直接进入该题的 AI 分析与推荐练习。 [参考库接口](reference-solutions-design.md) · [浏览器证据](test-report.md#优秀题解真实验收)

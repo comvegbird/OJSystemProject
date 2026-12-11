@@ -38,4 +38,4 @@ Chrome 对照的 17 个主要页面各采集 2 种宽度。更新后 390 px 的�
 | UI-12 | 三端只有浅色主题和系统字体。 | 色板变量化并新增深色主题，顶栏开关 + 跟随系统；自托管 OFL 字体。 |
 | UI-13 | 学生登录页暴露教师端与管理员端入口。 | 学生登录页移除角色入口，教师端与管理员端保持不变。 |
 
-这些改动在本地 Compose 全栈上用 Playwright + Chromium 回归：学生端 22 项、明暗双主题与三端 29 项，全部通过。回归脚本目前未入库。
+这些改动在本地 Compose 全栈上用 Playwright + Chromium 回归：学生端 22 项、明暗双主题与三端 29 项，全部通过。回归脚本已合并为 [verify-student-workspace.py](../../deploy/verify-student-workspace.py)，断言对着接口计算，不依赖固定数据量。
