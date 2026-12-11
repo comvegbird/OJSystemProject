@@ -92,6 +92,7 @@
 | --- | --- |
 | `GET /api/me/mistakes?state=&verdict=&knowledgePointId=&page=&pageSize=` | 本人错题分页。状态为 `OPEN` 或 `CORRECTED`，错误类型为 WA、TLE、MLE、RE 或 CE。错误类型匹配同题任一历史失败。返回题目、作业范围、有效判定最新提交、失败次数、最近提交时间和知识点。 |
 | `GET /api/me/mistakes/knowledge-points` | 本人当前可见错题的知识点筛选项。 |
+| `GET /api/me/mistakes/stats?days=30` | 本人错题统计聚合，只返回计数、不含代码正文。`totals` 为错题数、待订正、已订正、涉及知识点数、失败提交数和可见提交数；`verdicts` 按失败提交次数给出 WA、TLE、MLE、RE、CE（每次失败提交只归一类，缺失补零）；`timeline` 为最近 `days` 天（1–365，默认 30）按 UTC 日聚合的 AC 与失败提交数，缺失日补零；`knowledgePoints` 按错题数降序给出各知识点的错题数、待订正、已订正和失败次数。`days` 超出范围返回 400。 |
 | `GET /api/me/mistakes/{problemId}?failureId=&page=&pageSize=` | 题目摘要和有效提交分页，含最近及所选失败提交 ID、后续第一条 AC 提交 ID。省略 `failureId` 时使用最新错误。通过本人提交详情读取历史代码。 |
 | `POST /api/me/submissions/{id}/analysis` | 主动申请分析上述失败提交。无请求体。已有同指纹报告或任务直接复用，首次返回 `QUEUED`。 |
 | `GET /api/me/submissions/{id}/analysis` | 读取当前分析状态。READY 返回 `analysis`、`recommendations[]` 和 UTC `readyAt`。 |

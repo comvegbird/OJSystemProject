@@ -1,0 +1,63 @@
+package com.oj.ai;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.oj.ai.MistakeDtos.Stats;
+import com.oj.ai.MistakeDtos.VerdictCount;
+import com.oj.mapper.MistakeMapper;
+import com.oj.service.AuthService.ApiException;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+class MistakeServiceTest {
+    private final MistakeMapper mistakes = mock(MistakeMapper.class);
+    private final MistakeService service = new MistakeService(mistakes, null, null, null, null, null, new ObjectMapper());
+
+    @Test
+    void statsFillMissingVerdictsAndDays() {
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        when(mistakes.failureCounts(7L)).thenReturn(List.of(new MistakeMapper.VerdictRow("WA", 3L)));
+        when(mistakes.dailyCounts(eq(7L), any())).thenReturn(List.of(new MistakeMapper.DayRow(today.toString(), 2L, 1L)));
+        when(mistakes.knowledgeStats(7L)).thenReturn(List.of(new MistakeMapper.KnowledgeRow(4L, "递归", 2L, 1L, 1L, 3L)));
+        when(mistakes.mistakeCount(7L, null, null, null, null)).thenReturn(2L);
+        when(mistakes.mistakeCount(7L, null, "OPEN", null, null)).thenReturn(1L);
+        when(mistakes.mistakeCount(7L, null, "CORRECTED", null, null)).thenReturn(1L);
+        when(mistakes.submissionCount(7L)).thenReturn(5L);
+
+        Stats stats = service.stats(7L, 3);
+
+        assertThat(stats.verdicts()).extracting(VerdictCount::status).containsExactly("WA", "TLE", "MLE", "RE", "CE");
+        assertThat(stats.verdicts()).extracting(VerdictCount::count).containsExactly(3L, 0L, 0L, 0L, 0L);
+        assertThat(stats.timeline()).hasSize(3);
+        assertThat(stats.timeline().getFirst().date()).isEqualTo(today.minusDays(2).toString());
+        assertThat(stats.timeline().getFirst().accepted()).isZero();
+        assertThat(stats.timeline().getLast().date()).isEqualTo(today.toString());
+        assertThat(stats.timeline().getLast().accepted()).isEqualTo(2L);
+        assertThat(stats.timeline().getLast().failed()).isEqualTo(1L);
+        assertThat(stats.totals().mistakes()).isEqualTo(2L);
+        assertThat(stats.totals().open()).isEqualTo(1L);
+        assertThat(stats.totals().corrected()).isEqualTo(1L);
+        assertThat(stats.totals().failures()).isEqualTo(3L);
+        assertThat(stats.totals().submissions()).isEqualTo(5L);
+        assertThat(stats.totals().knowledgePoints()).isEqualTo(1L);
+        assertThat(stats.knowledgePoints().getFirst().open()).isEqualTo(1L);
+        assertThat(stats.knowledgePoints().getFirst().corrected()).isEqualTo(1L);
+    }
+
+    @Test
+    void statsRejectDaysOutsideTheSupportedRange() {
+        assertThatThrownBy(() -> service.stats(7L, 0)).isInstanceOf(ApiException.class);
+        assertThatThrownBy(() -> service.stats(7L, 366)).isInstanceOf(ApiException.class);
+        verifyNoInteractions(mistakes);
+    }
+}

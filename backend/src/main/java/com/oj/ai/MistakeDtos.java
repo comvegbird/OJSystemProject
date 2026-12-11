@@ -26,4 +26,15 @@ public final class MistakeDtos {
 
     public record Analysis(String state, boolean available, String failureCode, JsonNode analysis,
                            JsonNode knowledgeLabels, List<Recommendation> recommendations, LocalDateTime readyAt) {}
+
+    public record Totals(long mistakes, long open, long corrected, long knowledgePoints, long failures, long submissions) {}
+
+    public record VerdictCount(String status, long count) {}
+
+    public record DayCount(String date, long accepted, long failed) {}
+
+    public record KnowledgeStat(Long id, String title, long mistakes, long open, long corrected, long failures) {}
+
+    public record Stats(Totals totals, List<VerdictCount> verdicts, List<DayCount> timeline,
+                        List<KnowledgeStat> knowledgePoints) {}
 }

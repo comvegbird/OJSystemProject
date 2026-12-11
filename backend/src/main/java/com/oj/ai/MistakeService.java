@@ -13,12 +13,17 @@ import com.oj.service.SubmissionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Set;
 
 @Service
 public class MistakeService {
+    private static final List<String> VERDICTS = List.of("WA", "TLE", "MLE", "RE", "CE");
     private final MistakeMapper mistakes;
     private final ProblemMapper problems;
     private final SubmissionService submissions;
@@ -50,6 +55,38 @@ public class MistakeService {
 
     public List<Knowledge> knowledgeFilters(long userId) {
         return mistakes.knowledgeFilters(userId);
+    }
+
+    @Transactional(readOnly = true)
+    public Stats stats(long userId, int days) {
+        if (days < 1 || days > 365) throw new ApiException(400, "统计天数无效");
+        var counts = new LinkedHashMap<String, Long>();
+        VERDICTS.forEach(status -> counts.put(status, 0L));
+        mistakes.failureCounts(userId).forEach(row -> counts.merge(row.status(), row.total(), Long::sum));
+        long failures = counts.values().stream().mapToLong(Long::longValue).sum();
+
+        // Days follow the UTC storage of created_at, so buckets stay aligned with the stored timestamps.
+        LocalDate today = LocalDate.now(ZoneOffset.UTC);
+        LocalDate from = today.minusDays(days - 1L);
+        var byDay = new HashMap<String, long[]>();
+        mistakes.dailyCounts(userId, from.atStartOfDay()).forEach(row -> byDay.put(row.day(),
+                new long[]{row.accepted() == null ? 0 : row.accepted(), row.failed() == null ? 0 : row.failed()}));
+        var timeline = new ArrayList<DayCount>();
+        for (LocalDate day = from; !day.isAfter(today); day = day.plusDays(1)) {
+            long[] row = byDay.getOrDefault(day.toString(), new long[2]);
+            timeline.add(new DayCount(day.toString(), row[0], row[1]));
+        }
+
+        var knowledge = mistakes.knowledgeStats(userId).stream()
+                .map(row -> new KnowledgeStat(row.id(), row.title(), row.mistakes(), row.openCount(),
+                        row.correctedCount(), row.failures()))
+                .toList();
+        return new Stats(new Totals(mistakes.mistakeCount(userId, null, null, null, null),
+                        mistakes.mistakeCount(userId, null, "OPEN", null, null),
+                        mistakes.mistakeCount(userId, null, "CORRECTED", null, null),
+                        knowledge.size(), failures, mistakes.submissionCount(userId)),
+                counts.entrySet().stream().map(entry -> new VerdictCount(entry.getKey(), entry.getValue())).toList(),
+                timeline, knowledge);
     }
 
     @Transactional(readOnly = true)

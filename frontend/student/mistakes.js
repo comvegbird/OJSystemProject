@@ -5,9 +5,106 @@ const MISTAKE_VERDICTS = ['WA', 'TLE', 'MLE', 'RE', 'CE'];
 const ANALYSIS_STATES = {
   NOT_REQUESTED: '未分析', QUEUED: '排队中', RUNNING: '分析中', READY: '已分析', UNAVAILABLE: '暂不可用'
 };
+const STATS_DAYS = 30;
+const CHART_MIN_FAILURES = 3;
+const CHART_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
+const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function mistakeState(value) {
   return badge(MISTAKE_STATES[value], value === 'CORRECTED' ? 'pass' : 'wait');
+}
+
+function statTile(value, label) {
+  return element('div', {class: 'stat'}, element('strong', {}, String(value)), element('span', {}, label));
+}
+
+function mistakesOverview(stats) {
+  const {totals} = stats;
+  const rate = totals.mistakes ? Math.round((totals.corrected / totals.mistakes) * 100) : 0;
+  return panel(element('h2', {}, '学习概览'),
+    element('div', {class: 'stat-row'},
+      statTile(totals.open, '待订正'), statTile(totals.corrected, '已订正'), statTile(rate + '%', '订正率'),
+      statTile(totals.failures, '失败提交'), statTile(totals.knowledgePoints, '涉及知识点')),
+    element('div', {class: 'meter', role: 'img',
+      'aria-label': `订正进度：已订正 ${totals.corrected} 题，待订正 ${totals.open} 题`},
+      element('span', {class: 'meter-fill', style: `width:${rate}%`})),
+    element('p', {class: 'muted small'}, `已订正 ${totals.corrected} 题，待订正 ${totals.open} 题`));
+}
+
+function verdictChart(stats) {
+  const total = stats.totals.failures;
+  const segments = stats.verdicts.map((item, index) => ({...item, color: CHART_COLORS[index]}));
+  let done = 0;
+  const stops = segments.map((segment) => {
+    const start = (done / total) * 100;
+    done += segment.count;
+    return `${segment.color} ${start}% ${(done / total) * 100}%`;
+  }).join(', ');
+  const donut = element('div', {class: 'donut', role: 'img',
+    'aria-label': '失败提交类型分布：' + segments.map((s) => `${STATUS[s.status]} ${s.count} 次`).join('，'),
+    style: `background:conic-gradient(${stops})`}, element('span', {class: 'donut-total'}, String(total)));
+  const legend = element('ul', {class: 'chart-legend'}, segments.map((segment) => element('li', {},
+    element('span', {class: 'swatch', style: `background:${segment.color}`, 'aria-hidden': 'true'}),
+    element('span', {}, segment.status + ' · ' + STATUS[segment.status]),
+    element('span', {class: 'muted'}, `${segment.count} 次 · ${Math.round((segment.count / total) * 100)}%`))));
+  return panel(element('h2', {}, '错题类型'), element('p', {class: 'muted small'}, '按失败提交次数统计'),
+    element('div', {class: 'donut-row'}, donut, legend));
+}
+
+function timelineChart(stats) {
+  const days = stats.timeline;
+  const width = 600;
+  const height = 160;
+  const pad = 8;
+  const max = Math.max(1, ...days.map((day) => Math.max(day.accepted, day.failed)));
+  const stepX = (width - pad * 2) / Math.max(1, days.length - 1);
+  const points = (key) => days
+    .map((day, index) => `${(pad + index * stepX).toFixed(1)},${(height - pad - (day[key] / max) * (height - pad * 2)).toFixed(1)}`)
+    .join(' ');
+  const accepted = days.reduce((sum, day) => sum + day.accepted, 0);
+  const failed = days.reduce((sum, day) => sum + day.failed, 0);
+  const chart = document.createElementNS(SVG_NS, 'svg');
+  chart.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  chart.setAttribute('class', 'line-chart');
+  chart.setAttribute('role', 'img');
+  chart.setAttribute('aria-label', `最近 ${days.length} 天提交：通过 ${accepted} 次，失败 ${failed} 次`);
+  for (const [key, name] of [['accepted', 'accepted'], ['failed', 'failed']]) {
+    const line = document.createElementNS(SVG_NS, 'polyline');
+    line.setAttribute('points', points(key));
+    line.setAttribute('class', 'line ' + name);
+    chart.append(line);
+  }
+  return panel(element('h2', {}, '刷题记录'),
+    element('p', {class: 'muted small'}, `最近 ${days.length} 天（UTC）· 单日最高 ${max} 次`),
+    chart,
+    element('div', {class: 'chart-axis'}, element('span', {}, days[0].date), element('span', {}, days[days.length - 1].date)),
+    element('ul', {class: 'chart-legend'},
+      element('li', {}, element('span', {class: 'swatch', style: 'background:var(--accent)', 'aria-hidden': 'true'}),
+        element('span', {}, '通过'), element('span', {class: 'muted'}, `${accepted} 次`)),
+      element('li', {}, element('span', {class: 'swatch', style: 'background:var(--error)', 'aria-hidden': 'true'}),
+        element('span', {}, '失败'), element('span', {class: 'muted'}, `${failed} 次`))));
+}
+
+function knowledgeChart(stats) {
+  const items = stats.knowledgePoints.slice(0, 8);
+  const max = Math.max(1, ...items.map((item) => item.mistakes));
+  return panel(element('h2', {}, '知识点'),
+    element('p', {class: 'muted small'}, '按错题数排序，点击可按该知识点筛选'),
+    element('ul', {class: 'bars'}, items.map((item) => element('li', {},
+      link(item.title, route('mistakes', {knowledgePointId: item.id}), 'bar-label'),
+      element('span', {class: 'bar-track'},
+        element('span', {class: 'bar-seg open', style: `width:${(item.open / max) * 100}%`}),
+        element('span', {class: 'bar-seg corrected', style: `width:${(item.corrected / max) * 100}%`})),
+      element('span', {class: 'muted small'}, `${item.mistakes} 题 · 待订正 ${item.open}`)))));
+}
+
+function mistakeCharts(stats) {
+  const charts = [];
+  if (stats.totals.failures >= CHART_MIN_FAILURES) charts.push(verdictChart(stats));
+  if (stats.totals.submissions > 0) charts.push(timelineChart(stats));
+  if (stats.knowledgePoints.length) charts.push(knowledgeChart(stats));
+  if (charts.length < 2) return charts;
+  return [element('div', {class: 'grid'}, ...charts.slice(0, 2)), ...charts.slice(2)];
 }
 
 async function renderMistakes(params, get) {
@@ -16,8 +113,10 @@ async function renderMistakes(params, get) {
     if (params.get(key)) values[key] = params.get(key);
   }
   const query = new URLSearchParams({...values, page: positive(params.get('page')) || 1, pageSize: PAGE_SIZE});
-  const [data, knowledge] = await Promise.all([
-    get('/me/mistakes?' + query), get('/me/mistakes/knowledge-points')
+  const [data, knowledge, stats] = await Promise.all([
+    get('/me/mistakes?' + query), get('/me/mistakes/knowledge-points'),
+    // Charts are an extra: the list must still render when the aggregate is unavailable.
+    get('/me/mistakes/stats?days=' + STATS_DAYS).catch(() => null)
   ]);
   const filters = filtersForm('mistakes', [
     field('订正状态', 'state', values.state, [['', '全部'], ...Object.entries(MISTAKE_STATES)]),
@@ -31,7 +130,9 @@ async function renderMistakes(params, get) {
     mistakeState(item.state), item.failedCount,
     item.knowledgePoints.map(({title}) => badge(title)), formatDate(item.lastAttemptAt)
   ]);
-  return [heading('智能错题本'), panel(filters, rows.length
+  return [heading('智能错题本'),
+    ...(stats ? [mistakesOverview(stats), ...mistakeCharts(stats)] : []),
+    panel(filters, rows.length
     ? table(['题目', '订正状态', '错误次数', '知识点', '最近判题'], rows)
     : empty(Object.keys(values).length ? '当前筛选暂无错题。' : '暂无历史错题。'), pagination(data, 'mistakes', values))];
 }
@@ -77,7 +178,7 @@ function mistakeCode(title, submission, diff) {
   return panel(element('h2', {}, title), submission
     ? element('div', {}, element('div', {class: 'row meta'}, verdictBadge(submission.status, true),
       link('提交 #' + submission.id, route('submission/' + submission.id))),
-      diff ? codeDiffBlock(diff, submission.language) : codeBlock(submission.code || '', submission.language))
+      diff ? codeDiffBlock(diff, submission.language) : codeWithCopy(codeBlock(submission.code || '', submission.language)))
     : empty('此错误提交之后暂无 AC 记录。'));
 }
 

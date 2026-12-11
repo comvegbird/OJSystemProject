@@ -240,7 +240,8 @@ async function renderChapter(id, params, get) {
 
 async function renderAssignments(get) {
   const [assignments, classes] = await Promise.all([get('/assignments'), get('/classes')]);
-  const courseIds = [...new Set(classes.map(({courseId}) => courseId))];
+  const classIds = new Set(assignments.map(({classId}) => classId));
+  const courseIds = [...new Set(classes.filter(({id}) => classIds.has(id)).map(({courseId}) => courseId))];
   const chapters = (await Promise.all(courseIds.map((id) => get('/courses/' + id + '/chapters')))).flat();
   return [heading('作业', '查看已发布作业、截止时间和个人完成进度。'), panel(assignmentList(assignments, chapters, classes))];
 }
@@ -354,6 +355,11 @@ function showDiagnostic(target, report, submission) {
     ))) : null));
 }
 
+function reveal(node) {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  node.scrollIntoView({block: 'nearest', behavior: reduced ? 'auto' : 'smooth'});
+}
+
 async function loadDiagnostic(target, submission, signal) {
   for (const wait of [0, 2000, 4000]) {
     if (wait) await delay(wait, signal);
@@ -363,6 +369,7 @@ async function loadDiagnostic(target, submission, signal) {
       if (signal.aborted) return;
       if (report) {
         showDiagnostic(target, report, submission);
+        reveal(target);
         return;
       }
     } catch (error) {
@@ -395,6 +402,9 @@ async function watchSubmission(target, id, signal, initial) {
       feedback.replaceChildren();
       failures = 0;
       if (!ACTIVE.has(submission.status)) {
+        // The verdict grows the panel, so it can fall below the fold even when it was visible at submit time.
+        reveal(target);
+        target.classList.add('settled');
         void loadDiagnostic(diagnostic, submission, signal);
         return;
       }
@@ -441,7 +451,9 @@ async function renderProblem(id, params, get, signal) {
   const alert = element('p', {class: 'notice error', role: 'alert', hidden: ''});
   const result = element('div', {class: 'verdict', role: 'status'}, empty('提交后在这里查看判题状态。'));
   const form = element('form', {class: 'panel'}, element('div', {class: 'row between'},
-    element('h2', {}, '代码编辑器'), badge('Python')), element('label', {for: 'source'}, '源代码'), codeEditor(input, 'python'),
+    element('h2', {}, '代码编辑器'), badge('Python')), element('label', {for: 'source'}, '源代码'),
+    codeEditor(input, 'python'),
+    element('p', {class: 'muted small editor-hint'}, 'Tab 缩进，Shift + Tab 取消缩进，Ctrl + Enter 提交'),
     element('div', {class: 'row between'}, button, saved), alert);
   let busy = false;
   let resultController;
@@ -462,6 +474,12 @@ async function renderProblem(id, params, get, signal) {
     resultController = new AbortController();
     void watchSubmission(result, submissionId, resultController.signal, initial);
   }
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      form.requestSubmit();
+    }
+  });
   const existing = positive(params.get('submission'));
   if (existing) follow(existing);
   refreshButton();
@@ -483,6 +501,7 @@ async function renderProblem(id, params, get, signal) {
       if (signal.aborted) return;
       history.replaceState(null, '', route('problem/' + id, {assignment: assignmentId, back: params.get('back'), submission: created.id}));
       follow(created.id, created);
+      reveal(result);
     } catch (error) {
       if (signal.aborted) return;
       alert.hidden = false;
@@ -566,7 +585,7 @@ async function renderSolution(id, params, get) {
     element('dl', {}, element('dt', {}, '时间复杂度'), element('dd', {}, text(summary.timeComplexity, 'text')),
       element('dt', {}, '空间复杂度'), element('dd', {}, text(summary.spaceComplexity, 'text')))),
     panel(element('div', {class: 'row between'}, element('h2', {}, '参考代码'), badge(detail.language)),
-      codeBlock(detail.referenceCode, detail.language)),
+      codeWithCopy(codeBlock(detail.referenceCode, detail.language))),
     detail.teacherComment ? panel(element('h2', {}, '教师点评'), text(detail.teacherComment, 'text')) : null
   ];
 }
@@ -580,7 +599,8 @@ async function renderRecords(params, get) {
   if (status) query.set('status', status);
   if (problem) query.set('problemId', problem);
   if (assignment) query.set('assignmentId', assignment);
-  const [records, assignments] = await Promise.all([get('/me/submissions?' + query), get('/assignments')]);
+  const records = await get('/me/submissions?' + query);
+  const assignments = records.items.some((item) => item.assignmentId) ? await get('/assignments') : [];
   const rows = records.items.map((item) => [
     link('#' + item.id, route('submission/' + item.id), null), item.problemTitle,
     item.assignmentId ? (item.isPractice ? '课后练习 · ' : '作业 · ') +
@@ -607,10 +627,11 @@ async function renderSubmission(id, get, signal) {
     element('div', {class: 'grid'},
       panel(element('div', {class: 'row between'}, element('h2', {}, '提交代码'),
         link('打开题目', route('problem/' + submission.problemId, {assignment: submission.assignmentId}))),
-      codeBlock(submission.code || '', submission.language)),
+      codeWithCopy(codeBlock(submission.code || '', submission.language))),
       panel(element('h2', {}, '评测结果'), result),
-      failure ? panel(element('details', {}, element('summary', {}, '错题分析准备'),
-        text('本次失败提交 #' + id + ' 可作为错题分析的来源。分析与推荐将在后续迭代开放。'))) : null)
+      failure ? panel(element('h2', {}, '错题分析'),
+        text('本次失败提交 #' + id + ' 已记入智能错题本，可在复盘中查看 AI 分析与推荐练习。', 'muted'),
+        element('div', {class: 'row'}, link('打开本题错题复盘', route('mistake/' + submission.problemId, {attempt: id}), 'button'))) : null)
   ];
 }
 

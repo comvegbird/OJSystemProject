@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="/assets/workspace.css">
   <link rel="stylesheet" href="/ui/student.css">
   <link rel="stylesheet" href="/assets/code.css">
+  <script src="/assets/theme.js"></script>
   <script src="/assets/api.js" defer></script>
   <script src="/assets/code.js" defer></script>
   <script src="/ui/mistakes.js" defer></script>
@@ -23,6 +24,7 @@
         <a href="#records">提交记录</a>
         <a href="#mistakes">智能错题本</a>
       </nav>
+      <button type="button" id="theme-toggle" class="theme-toggle">深色模式</button>
       <div class="identity" id="identity" hidden>
         <span id="user-name"></span>
         <button type="button" id="logout-button" class="button plain">退出</button>
@@ -41,7 +43,6 @@
         <p id="login-error" class="notice error" role="alert" hidden></p>
         <button class="button primary" type="submit">登录</button>
       </form>
-      <p class="row"><a href="/ui/teacher/">教师工作区</a><a href="/ui/admin/">管理员工作区</a></p>
     </section>
     <div id="workspace" tabindex="-1" aria-live="off" hidden></div>
     <p id="startup" class="empty" role="status">正在检查登录状态…</p>

@@ -33,6 +33,11 @@ public class MistakeController {
         return ApiResponse.ok(mistakes.knowledgeFilters(userId(student)));
     }
 
+    @GetMapping("/mistakes/stats")
+    public ApiResponse<Stats> stats(Principal student, @RequestParam(defaultValue = "30") int days) {
+        return ApiResponse.ok(mistakes.stats(userId(student), days));
+    }
+
     @GetMapping("/mistakes/{problemId}")
     public ApiResponse<Detail> detail(Principal student, @PathVariable long problemId,
             @RequestParam(required = false) Long failureId,

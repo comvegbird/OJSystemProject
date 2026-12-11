@@ -29,6 +29,38 @@ function codeBlock(source, language) {
   return block;
 }
 
+const INDENT = '    ';
+
+function replaceRange(input, start, end, text) {
+  const before = input.value;
+  input.setSelectionRange(start, end);
+  // insertText keeps the native undo stack; some engines report success without applying an empty insertion.
+  if (document.execCommand('insertText', false, text) && input.value !== before) return;
+  input.setRangeText(text, start, end, 'end');
+  // setRangeText does not fire input, so highlighting and draft saving would drift.
+  input.dispatchEvent(new Event('input', {bubbles: true}));
+}
+
+function indentSelection(input, outdent) {
+  const {selectionStart, selectionEnd, value} = input;
+  const start = value.lastIndexOf('\n', selectionStart - 1) + 1;
+  if (selectionStart === selectionEnd) {
+    if (!outdent) return replaceRange(input, selectionStart, selectionEnd, INDENT);
+    const lineEnd = value.indexOf('\n', start);
+    const line = value.slice(start, lineEnd === -1 ? value.length : lineEnd);
+    const removed = line.length - line.replace(/^ {1,4}|\t/, '').length;
+    if (!removed) return;
+    replaceRange(input, start, start + removed, '');
+    const caret = Math.max(start, selectionStart - removed);
+    input.setSelectionRange(caret, caret);
+    return;
+  }
+  const lines = value.slice(start, selectionEnd).split('\n');
+  const text = lines.map((line) => outdent ? line.replace(/^ {1,4}|\t/, '') : line ? INDENT + line : line).join('\n');
+  replaceRange(input, start, selectionEnd, text);
+  input.setSelectionRange(start, start + text.length);
+}
+
 function codeEditor(input, language) {
   const wrapper = document.createElement('div');
   wrapper.className = 'code-editor';
@@ -46,9 +78,60 @@ function codeEditor(input, language) {
     syncScroll();
   };
   syncSource();
-  input.addEventListener('input', syncSource);
+  let frame = 0;
+  input.addEventListener('input', () => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      syncSource();
+    });
+  });
   input.addEventListener('scroll', syncScroll, {passive: true});
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      // Tab is captured for indenting, so Escape is the way out for keyboard users.
+      input.blur();
+      return;
+    }
+    if (event.key !== 'Tab' || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    indentSelection(input, event.shiftKey);
+  });
   wrapper.append(preview, input);
+  return wrapper;
+}
+
+async function copyText(source) {
+  if (navigator.clipboard?.writeText) return navigator.clipboard.writeText(source);
+  const area = document.createElement('textarea');
+  area.value = source;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.append(area);
+  area.select();
+  const copied = document.execCommand('copy');
+  area.remove();
+  if (!copied) throw new Error('copy failed');
+}
+
+function codeWithCopy(block, label = '复制代码') {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'code-copy';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'copy-button';
+  button.textContent = label;
+  button.addEventListener('click', async () => {
+    try {
+      await copyText(block.textContent);
+      button.textContent = '已复制';
+    } catch {
+      button.textContent = '复制失败，请手动选择';
+    }
+    setTimeout(() => { button.textContent = label; }, 1600);
+  });
+  wrapper.append(block, button);
   return wrapper;
 }
 

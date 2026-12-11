@@ -36,6 +36,18 @@ public interface MistakeMapper {
             )
             """;
     String STATE = "CASE WHEN r.status = 'AC' THEN 'CORRECTED' ELSE 'OPEN' END";
+    String RANKED = """
+            WITH ranked AS (
+                SELECT s.id, s.problem_id, s.status, s.created_at,
+                       ROW_NUMBER() OVER (PARTITION BY s.problem_id ORDER BY s.created_at DESC, s.id DESC) AS position_no,
+                       SUM(s.status IN
+            """ + FAILURES + """
+                       ) OVER (PARTITION BY s.problem_id) AS failed_count
+                FROM submission s
+                WHERE s.user_id = #{userId} AND s.status IN
+            """ + TERMINAL + """
+            )
+            """;
     String FILTER = """
             FROM ranked r JOIN problem p ON p.id = r.problem_id
             WHERE r.position_no = 1 AND r.failed_count > 0 AND
@@ -56,6 +68,9 @@ public interface MistakeMapper {
                Long failedCount, LocalDateTime lastAttemptAt) {}
     record TimelineEntry(Long id, Long assignmentId, String status, Boolean practice, LocalDateTime createdAt,
                          Integer timeUsedMs, Integer memoryKb, String analysisState) {}
+    record VerdictRow(String status, Long total) {}
+    record DayRow(String day, Long accepted, Long failed) {}
+    record KnowledgeRow(Long id, String title, Long mistakes, Long openCount, Long correctedCount, Long failures) {}
 
     @Select("<script>" + TIMELINE + " SELECT p.id, p.title, " + ASSIGNMENT_ID
             + " AS assignment_id, " + STATE + ", r.id AS latest_attempt_id, r.failed_count, r.created_at " + FILTER
@@ -144,4 +159,31 @@ public interface MistakeMapper {
             ORDER BY s.created_at DESC, s.id DESC LIMIT 10
             """)
     List<TimelineEntry> feedback(long userId, long problemId, Long assignmentId, LocalDateTime readyAt);
+
+    @Select("SELECT s.status, COUNT(*) AS total FROM submission s JOIN problem p ON p.id = s.problem_id"
+            + " WHERE s.user_id = #{userId} AND s.status IN " + FAILURES + " AND " + VISIBLE
+            + " GROUP BY s.status")
+    List<VerdictRow> failureCounts(long userId);
+
+    @Select("SELECT DATE_FORMAT(s.created_at, '%Y-%m-%d') AS day,"
+            + " SUM(s.status = 'AC') AS accepted, SUM(s.status IN " + FAILURES + ") AS failed"
+            + " FROM submission s JOIN problem p ON p.id = s.problem_id"
+            + " WHERE s.user_id = #{userId} AND s.status IN " + TERMINAL + " AND " + VISIBLE
+            + " AND s.created_at >= #{from}"
+            + " GROUP BY DATE_FORMAT(s.created_at, '%Y-%m-%d') ORDER BY day")
+    List<DayRow> dailyCounts(long userId, LocalDateTime from);
+
+    @Select(RANKED + " SELECT kp.id, kp.title, COUNT(*) AS mistakes,"
+            + " SUM(" + STATE + " = 'OPEN') AS openCount, SUM(" + STATE + " = 'CORRECTED') AS correctedCount,"
+            + " SUM(r.failed_count) AS failures"
+            + " FROM ranked r JOIN problem p ON p.id = r.problem_id"
+            + " JOIN problem_knowledge_point pk ON pk.problem_id = p.id"
+            + " JOIN knowledge_point kp ON kp.id = pk.knowledge_point_id"
+            + " WHERE r.position_no = 1 AND r.failed_count > 0 AND " + VISIBLE
+            + " GROUP BY kp.id, kp.title ORDER BY mistakes DESC, failures DESC, kp.id")
+    List<KnowledgeRow> knowledgeStats(long userId);
+
+    @Select("SELECT COUNT(*) FROM submission s JOIN problem p ON p.id = s.problem_id"
+            + " WHERE s.user_id = #{userId} AND s.status IN " + TERMINAL + " AND " + VISIBLE)
+    long submissionCount(long userId);
 }
