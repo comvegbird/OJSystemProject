@@ -167,7 +167,8 @@ def main():
         context.close()
         check_mistake_stats(playwright, browser, 'student1')
         check_mistake_stats(playwright, browser, 'student2')
-        check_workspace(browser, '/ui/', 'student1', ['#courses', '#problems', '#records', '#mistakes'])
+        check_workspace(browser, '/ui/', 'student1',
+                        ['#home', '#courses', '#assignments', '#problems', '#records', '#mistakes'])
         check_workspace(browser, '/ui/teacher/', 'teacher1', ['#courses', '#classes', '#problems', '#assignments'])
         check_workspace(browser, '/ui/admin/', 'admin', ['#users', '#submissions', '#courses'])
         browser.close()
