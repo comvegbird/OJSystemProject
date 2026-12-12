@@ -5,18 +5,14 @@ const MISTAKE_VERDICTS = ['WA', 'TLE', 'MLE', 'RE', 'CE'];
 const ANALYSIS_STATES = {
   NOT_REQUESTED: '未分析', QUEUED: '排队中', RUNNING: '分析中', READY: '已分析', UNAVAILABLE: '暂不可用'
 };
-const STATS_DAYS = 30;
-const CHART_MIN_FAILURES = 3;
+const REVIEW_PERIODS = [7, 30, 90];
+const STATS_DAYS = 2 * Math.max(...REVIEW_PERIODS);
 const CHART_COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)'];
 const SHARE_FORMAT = new Intl.NumberFormat('zh-CN', {style: 'percent', maximumFractionDigits: 1});
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 function mistakeState(value) {
   return badge(MISTAKE_STATES[value], value === 'CORRECTED' ? 'pass' : 'wait');
-}
-
-function statTile(value, label) {
-  return element('div', {class: 'stat'}, element('strong', {}, String(value)), element('span', {}, label));
 }
 
 function mistakesOverview({totals}, rate) {
@@ -68,7 +64,7 @@ function reviewAdvice(totals, topic, values) {
   return element('aside', {class: 'review-advice'},
     element('strong', {}, '复习建议'), element('span', {}, message),
     selected ? link('查看全部错题', '#mistakes') :
-      link('筛选复练题 →', route('mistakes', {state: 'OPEN', knowledgePointId: topic?.id})));
+      link(topic ? '复练这 ' + topic.open + ' 题 →' : '查看待订正题 →', route('mistakes', {state: 'OPEN', knowledgePointId: topic?.id})));
 }
 
 function chartHeading(title, note) {
@@ -79,43 +75,6 @@ function chartSvg(tag, attributes) {
   const node = document.createElementNS(SVG_NS, tag);
   for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
   return node;
-}
-
-function verdictChart(stats) {
-  const total = stats.totals.failures;
-  const ring = chartSvg('svg', {viewBox: '0 0 100 100', 'aria-hidden': true});
-  const value = element('strong', {}, total);
-  const caption = element('span', {}, '失败提交');
-  const legend = element('ul', {class: 'chart-legend'});
-  let offset = 0;
-  for (const {status, count} of stats.verdicts) {
-    const color = CHART_COLORS[MISTAKE_VERDICTS.indexOf(status)];
-    const share = count / total * 100;
-    const percent = SHARE_FORMAT.format(count / total);
-    const row = element('li', {tabindex: 0, 'aria-label': `${status} ${STATUS[status]} ${count} 次，占 ${percent}`},
-      element('span', {class: 'swatch', style: `background:${color}`}),
-      element('span', {}, STATUS[status]), element('span', {class: 'muted'}, count + ' 次'));
-    legend.append(row);
-    const arc = chartSvg('circle', {cx: 50, cy: 50, r: 41, pathLength: 100, stroke: color,
-      'stroke-dasharray': `${share} 100`, 'stroke-dashoffset': -offset});
-    if (count) ring.append(arc);
-    offset += share;
-    function highlight(active) {
-      row.classList.toggle('highlight', active);
-      arc.classList.toggle('highlight', active);
-      value.textContent = active ? percent : total;
-      caption.textContent = active ? status : '失败提交';
-    }
-    for (const target of [row, arc]) {
-      target.addEventListener('pointerenter', () => highlight(true));
-      target.addEventListener('pointerleave', () => highlight(false));
-    }
-    row.addEventListener('focus', () => highlight(true));
-    row.addEventListener('blur', () => highlight(false));
-  }
-  return panel(chartHeading('错题类型', '按失败提交次数'),
-    element('div', {class: 'donut-row'}, element('div', {class: 'donut'}, ring,
-      element('div', {class: 'donut-total', 'aria-hidden': true}, value, caption)), legend));
 }
 
 function timelineChart({timeline: days}) {
@@ -172,43 +131,101 @@ function timelineChart({timeline: days}) {
     showDay(Math.max(0, Math.min(last, next)));
   });
   showDay();
-  return panel(chartHeading('刷题记录', `近 ${days.length} 天 · UTC`), legend, plot,
+  return panel(chartHeading('每日提交趋势', `近 ${days.length} 天 · UTC`), legend, plot,
     element('div', {class: 'chart-axis'}, days[0].date.slice(5), element('span', {}, days[last].date.slice(5))));
 }
 
-function knowledgeChart(stats) {
-  const items = stats.knowledgePoints.slice(0, 8);
-  const max = Math.max(1, ...items.map(item => item.mistakes));
-  const key = element('span', {class: 'knowledge-key'},
-    element('i', {class: 'swatch open'}), '待订正',
-    element('i', {class: 'swatch corrected'}), '已订正');
-  return panel(chartHeading('知识点', key),
-    element('ul', {class: 'bars'}, items.map(item => {
-      const detail = `${item.title} · ${item.mistakes} 题，待订正 ${item.open} 题，已订正 ${item.corrected} 题`;
-      return element('li', {}, element('a', {href: route('mistakes', {knowledgePointId: item.id}),
-        title: detail + '，点击筛选', 'aria-label': detail + '，点击筛选'},
-        element('span', {class: 'bar-label'}, item.title),
-        element('span', {class: 'bar-track'},
-          element('span', {class: 'bar-seg open', style: `width:${item.open / max * 100}%`}),
-          element('span', {class: 'bar-seg corrected', style: `width:${item.corrected / max * 100}%`})),
-        element('span', {}, item.mistakes + ' 题')));
-    })));
+function practiceMetrics(days) {
+  let total = 0, passed = 0, active = 0, run = 0, longest = 0;
+  for (const {accepted, failed} of days) {
+    passed += accepted;
+    total += accepted + failed;
+    if (accepted + failed) {
+      active++;
+      longest = Math.max(longest, ++run);
+    } else run = 0;
+  }
+  return {total, active, longest, rate: total ? passed / total : null};
 }
 
-function mistakeSummary(stats, values) {
+function periodMetrics(timeline, size) {
+  const current = practiceMetrics(timeline.slice(-size));
+  const previous = practiceMetrics(timeline.slice(-size * 2, -size));
+  function tile(label, key, unit) {
+    const format = value => value == null ? '—' : key === 'rate' ? SHARE_FORMAT.format(value) : value + unit;
+    return element('div', {class: 'stat'}, element('span', {}, label),
+      element('strong', {}, format(current[key])),
+      element('small', {}, '前 ' + size + ' 天  ' + format(previous[key])));
+  }
+  return element('div', {class: 'stat-row'},
+    tile('有效提交', 'total', ' 次'), tile('活跃天数', 'active', ' 天'),
+    tile('提交通过率', 'rate'), tile('最长连续练习', 'longest', ' 天'));
+}
+
+function revisitQueue(open, get) {
+  const list = element('div', {class: 'revisit-list', role: 'status'});
+  const view = panel(chartHeading('最久未练的错题', '全部待订正 · 最多 3 题'), list);
+  if (!open) list.append(empty('所有错题都已订正。'));
+  async function load() {
+    list.replaceChildren(text('正在读取待订正题目…', 'muted small'));
+    try {
+      // The API sorts by last attempt descending. Only the tail is needed.
+      const page = Math.ceil(open / 3);
+      const fetchPage = n => get('/me/mistakes?state=OPEN&pageSize=3&page=' + n);
+      const tail = await fetchPage(page);
+      const items = tail.items.slice().reverse();
+      if (items.length < 3 && page > 1) items.push(...(await fetchPage(page - 1)).items.slice().reverse());
+      list.replaceChildren(...items.slice(0, 3).map(item => {
+        const date = item.lastAttemptAt.slice(0, 10);
+        return element('a', {href: route('mistake/' + item.problemId)},
+          element('div', {}, element('strong', {}, item.title),
+            element('small', {}, '上次提交 ' + date + ' · 累计答错 ' + item.failedCount + ' 次')),
+          element('span', {}, '去复盘 →'));
+      }));
+      if (!items.length) list.append(empty('暂无待订正题目。'));
+    } catch {
+      list.replaceChildren(action('加载失败，点击重试', load));
+    }
+  }
+  return {view, load: open ? load : null};
+}
+
+function practiceDetails(stats, get) {
+  const switcher = element('div', {class: 'period-switch', role: 'group', 'aria-label': '统计周期'});
+  const metrics = element('div', {'aria-live': 'polite'});
+  const trend = element('div', {class: 'practice-trend'});
+  const queue = revisitQueue(stats.totals.open, get);
+  const details = element('details', {class: 'mistake-details'},
+    element('summary', {}, '详细统计'),
+    element('header', {class: 'practice-header'}, element('h2', {}, '练习表现'),
+      element('span', {}, '全部练习 · 按 UTC 自然日统计'), switcher),
+    metrics, element('div', {class: 'mistake-charts'}, trend, queue.view));
+  function select(size) {
+    for (const button of switcher.children) button.setAttribute('aria-pressed', String(Number(button.value) === size));
+    const days = stats.timeline.slice(-size);
+    metrics.replaceChildren(periodMetrics(stats.timeline, size));
+    trend.replaceChildren(days.some(day => day.accepted + day.failed) ? timelineChart({timeline: days}) :
+      panel(chartHeading('每日提交趋势', '近 ' + size + ' 天'), empty('这段时间暂无有效提交。')));
+  }
+  for (const size of REVIEW_PERIODS) {
+    const button = action('近 ' + size + ' 天', () => select(size), 'period-option');
+    button.value = size;
+    switcher.append(button);
+  }
+  select(30);
+  if (queue.load) details.addEventListener('toggle', function onOpen() {
+    if (!details.open) return;
+    details.removeEventListener('toggle', onOpen);
+    void queue.load();
+  });
+  return details;
+}
+
+function mistakeSummary(stats, values, get) {
   const {totals} = stats;
   const rate = totals.mistakes ? Math.round(totals.corrected / totals.mistakes * 100) : 0;
   const topics = stats.knowledgePoints.filter(item => item.open > 0).sort((a, b) => b.open - a.open);
-  const charts = [];
-  if (totals.failures >= CHART_MIN_FAILURES) charts.push(verdictChart(stats));
-  if (stats.timeline.length && totals.submissions > 0) charts.push(timelineChart(stats));
-  if (stats.knowledgePoints.length) charts.push(knowledgeChart(stats));
-  const details = element('details', {class: 'mistake-details'},
-    element('summary', {}, '详细统计'),
-    element('div', {class: 'stat-row'},
-      statTile(totals.open, '待订正'), statTile(totals.corrected, '已订正'), statTile(rate + '%', '订正率'),
-      statTile(totals.failures, '失败提交'), statTile(totals.knowledgePoints, '涉及知识点')),
-    element('div', {class: 'mistake-charts'}, charts));
+  const details = practiceDetails(stats, get);
   return element('div', {class: 'mistake-summary'},
     heading('智能错题本'),
     element('div', {class: 'review-card'},
@@ -253,18 +270,21 @@ async function renderMistakes(params, get) {
     // Charts are an extra: the list must still render when the aggregate is unavailable.
     get('/me/mistakes/stats?days=' + STATS_DAYS).catch(() => null)
   ]);
+  // Keep knowledge-point IDs and source labels intact on the server.
+  const displayTopic = point => ({...point, title: point.title.replace(/^【演示】\s*/, '')});
+  if (stats) stats.knowledgePoints = stats.knowledgePoints.map(displayTopic);
   const rows = data.items.map((item) => [
     [link(item.title, route('mistake/' + item.problemId)),
       element('span', {class: 'review-mobile-meta'},
-        [`错误 ${item.failedCount} 次`, ...item.knowledgePoints.map(point => point.title)].join(' · '))],
+        [`错误 ${item.failedCount} 次`, ...item.knowledgePoints.map(point => displayTopic(point).title)].join(' · '))],
     mistakeState(item.state), item.failedCount,
-    element('div', {class: 'review-tags'}, item.knowledgePoints.map(({title}) => badge(title))),
+    element('div', {class: 'review-tags'}, item.knowledgePoints.map(point => badge(displayTopic(point).title))),
     formatDate(item.lastAttemptAt),
     link(item.state === 'OPEN' ? '去订正 →' : '查看详情', route('mistake/' + item.problemId))
   ]);
-  return [stats ? mistakeSummary(stats, values) : heading('智能错题本'),
+  return [stats ? mistakeSummary(stats, values, get) : heading('智能错题本'),
     element('section', {class: 'panel review-list', 'aria-label': '错题列表'},
-      mistakeToolbar(values, knowledge, stats?.totals),
+      mistakeToolbar(values, knowledge.map(displayTopic), stats?.totals),
       rows.length ? table(['题目', '订正状态', '错误次数', '知识点', '最近判题', '操作'], rows)
         : empty(Object.keys(values).length ? '当前筛选暂无错题。' : '暂无历史错题。'),
       pagination(data, 'mistakes', values))];

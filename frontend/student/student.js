@@ -195,13 +195,21 @@ function learningActivity(days) {
     return cell;
   });
   grid.append(...cells);
+  const months = element('div', {class: 'activity-months', 'aria-hidden': true,
+    style: 'grid-template-columns:repeat(' + weeks + ',1fr)'});
+  days.forEach((day, index) => {
+    const column = Math.floor((index + first) / 7) + 1;
+    if (day.date.endsWith('-01') && column < weeks) {
+      months.append(element('span', {style: 'grid-column:' + column}, Number(day.date.slice(5, 7)) + '月'));
+    }
+  });
   const reset = () => { caption.textContent = summary; };
   grid.addEventListener('pointerleave', reset);
   grid.addEventListener('focusout', reset);
   return element('section', {class: 'dashboard-section activity'},
     element('div', {class: 'dashboard-section-heading'}, element('h2', {}, '学习活跃度'),
       element('span', {class: 'muted'}, `近 ${days.length} 天 · UTC`)),
-    grid, element('div', {class: 'activity-footer'}, caption,
+    months, grid, element('div', {class: 'activity-footer'}, caption,
       element('div', {class: 'activity-scale', 'aria-hidden': true}, '少',
         [0, 1, 2, 3, 4].map(n => element('i', {class: 'heat-' + n})), '多')));
 }
@@ -265,12 +273,7 @@ function nextExercise(assignment) {
   const problem = attempted || remaining[0];
   if (!problem) return null;
   const href = route('problem/' + problem.id, {assignment: assignment.id});
-  return element('section', {class: 'dashboard-section next-exercise'},
-    element('div', {class: 'dashboard-section-heading'},
-      element('h2', {}, '继续学习'), badge(attempted ? '本次作业已尝试' : '本次作业未提交')),
-    element('h3', {}, link(problem.title, href)),
-    text(assignment.title, 'muted small'),
-    link(attempted ? '继续答题 →' : '开始答题 →', href, 'dashboard-section-link'));
+  return {problem, attempted, href};
 }
 
 async function renderHome(get) {
@@ -325,7 +328,7 @@ async function renderHome(get) {
           element('span', {}, '已通过 ' + completed + ' / ' + total + ' 题'),
           element('strong', {}, total ? Math.round(completed / total * 100) + '%' : '—')),
         total ? element('progress', {max: total, value: completed, 'aria-label': assignment.title + '完成进度'}) : null),
-      link(completed ? '继续作业 →' : '开始作业 →', route('assignment/' + assignment.id), 'dashboard-task-action button primary'));
+      link('查看作业 →', route('assignment/' + assignment.id), 'dashboard-task-action button'));
   });
 
   const recentItems = recentResult.data.items || [];
@@ -366,9 +369,10 @@ async function renderHome(get) {
       link('查看错题本 →', '#mistakes', 'dashboard-section-link')));
 
   const next = pendingAssignments[0];
+  const exercise = nextExercise(next);
   const layout = element('div', {class: 'dashboard-layout'},
     element('div', {class: 'dashboard-main'}, taskSection, recentSection),
-    element('aside', {class: 'dashboard-aside'}, nextExercise(next),
+    element('aside', {class: 'dashboard-aside'},
       learningActivity(activity?.timeline), reviewSection));
 
   const hour = new Date().getHours();
@@ -376,14 +380,15 @@ async function renderHome(get) {
   const reminder = next ? `还有 ${pendingAssignments.length} 项作业待完成，先从「${next.title}」开始吧。`
     : openMistakes.total ? `目前没有待完成的作业，还有 ${openMistakes.total} 道错题可以复练。` : '今天没有待完成的作业，去题库挑战一道新题吧。';
   const tile = (label, value, unit, icon, href) => element('a', {class: 'dashboard-metric', href},
-    element('span', {class: 'metric-icon metric-icon-' + icon, 'aria-hidden': true}),
+    element('span', {class: 'metric-icon metric-icon-' + icon, 'aria-hidden': true,
+      style: icon === 'check' && unit ? '--rate:' + value + '%' : null}),
     element('div', {}, element('span', {class: 'dashboard-metric-label'}, label),
       element('div', {class: 'dashboard-metric-value'}, element('strong', {}, value), element('span', {}, unit))));
   return [element('div', {class: 'study-home'},
     element('section', {class: 'home-welcome'},
       element('div', {}, element('h1', {}, greeting + '，' + userName), text(reminder, 'muted'),
         element('div', {class: 'row'},
-          next ? link('查看作业 →', '#assignments', 'button primary') :
+          exercise ? link((exercise.attempted ? '继续答题 · ' : '开始答题 · ') + exercise.problem.title + ' →', exercise.href, 'button primary') :
             link('查看错题', '#mistakes', 'button'),
           link('自由练习', '#problems', next ? 'button' : 'button primary'))),
       element('img', {src: '/ui/home-algorithms.png', alt: ''})),
@@ -481,14 +486,23 @@ async function renderAssignment(id, get) {
   ];
 }
 
-function problemTable(problems, back) {
+function problemTable(problems, back, progress, filters) {
   if (!problems.length) return empty('没有符合条件的题目。');
-  return table(['题号', '题目', '难度', '标签'], problems.map((problem) => [
-    '#' + problem.id,
-    link(problem.title, route('problem/' + problem.id, {back})),
-    badge(DIFFICULTY[problem.difficulty] || '—', 'difficulty difficulty-' + problem.difficulty),
-    element('div', {class: 'row'}, problem.tags.map((tag) => badge(tag)))
-  ]));
+  const headers = ['题号', '题目', '难度', '标签'];
+  if (progress) headers.unshift('进度');
+  return table(headers, problems.map(problem => {
+    const status = progress?.get(problem.id);
+    const row = [
+      '#' + problem.id,
+      link(problem.title, route('problem/' + problem.id, {back})),
+      badge(DIFFICULTY[problem.difficulty] || '—', 'difficulty difficulty-' + problem.difficulty),
+      element('div', {class: 'row'}, problem.tags.map(tag => filters ?
+        link(tag, route('problems', {...filters, tag}), 'badge topic') : badge(tag)))
+    ];
+    if (progress) row.unshift(status === 'AC' ? badge('✓ 已通过', 'pass') :
+      status ? badge('已尝试', 'wait') : element('span', {class: 'muted small'}, progress.partial ? '无近期记录' : '未尝试'));
+    return row;
+  }));
 }
 
 async function renderProblems(params, get) {
@@ -496,27 +510,66 @@ async function renderProblems(params, get) {
   const filters = {keyword: params.get('keyword') || '', difficulty: params.get('difficulty') || '', tag: params.get('tag') || ''};
   const query = new URLSearchParams({page, pageSize: PAGE_SIZE});
   for (const [name, value] of Object.entries(filters)) if (value) query.set(name, value);
-  const problems = await get('/problems?' + query);
-  return [
-    heading('题库', '选择题目进行自主练习。'),
-    panel(filtersForm('problems', [
-      field('关键词', 'keyword', filters.keyword, null, {wide: true}),
-      field('难度', 'difficulty', filters.difficulty, [['', '全部难度'], ...Object.entries(DIFFICULTY)]),
-      field('标签', 'tag', filters.tag, null)
-    ]), problemTable(problems.items, route('problems', {...filters, page})), pagination(problems, 'problems', filters))
-  ];
+  const [problems, history] = await Promise.all([
+    get('/problems?' + query), get('/me/submissions?page=1&pageSize=100').catch(() => null)
+  ]);
+  const progress = history ? new Map() : null;
+  if (history) {
+    progress.partial = history.total > history.items.length;
+    for (const item of history.items) {
+      if (progress.get(item.problemId) !== 'AC') progress.set(item.problemId, item.status);
+    }
+  }
+  const form = filtersForm('problems', [
+    field('关键词', 'keyword', filters.keyword, null, {wide: true}),
+    field('难度', 'difficulty', filters.difficulty, [['', '全部难度'], ...Object.entries(DIFFICULTY)]),
+    field('标签', 'tag', filters.tag, null)
+  ]);
+  form.elements.keyword.placeholder = '搜索题目名称或描述    /';
+  form.elements.tag.placeholder = '例如 动态规划';
+  form.querySelector('[type=submit]').classList.add('primary');
+  const list = element('div');
+  const tabs = element('div', {class: 'bank-tabs'});
+  const back = route('problems', {...filters, page});
+  const groups = [['本页全部', () => true], ['已通过', p => progress.get(p.id) === 'AC'],
+    ['已尝试', p => progress.has(p.id) && progress.get(p.id) !== 'AC'],
+    [progress?.partial ? '无近期记录' : '未尝试', p => !progress.has(p.id)]];
+  if (progress) {
+    for (const [label, match] of groups) {
+      const items = problems.items.filter(match);
+      const tab = action(label + '  ' + items.length, () => {
+        for (const other of tabs.children) other.setAttribute('aria-pressed', String(other === tab));
+        list.replaceChildren(problemTable(items, back, progress, filters));
+      }, 'bank-tab');
+      tabs.append(tab);
+    }
+    tabs.firstChild.click();
+  } else list.append(problemTable(problems.items, back, null, filters));
+  const content = panel(form, tabs, list, pagination(problems, 'problems', filters));
+  content.classList.add('bank');
+  return [heading('题库练习', '共 ' + problems.total + ' 道题 · ' + (progress ?
+    (progress.partial ? '进度仅统计最近 100 次提交' : '进度包含作业和自主练习') : '个人进度暂不可用')), content];
 }
 
 function problemStatement(problem) {
   const samples = problem.samples || [];
-  const sections = samples.map((sample) => element('details', {open: ''},
+  const sections = samples.map(sample => element('details', {open: ''},
     element('summary', {}, '样例 ' + sample.caseNo),
     element('div', {class: 'samples'},
-      element('div', {}, text('输入', 'muted small'), element('pre', {}, sample.input)),
-      element('div', {}, text('输出', 'muted small'), element('pre', {}, sample.output))),
-    sample.explanation ? text(sample.explanation, 'muted text') : null));
-  return panel(element('h2', {}, '题目描述'), text(problem.statement, 'text'),
+      element('div', {}, text('输入', 'muted small'), codeWithCopy(element('pre', {}, sample.input), '复制')),
+      element('div', {}, text('输出', 'muted small'), codeWithCopy(element('pre', {}, sample.output), '复制'))),
+    sample.explanation && sample.explanation !== '公开样例' ? text(sample.explanation, 'muted text') : null));
+  const statement = problem.statement.replace(/^【算法课程题库 v1\/[\w-]+】\s*/, '');
+  const parts = statement.split(/^(输入(?:格式)?|输出(?:格式)?|(?:数据)?范围)[：:]/m);
+  const body = [text(parts[0].trim(), 'text')];
+  for (let i = 1; i < parts.length; i += 2) {
+    body.push(element('h3', {}, parts[i]), text(parts[i + 1].trim(), 'text'));
+  }
+  const view = panel(element('h2', {}, '题目描述'), ...body,
     element('h3', {}, '公开样例'), sections.length ? sections : empty('暂无公开样例。'));
+  view.classList.add('statement');
+  view.tabIndex = 0;
+  return view;
 }
 
 function delay(ms, signal) {
@@ -616,6 +669,7 @@ async function watchSubmission(target, id, signal, initial) {
         // The verdict grows the panel, so it can fall below the fold even when it was visible at submit time.
         reveal(target);
         target.classList.add('settled');
+        target.classList.toggle('accepted', submission.status === 'AC');
         void loadDiagnostic(diagnostic, submission, signal);
         return;
       }
@@ -651,21 +705,31 @@ async function renderProblem(id, params, get, signal) {
     required: '', placeholder: '在这里输入 Python 代码'});
   const saved = element('span', {class: 'muted small', role: 'status'});
   try { input.value = localStorage.getItem(key) || ''; } catch { saved.textContent = '此浏览器无法读取本地草稿。'; }
-  input.addEventListener('input', () => {
+  function saveDraft() {
     try {
       if (input.value) localStorage.setItem(key, input.value);
       else localStorage.removeItem(key);
       saved.textContent = input.value ? '草稿已保存在此浏览器' : '';
     } catch { saved.textContent = '本地草稿保存失败，请在离开前复制代码。'; }
-  });
+  }
+  input.addEventListener('input', saveDraft);
   const button = element('button', {type: 'submit', class: 'button primary'}, '提交代码');
   const alert = element('p', {class: 'notice error', role: 'alert', hidden: ''});
   const result = element('div', {class: 'verdict', role: 'status'}, empty('提交后在这里查看判题状态。'));
-  const form = element('form', {class: 'panel'}, element('div', {class: 'row between'},
-    element('h2', {}, '代码编辑器'), badge('Python')), element('label', {for: 'source'}, '源代码'),
-    codeEditor(input, 'python'),
-    element('p', {class: 'muted small editor-hint'}, 'Tab 缩进，Shift + Tab 取消缩进，Ctrl + Enter 提交'),
-    element('div', {class: 'row between'}, button, saved), alert);
+  const form = element('form', {class: 'panel coding'});
+  const focusButton = action('专注编码', () => {
+    const focused = form.closest('.workspace-grid').classList.toggle('focus-code');
+    focusButton.textContent = focused ? '显示题面' : '专注编码';
+    focusButton.setAttribute('aria-pressed', String(focused));
+  }, 'button focus-button');
+  const toolbar = element('div', {class: 'row between studio-toolbar'},
+    element('h2', {}, 'Python', element('span', {class: 'muted small'}, '  /  main.py')),
+    element('div', {class: 'row'}, saved, focusButton, button));
+  input.setAttribute('aria-label', 'Python 源代码');
+  form.append(toolbar, studioEditor(input, form, signal, saveDraft),
+    element('p', {class: 'muted small editor-hint'}, 'Tab 缩进   ·   Shift + Tab 取消缩进   ·   Ctrl + Enter 提交'), alert);
+  const output = element('details', {class: 'panel output'},
+    element('summary', {}, '评测结果'), result);
   let busy = false;
   let resultController;
   if (state.submitting) state.submitting.finally(() => { if (!signal.aborted) refreshButton(); });
@@ -681,6 +745,8 @@ async function renderProblem(id, params, get, signal) {
   const tick = setInterval(refreshButton, 1000);
   signal.addEventListener('abort', () => { clearInterval(tick); resultController?.abort(); }, {once: true});
   function follow(submissionId, initial) {
+    output.open = true;
+    result.classList.remove('accepted');
     resultController?.abort();
     resultController = new AbortController();
     void watchSubmission(result, submissionId, resultController.signal, initial);
@@ -697,7 +763,18 @@ async function renderProblem(id, params, get, signal) {
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     refreshButton();
-    if (button.disabled || !input.value.trim()) return;
+    if (button.disabled) return;
+    if (!input.value.trim()) {
+      alert.hidden = false;
+      alert.className = 'notice error';
+      alert.textContent = '请先输入 Python 代码。';
+      return;
+    }
+    if (input.value.length > 200000) {
+      alert.hidden = false;
+      alert.textContent = '代码超过 200000 个字符，请精简后提交。';
+      return;
+    }
     alert.hidden = true;
     busy = true;
     const request = api('/submissions', {method: 'POST', json: {
@@ -735,14 +812,14 @@ async function renderProblem(id, params, get, signal) {
   const title = heading(problem.title, null, returnPath, fromMistake ? '返回错题复盘' : assignment ? '返回作业' : '返回题目列表');
   title.append(element('div', {class: 'row meta'},
     badge('#' + problem.id), badge(assignment ? '作业 · ' + assignment.title : '自主练习'),
-    badge(DIFFICULTY[problem.difficulty] || '难度未知'), badge(problem.timeLimitMs + ' ms'),
+    badge(DIFFICULTY[problem.difficulty] || '难度未知', 'difficulty difficulty-' + problem.difficulty), badge(problem.timeLimitMs + ' ms'),
     badge(problem.memoryLimitKb + ' KB'), link('本题提交记录', route('records', {problem: id, assignment: assignmentId})),
     !assignment || problem.visibility === 'class'
       ? link('优秀题解', route('solutions/' + id, {assignment: assignmentId})) : null));
   return [title,
     closed ? text('作业已截止，后续提交记录为课后练习。', 'notice wait') : null,
-    element('div', {class: 'grid workspace-grid'}, problemStatement(problem),
-      element('div', {class: 'problem-side'}, form, panel(element('h2', {}, '评测结果'), result)))];
+    element('div', {class: 'grid workspace-grid'}, problemStatement(problem), splitGrip(),
+      element('div', {class: 'problem-side'}, form, output))];
 }
 
 const SOLUTION_KINDS = {TEACHING_COMPARISON: '教学参考', ACCEPTED_REFERENCE: '通过型参考'};

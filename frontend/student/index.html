@@ -8,10 +8,12 @@
   <link rel="stylesheet" href="/ui/student.css">
   <link rel="stylesheet" href="/ui/home.css">
   <link rel="stylesheet" href="/assets/code.css">
+  <link rel="stylesheet" href="/ui/studio.css">
   <script src="/assets/theme.js"></script>
   <script src="/assets/api.js" defer></script>
   <script src="/assets/code.js" defer></script>
   <script src="/ui/mistakes.js" defer></script>
+  <script src="/ui/studio.js" defer></script>
   <script src="/ui/student.js" defer></script>
 </head>
 <body>
@@ -28,7 +30,9 @@
         <span class="nav-group-label">智能学习</span>
         <a href="#mistakes" data-icon="✦">智能错题本</a>
       </nav>
+      <button type="button" id="quick-open" hidden>快速前往 <kbd>Ctrl K</kbd></button>
       <button type="button" id="theme-toggle" class="theme-toggle">深色模式</button>
+      <button type="button" id="fold-nav" hidden>收起导航</button>
       <div class="identity" id="identity" hidden>
         <span id="user-name"></span>
         <button type="button" id="logout-button" class="button plain">退出</button>
