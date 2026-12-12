@@ -75,7 +75,7 @@ function route(path, values = {}) {
 }
 
 function parseRoute() {
-  const [path = 'courses', search = ''] = (location.hash.slice(1) || 'courses').split('?');
+  const [path = 'courses', search = ''] = (location.hash.slice(1) || 'home').split('?');
   return {path, params: new URLSearchParams(search)};
 }
 
@@ -109,8 +109,19 @@ function field(label, name, value, choices, options = {}) {
   return element('label', {class: options.wide ? 'wide' : null}, label, control);
 }
 
-function filtersForm(path, fields) {
+function filtersForm(path, fields, resetHref) {
   const form = element('form', {class: 'row filters'}, fields, element('button', {class: 'button', type: 'submit'}, '筛选'));
+  // Reset only shows while a filter is active, so the bar stays quiet on an unfiltered page.
+  const reset = link('重置', resetHref || '#' + path, 'button');
+  reset.hidden = true;
+  form.append(reset);
+  const syncReset = () => {
+    reset.hidden = ![...form.querySelectorAll('input:not([type="hidden"]), select')]
+      .some((control) => control.value);
+  };
+  form.addEventListener('input', syncReset);
+  form.addEventListener('change', syncReset);
+  syncReset();
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     location.hash = route(path, Object.fromEntries(new FormData(form)));
@@ -126,10 +137,10 @@ function assignmentProgress(assignment) {
 
 function progressLine(assignment) {
   const {total, completed} = assignmentProgress(assignment);
-  const line = element('div', {class: 'progress-line'},
-    text('已通过 ' + completed + ' / ' + total + ' 题', 'muted small'));
-  if (total) line.append(element('progress', {max: total, value: completed, 'aria-label': '作业完成进度'}));
-  return line;
+  if (!total) return element('div', {class: 'progress-line'}, text('本作业暂无题目', 'muted small'));
+  return element('div', {class: 'progress-line'},
+    text('已通过 ' + completed + ' / ' + total + ' 题', 'muted small'),
+    element('progress', {max: total, value: completed, 'aria-label': '作业完成进度'}));
 }
 
 function assignmentList(assignments, chapters = [], classes = []) {
@@ -142,22 +153,27 @@ function assignmentList(assignments, chapters = [], classes = []) {
       chapter?.title, group?.name, assignment.deadline ? '截止 ' + formatDate(assignment.deadline) : '无截止时间'
     ].filter(Boolean).join(' · ');
     const status = total > 0 && completed === total ? badge('已完成', 'pass') :
-      isClosed(assignment) ? badge('已截止', 'wait') : null;
-    return element('li', {},
+      isClosed(assignment) ? badge('已截止', 'fail') : badge('待完成', 'wait');
+    return element('li', {class: 'assignment-item'},
       element('div', {class: 'row between'},
         link(assignment.title, route('assignment/' + assignment.id)), status),
-      text(details + ' · 已通过 ' + completed + ' / ' + total + ' 题', 'muted small'));
+      text(details, 'muted small'),
+      progressLine(assignment));
   }));
 }
 
 async function renderCourses(get) {
-  const [courses, classes, assignments, recentResult] = await Promise.all([
+  const [courses, classes, assignments, recentResult, openMistakes] = await Promise.all([
     get('/courses'),
     get('/classes'),
     get('/assignments'),
     get('/me/submissions?page=1&pageSize=5').then(
       (data) => ({data, failed: false}),
       () => ({data: {items: []}, failed: true})
+    ),
+    get('/me/mistakes?state=OPEN&page=1&pageSize=1').then(
+      (data) => ({total: data.total, failed: false}),
+      () => ({total: null, failed: true})
     )
   ]);
 
@@ -180,8 +196,8 @@ async function renderCourses(get) {
     };
   }, {problems: 0, completed: 0});
 
-  const metric = (label, value, unit, detail) => element('article', {class: 'dashboard-metric'},
-    element('span', {class: 'dashboard-metric-label'}, label),
+  const metric = (label, value, unit, detail, icon) => element('article', {class: 'dashboard-metric'},
+    element('div', {class: 'dashboard-metric-heading'}, element('span', {class: 'dashboard-metric-label'}, label), element('span', {class: 'metric-icon metric-icon-' + icon, 'aria-hidden': 'true'})),
     element('div', {class: 'dashboard-metric-value'},
       element('strong', {}, value), element('span', {}, unit)),
     text(detail, 'dashboard-metric-detail'));
@@ -202,6 +218,7 @@ async function renderCourses(get) {
       : 0;
 
     return element('article', {class: 'dashboard-course-card'},
+      element('div', {class: 'dashboard-course-content'},
       element('div', {class: 'dashboard-course-top'},
         element('span', {class: 'dashboard-course-code'}, course.code || '课程'),
         badge(groups.map(({name}) => name).join('、') || '暂未分班')),
@@ -215,7 +232,7 @@ async function renderCourses(get) {
           ? element('progress', {max: progress.problems, value: progress.completed, 'aria-label': course.title + '作业通过进度'})
           : text('教师发布作业后，这里会显示你的学习进度。', 'muted small'),
         text('已通过 ' + progress.completed + ' / ' + progress.problems + ' 题', 'muted small')),
-      link('进入课程', route('course/' + course.id), 'button'));
+      link('进入课程', route('course/' + course.id), 'button primary')));
   });
 
   const taskCards = pendingAssignments.slice(0, 6).map((assignment) => {
@@ -234,7 +251,8 @@ async function renderCourses(get) {
         element('div', {class: 'row between'},
           element('span', {}, '已通过 ' + completed + ' / ' + total + ' 题'),
           element('strong', {}, total ? Math.round(completed / total * 100) + '%' : '—')),
-        total ? element('progress', {max: total, value: completed, 'aria-label': assignment.title + '完成进度'}) : null));
+        total ? element('progress', {max: total, value: completed, 'aria-label': assignment.title + '完成进度'}) : null),
+      link(completed ? '继续作业 →' : '开始作业 →', route('assignment/' + assignment.id), 'dashboard-task-action'));
   });
 
   const recentItems = recentResult.data.items || [];
@@ -252,17 +270,18 @@ async function renderCourses(get) {
   return [
     element('section', {class: 'dashboard-hero'},
       element('div', {class: 'dashboard-hero-copy'},
-        text('ALGORITHM DESIGN & ANALYSIS · STUDENT SPACE', 'dashboard-eyebrow'),
+        text('学习工作台', 'dashboard-eyebrow'),
         element('h1', {}, '欢迎回来，' + userName),
-        text('把今天的学习目标拆成一道道题，稳步积累每一次进步。', 'dashboard-hero-description')),
+        text('继续你的算法学习之旅。', 'dashboard-hero-description')),
       element('div', {class: 'dashboard-hero-actions'},
         link('浏览题库', '#problems', 'button primary'),
         link('查看错题', '#mistakes', 'button'))),
 
     element('section', {class: 'dashboard-metrics', 'aria-label': '学习概览'},
-      metric('我的课程', courses.length, '门', '当前可学习的课程'),
-      metric('待完成作业', pendingAssignments.length, '项', '尚未全部通过的开放作业'),
-      metric('作业累计通过', totals.completed, '题', '共 ' + totals.problems + ' 道作业题目')),
+      metric('我的课程', courses.length, '门', '当前可学习的课程', 'course'),
+      metric('待完成作业', pendingAssignments.length, '项', '尚未全部通过的开放作业', 'task'),
+      metric('作业累计通过', totals.completed, '题', '共 ' + totals.problems + ' 道作业题目', 'check'),
+      metric('待订正错题', openMistakes.failed ? '—' : openMistakes.total, openMistakes.failed ? '' : '题', openMistakes.failed ? '暂时无法加载' : '按题目统计', 'mistake')),
 
     element('div', {class: 'dashboard-layout'},
       element('div', {class: 'dashboard-main'},
@@ -270,7 +289,7 @@ async function renderCourses(get) {
           element('div', {class: 'dashboard-section-heading'},
             element('div', {},
               element('h2', {}, '我的课程'),
-              text('从课程和章节进入对应的学习内容。', 'muted small')),
+              null),
             courses.length ? badge(courses.length + ' 门课程') : null),
           courseCards.length
             ? element('div', {class: 'dashboard-course-grid'}, courseCards)
@@ -280,7 +299,7 @@ async function renderCourses(get) {
           element('div', {class: 'dashboard-section-heading'},
             element('div', {},
               element('h2', {}, '最近提交'),
-              text('快速回看最近的代码评测结果。', 'muted small')),
+              null),
             link('全部记录', '#records', 'dashboard-section-link')),
           recentList)),
 
@@ -289,7 +308,7 @@ async function renderCourses(get) {
           element('div', {class: 'dashboard-section-heading'},
             element('div', {},
               element('h2', {}, '待完成作业'),
-              text('优先处理临近截止的学习任务。', 'muted small')),
+              null),
             pendingAssignments.length ? badge(pendingAssignments.length + ' 项待办', 'wait') : null),
           taskCards.length
             ? element('div', {class: 'dashboard-task-list'}, taskCards)
@@ -298,16 +317,11 @@ async function renderCourses(get) {
             ? link('查看全部作业', '#assignments', 'dashboard-section-link')
             : null),
 
-        element('section', {class: 'dashboard-section'},
-          element('div', {class: 'dashboard-section-heading'},
-            element('div', {},
-              element('h2', {}, '快捷入口'),
-              text('常用功能，一步直达。', 'muted small'))),
-          element('div', {class: 'dashboard-quick-links'},
-            link('题库与自主练习', '#problems', 'dashboard-quick-link'),
-            link('课程作业', '#assignments', 'dashboard-quick-link'),
-            link('提交历史', '#records', 'dashboard-quick-link'),
-            link('智能错题本', '#mistakes', 'dashboard-quick-link'))))
+        element('section', {class: 'dashboard-section dashboard-review'},
+          element('div', {class: 'review-icon', 'aria-hidden': 'true'}, '✦'),
+          element('div', {}, element('h2', {}, '智能错题复盘'),
+            text(openMistakes.failed ? '错题数量暂时无法加载。' : openMistakes.total ? '还有 ' + openMistakes.total + ' 道错题等待订正。' : '暂无待订正错题。', 'muted small'),
+            link('查看错题本 →', '#mistakes', 'dashboard-section-link'))))
     )
   ];
 }
@@ -385,7 +399,7 @@ async function renderAssignment(id, get) {
   return [
     heading(assignment.title, assignment.description, '#assignments', '返回作业'),
     panel(element('div', {class: 'row between'}, element('h2', {}, '作业进度'),
-      badge(closed ? '已截止' : '可提交', closed ? 'wait' : 'pass')),
+      badge(assignmentProgress(assignment).total > 0 && assignmentProgress(assignment).completed === assignmentProgress(assignment).total ? '已完成' : closed ? '已截止' : '待完成', assignmentProgress(assignment).total > 0 && assignmentProgress(assignment).completed === assignmentProgress(assignment).total ? 'pass' : closed ? 'fail' : 'wait')),
       text([group?.name, chapter?.title, assignment.deadline ? '截止 ' + formatDate(assignment.deadline) :
         '无截止时间'].filter(Boolean).join(' · '), 'muted'),
       progressLine(assignment),
@@ -401,7 +415,7 @@ function problemTable(problems, back) {
   return table(['题号', '题目', '难度', '标签'], problems.map((problem) => [
     '#' + problem.id,
     link(problem.title, route('problem/' + problem.id, {back})),
-    DIFFICULTY[problem.difficulty] || '—',
+    badge(DIFFICULTY[problem.difficulty] || '—', 'difficulty difficulty-' + problem.difficulty),
     element('div', {class: 'row'}, problem.tags.map((tag) => badge(tag)))
   ]));
 }
@@ -639,7 +653,7 @@ async function renderProblem(id, params, get, signal) {
   return [title,
     closed ? text('作业已截止，后续提交记录为课后练习。', 'notice wait') : null,
     element('div', {class: 'grid workspace-grid'}, problemStatement(problem),
-      element('div', {}, form, panel(element('h2', {}, '评测结果'), result)))];
+      element('div', {class: 'problem-side'}, form, panel(element('h2', {}, '评测结果'), result)))];
 }
 
 const SOLUTION_KINDS = {TEACHING_COMPARISON: '教学参考', ACCEPTED_REFERENCE: '通过型参考'};
@@ -671,7 +685,7 @@ async function renderSolutions(problemId, params, get) {
       assignmentId ? element('input', {type: 'hidden', name: 'assignment', value: assignmentId}) : null,
       field('算法策略', 'strategy', filters.strategy),
       field('标签', 'tag', filters.tag, null, {maxlength: 48})
-    ]), rows.length ? table(['题解', '算法策略', '时间复杂度', '空间复杂度', '标签'], rows)
+    ], route(path, {assignment: assignmentId})), rows.length ? table(['题解', '算法策略', '时间复杂度', '空间复杂度', '标签'], rows)
       : empty('当前没有符合条件的公开题解。'),
     pagination(data, path, filters))
   ];
@@ -737,8 +751,18 @@ async function renderSubmission(id, get, signal) {
       codeBlock(submission.code || '', submission.language)),
       panel(element('h2', {}, '评测结果'), result),
       failure ? panel(element('details', {}, element('summary', {}, '错题分析准备'),
-        text('本次失败提交 #' + id + ' 可作为错题分析的来源。分析与推荐将在后续迭代开放。'))) : null)
+        text('本次失败提交 #' + id + ' 可在智能错题本中复盘。'), link('打开智能错题本', '#mistakes'))) : null)
   ];
+}
+
+function skeleton() {
+  const sk = (cls) => element('div', {class: 'sk-line ' + cls, 'aria-hidden': 'true'});
+  return element('div', {class: 'skeleton', role: 'status', 'aria-label': '正在加载'},
+    sk('sk-title'),
+    element('div', {class: 'sk-cards', 'aria-hidden': 'true'},
+      element('div', {class: 'sk-card'}), element('div', {class: 'sk-card'}), element('div', {class: 'sk-card'})),
+    element('div', {class: 'sk-panel', 'aria-hidden': 'true'},
+      sk('sk-row wide'), sk('sk-row short'), sk('sk-row'), sk('sk-row wide'), sk('sk-row short')));
 }
 
 async function render() {
@@ -756,13 +780,13 @@ async function render() {
     if (item.hash === '#' + current) item.setAttribute('aria-current', 'page');
     else item.removeAttribute('aria-current');
   }
-  workspace.replaceChildren(element('p', {class: 'empty', role: 'status'}, '正在加载…'));
+  workspace.replaceChildren(skeleton());
   workspace.setAttribute('aria-busy', 'true');
   const signal = controller.signal;
   const get = (pathValue) => api(pathValue, {signal, cache: 'no-store'});
   try {
     let content;
-    if (name === 'courses') content = await renderCourses(get);
+    if (name === 'courses' || name === 'home') content = await renderCourses(get);
     else if (name === 'course' && id) content = await renderCourse(id, get);
     else if (name === 'chapter' && id) content = await renderChapter(id, params, get);
     else if (name === 'assignments') content = await renderAssignments(get);
@@ -803,6 +827,26 @@ function showLogin(message = '') {
   byId('login-error').textContent = message;
 }
 
+function applyTheme(dark) {
+  document.body.classList.toggle('theme-dark', dark);
+  localStorage.setItem('oj_theme', dark ? 'dark' : 'light');
+  const btn = byId('theme-toggle');
+  if (btn) {
+    btn.textContent = dark ? '☀ 浅色模式' : '☾ 深色模式';
+    btn.setAttribute('aria-pressed', String(dark));
+  }
+}
+
+function ensureThemeToggle() {
+  if (byId('theme-toggle')) return;
+  const identity = byId('identity');
+  const btn = element('button', {
+    type: 'button', id: 'theme-toggle', class: 'button plain theme-toggle', 'aria-pressed': 'false'
+  });
+  btn.addEventListener('click', () => applyTheme(!document.body.classList.contains('theme-dark')));
+  identity.parentNode.insertBefore(btn, identity);
+}
+
 function showWorkspace(user) {
   state.user = user;
   byId('startup').hidden = true;
@@ -810,6 +854,8 @@ function showWorkspace(user) {
   byId('navigation').hidden = false;
   byId('identity').hidden = false;
   byId('user-name').textContent = user.displayName || user.username;
+  ensureThemeToggle();
+  applyTheme(document.body.classList.contains('theme-dark'));
   workspace.hidden = false;
   void render();
 }
@@ -858,4 +904,5 @@ async function init() {
     showLogin(error.status === 401 ? '登录已过期，请重新登录。' : describeError(error));
   }
 }
+applyTheme(localStorage.getItem('oj_theme') === 'dark');
 void init();

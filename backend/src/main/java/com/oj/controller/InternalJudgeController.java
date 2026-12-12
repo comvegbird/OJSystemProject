@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Map;
 
 @RestController
@@ -16,19 +18,22 @@ public class InternalJudgeController {
     private final String expectedToken;
 
     public InternalJudgeController(JudgeService judgeService, @Value("${app.judge-token}") String expectedToken) {
+        if (expectedToken == null || expectedToken.isBlank() || expectedToken.length() < 32) {
+            throw new IllegalStateException("JUDGE_SERVICE_TOKEN must be a private random token of at least 32 characters");
+        }
         this.judgeService = judgeService;
         this.expectedToken = expectedToken;
     }
 
     @GetMapping("/jobs/{id}")
-    public ApiResponse<Map<String, Object>> jobData(@RequestHeader("X-Judge-Token") String token,
+    public ApiResponse<Map<String, Object>> jobData(@RequestHeader(value = "X-Judge-Token", required = false) String token,
                                                      @PathVariable Long id) {
         checkToken(token);
         return ApiResponse.ok(judgeService.jobData(id));
     }
 
     @PostMapping("/jobs/{id}/start")
-    public ApiResponse<JudgeStartResponse> start(@RequestHeader("X-Judge-Token") String token,
+    public ApiResponse<JudgeStartResponse> start(@RequestHeader(value = "X-Judge-Token", required = false) String token,
                                                   @PathVariable Long id,
                                                   @Valid @RequestBody(required = false) JudgeStartRequest request) {
         checkToken(token);
@@ -36,7 +41,7 @@ public class InternalJudgeController {
     }
 
     @PostMapping("/jobs/{id}/heartbeat")
-    public ApiResponse<Map<String, Object>> heartbeat(@RequestHeader("X-Judge-Token") String token,
+    public ApiResponse<Map<String, Object>> heartbeat(@RequestHeader(value = "X-Judge-Token", required = false) String token,
                                                        @PathVariable Long id,
                                                        @Valid @RequestBody JudgeHeartbeatRequest request) {
         checkToken(token);
@@ -45,7 +50,7 @@ public class InternalJudgeController {
     }
 
     @PostMapping("/jobs/{id}/retry")
-    public ApiResponse<Map<String, Object>> retry(@RequestHeader("X-Judge-Token") String token,
+    public ApiResponse<Map<String, Object>> retry(@RequestHeader(value = "X-Judge-Token", required = false) String token,
                                                    @PathVariable Long id,
                                                    @Valid @RequestBody JudgeLeaseRequest request) {
         checkToken(token);
@@ -54,7 +59,7 @@ public class InternalJudgeController {
     }
 
     @PostMapping("/jobs/{id}/result")
-    public ApiResponse<Map<String, Object>> result(@RequestHeader("X-Judge-Token") String token,
+    public ApiResponse<Map<String, Object>> result(@RequestHeader(value = "X-Judge-Token", required = false) String token,
                                                     @PathVariable Long id,
                                                     @Valid @RequestBody JudgeResultRequest request) {
         checkToken(token);
@@ -64,6 +69,9 @@ public class InternalJudgeController {
     }
 
     private void checkToken(String token) {
-        if (!expectedToken.equals(token)) throw new AuthService.ApiException(403, "内部令牌无效");
+        if (token == null || !MessageDigest.isEqual(expectedToken.getBytes(StandardCharsets.UTF_8),
+                token.getBytes(StandardCharsets.UTF_8))) {
+            throw new AuthService.ApiException(403, "内部令牌无效");
+        }
     }
 }

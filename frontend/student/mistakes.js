@@ -10,14 +10,72 @@ function mistakeState(value) {
   return badge(MISTAKE_STATES[value], value === 'CORRECTED' ? 'pass' : 'wait');
 }
 
+const MISTAKE_VERDICT_COLORS = {WA: 'wa', TLE: 'tle', MLE: 'mle', RE: 're', CE: 'ce'};
+
+function mistakeCountCell(value) {
+  return {
+    value: value == null ? '—' : String(value),
+    unit: value == null ? '' : '道'
+  };
+}
+
+async function mistakeOverview(get) {
+  // Global stats, independent of the current filter. Each request degrades to null on failure.
+  const count = (q) => get('/me/mistakes?' + q + '&page=1&pageSize=1').then(
+    (data) => data.total, () => null);
+  const [open, corrected, ...verdictTotals] = await Promise.all([
+    count('state=OPEN'), count('state=CORRECTED'),
+    ...MISTAKE_VERDICTS.map((v) => count('verdict=' + v))
+  ]);
+  const total = open == null || corrected == null ? null : open + corrected;
+  const card = (label, value, unit, detail, tone) => element('article',
+    {class: 'dashboard-metric mistake-overview-card'},
+    element('div', {class: 'dashboard-metric-heading'},
+      element('span', {class: 'dashboard-metric-label'}, label),
+      tone ? element('span', {class: 'overview-dot overview-dot-' + tone}) : null),
+    element('div', {class: 'dashboard-metric-value'},
+      element('strong', {}, value), unit ? element('span', {}, unit) : null),
+    text(detail, 'dashboard-metric-detail'));
+  const openCell = mistakeCountCell(open);
+  const correctedCell = mistakeCountCell(corrected);
+  const totalCell = mistakeCountCell(total);
+  const cards = [
+    card('待订正', openCell.value, openCell.unit, '最后一次提交错误', 'wait'),
+    card('已订正', correctedCell.value, correctedCell.unit, '已提交正确答案', 'pass'),
+    card('累计错题', totalCell.value, totalCell.unit, '历史错题总数', '')
+  ];
+
+  // Distribution counts by verdict history (SQL EXISTS), independent of correction state.
+  const max = Math.max(1, ...verdictTotals.filter((v) => v != null));
+  const bars = MISTAKE_VERDICTS.map((v, i) => {
+    const n = verdictTotals[i];
+    const width = n == null ? 0 : Math.round((n / max) * 100);
+    return element('a', {
+      class: 'verdict-bar ' + MISTAKE_VERDICT_COLORS[v],
+      href: route('mistakes', {verdict: v}),
+      'aria-label': STATUS[v] + ' ' + (n == null ? '数量未知' : n + ' 道，点击筛选')
+    },
+      element('span', {class: 'verdict-bar-fill', style: 'width:' + width + '%'}),
+      element('span', {class: 'verdict-bar-label'}, v),
+      element('span', {class: 'verdict-bar-count'}, n == null ? '—' : String(n)));
+  });
+  return element('section', {class: 'mistake-overview', 'aria-label': '错题概览'},
+    element('div', {class: 'dashboard-metrics mistake-overview-cards'}, cards),
+    element('div', {class: 'panel mistake-distribution'},
+      element('div', {class: 'row between mistake-distribution-head'},
+        element('strong', {}, '错误类型分布'),
+        text('按历史失败类型统计 · 同一题可计入多类', 'muted small')),
+      element('div', {class: 'verdict-bars'}, bars)));
+}
+
 async function renderMistakes(params, get) {
   const values = {};
   for (const key of ['state', 'verdict', 'knowledgePointId']) {
     if (params.get(key)) values[key] = params.get(key);
   }
   const query = new URLSearchParams({...values, page: positive(params.get('page')) || 1, pageSize: PAGE_SIZE});
-  const [data, knowledge] = await Promise.all([
-    get('/me/mistakes?' + query), get('/me/mistakes/knowledge-points')
+  const [data, knowledge, overview] = await Promise.all([
+    get('/me/mistakes?' + query), get('/me/mistakes/knowledge-points'), mistakeOverview(get)
   ]);
   const filters = filtersForm('mistakes', [
     field('订正状态', 'state', values.state, [['', '全部'], ...Object.entries(MISTAKE_STATES)]),
@@ -31,7 +89,7 @@ async function renderMistakes(params, get) {
     mistakeState(item.state), item.failedCount,
     item.knowledgePoints.map(({title}) => badge(title)), formatDate(item.lastAttemptAt)
   ]);
-  return [heading('智能错题本'), panel(filters, rows.length
+  return [heading('智能错题本'), overview, panel(filters, rows.length
     ? table(['题目', '订正状态', '错误次数', '知识点', '最近判题'], rows)
     : empty(Object.keys(values).length ? '当前筛选暂无错题。' : '暂无历史错题。'), pagination(data, 'mistakes', values))];
 }
@@ -69,8 +127,8 @@ async function renderMistake(id, params, get, signal) {
   return [title,
     element('div', {class: 'grid mistake-codes'}, mistakeCode('错误代码', wrong, before),
       mistakeCode('订正代码', correction, after)),
-    panel(element('h2', {}, '历史提交'), history, pagination(detail, path, {attempt})),
-    panel(element('h2', {}, 'AI 错误分析'), report)];
+    panel(element('details', {}, element('summary', {}, '历史提交'), history, pagination(detail, path, {attempt}))),
+    element('section', {class: 'panel ai-panel'}, element('h2', {}, '✦ AI 错误分析'), text('AI 分析仅供复盘参考，正式判题结果以提交记录为准。', 'analysis-note'), report)];
 }
 
 function mistakeCode(title, submission, diff) {
