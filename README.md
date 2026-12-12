@@ -21,6 +21,14 @@ W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，�
 
 ## 一键启动
 
+先将 `JUDGE_SERVICE_TOKEN` 设置为至少 32 字符的私有随机值，并由后端和 Worker 共用。旧的 `oj-dev-judge-token` 不再允许启动；升级已有环境时需要先替换私有 `.env` 中的旧值。可在 PowerShell 中为当前会话生成：
+
+```powershell
+$env:JUDGE_SERVICE_TOKEN = python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+为跨终端或重启复用，请将生成的值安全地保存在本机私有 `.env` 中，不要提交到版本库。然后启动：
+
 ```bash
 docker compose up -d --build --wait
 ```

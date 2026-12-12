@@ -21,7 +21,7 @@ export OJ_DB_PASSWORD=oj-w2-disposable-db OJ_MYSQL_ROOT_PASSWORD=oj-w2-disposabl
 export OJ_MONGODB_URI='mongodb://mongodb:27017/oj_w2_test?serverSelectionTimeoutMS=3000'
 export OJ_RABBITMQ_USER=oj-test OJ_RABBITMQ_PASSWORD=oj-w2-disposable-queue
 export OJ_RABBITMQ_ADMIN_USER="$OJ_RABBITMQ_USER" OJ_RABBITMQ_ADMIN_PASSWORD="$OJ_RABBITMQ_PASSWORD"
-export JUDGE_SERVICE_TOKEN=oj-w2-disposable-judge-token
+export JUDGE_SERVICE_TOKEN=oj-w2-disposable-judge-token-stage6-only
 export JUDGE_IMAGE=python:3.12.12-slim-bookworm JUDGE_LEASE_SECONDS=300 JUDGE_RECOVERY_POLL_MS=1000
 reports="${OJ_TEST_REPORT_DIR:-$PWD/backend/target/stage6/$COMPOSE_PROJECT_NAME}"
 mkdir -p "$reports"

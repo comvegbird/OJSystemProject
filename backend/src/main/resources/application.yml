@@ -51,7 +51,7 @@ mybatis:
 app:
   jwt-secret: ${JWT_SECRET:oj-w2-development-secret-key-please-change-in-production}
   jwt-expire-minutes: 480
-  judge-token: ${JUDGE_SERVICE_TOKEN:oj-dev-judge-token}
+  judge-token: ${JUDGE_SERVICE_TOKEN:}
   judge-lease-seconds: ${JUDGE_LEASE_SECONDS:300}
   judge-recovery-poll-ms: ${JUDGE_RECOVERY_POLL_MS:5000}
   cors-origins: ${CORS_ORIGINS:*}

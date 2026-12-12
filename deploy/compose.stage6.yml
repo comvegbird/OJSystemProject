@@ -25,4 +25,4 @@ services:
       OJ_IT_RABBIT: rabbitmq
       OJ_IT_RABBIT_USER: oj-test
       OJ_IT_RABBIT_PASSWORD: oj-w2-disposable-queue
-      JUDGE_SERVICE_TOKEN: oj-w2-disposable-judge-token
+      JUDGE_SERVICE_TOKEN: oj-w2-disposable-judge-token-stage6-only

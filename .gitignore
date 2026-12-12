@@ -16,7 +16,13 @@ backend/target/
 # 本地环境
 .env
 
+# WorkBuddy 工具数据
+.workbuddy/
+
 # 编辑器
 .vscode/
 .idea/
 .DS_Store
+deploy/course_bank/generated/
+deploy/course_bank/__pycache__/
+deploy/course_bank/references/__pycache__/

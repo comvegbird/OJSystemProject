@@ -170,8 +170,8 @@ async function renderMistake(id, params, get, signal) {
   return [title,
     element('div', {class: 'grid mistake-codes'}, mistakeCode('错误代码', wrong, before),
       mistakeCode('订正代码', correction, after)),
-    panel(element('h2', {}, '历史提交'), history, pagination(detail, path, {attempt})),
-    panel(element('h2', {}, 'AI 错误分析'), report)];
+    panel(element('details', {}, element('summary', {}, '历史提交'), history, pagination(detail, path, {attempt}))),
+    element('section', {class: 'panel ai-panel'}, element('h2', {}, '✦ AI 错误分析'), text('AI 分析仅供复盘参考，正式判题结果以提交记录为准。', 'analysis-note'), report)];
 }
 
 function mistakeCode(title, submission, diff) {

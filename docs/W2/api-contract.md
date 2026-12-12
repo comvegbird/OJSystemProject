@@ -15,6 +15,7 @@
 - `POST /api/problems`（教师/管理员）
 - `PATCH /api/problems/{id}`（出题教师/管理员）可修改 `title, statement, difficulty, tags, visibility, timeLimitMs, memoryLimitKb`。已存在提交时资源限制调整返回 409。
 - `PUT /api/problems/{id}/test-cases`（出题教师/管理员）传完整 `{samples,hiddenTestCases}`，在同一事务内重新编号并替换。至少一组公开样例。已有提交返回 409。题目详情仅回传公开样例，有管理权限时另给隐藏点数量。
+- 公开样例输入和输出各最多 10,000 字符；隐藏测试输入最多 500,000 字符，隐藏测试预期输出最多 10,000 字符。隐藏数据仅用于教师录入和受保护的判题链路，不在学生响应中返回。
 - `GET /api/problems/{id}/knowledge-points` 返回关联 ID。相同路径 `PUT` 传 `{knowledgePointIds}`，变更的关联均需具备所属课程管理权限。
 - 题目可见性为 `public/class/hidden`。未授权的班级题直查返回 404。授权学生须提供该题所属的 `assignmentId`。
 

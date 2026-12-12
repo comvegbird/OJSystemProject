@@ -17,7 +17,7 @@ from docker.types import LogConfig, Mount
 
 
 BACKEND = os.getenv('BACKEND_URL', 'http://backend:8080/api')
-HEADERS = {'X-Judge-Token': os.getenv('JUDGE_SERVICE_TOKEN', 'oj-dev-judge-token')}
+HEADERS = {'X-Judge-Token': os.getenv('JUDGE_SERVICE_TOKEN', '')}
 JUDGE_IMAGE = os.getenv('JUDGE_IMAGE', 'python:3.12.12-slim-bookworm')
 SANDBOX = Path(__file__).with_name('sandbox.py').read_text(encoding='utf-8')
 SANDBOX_SCOPE = os.getenv('JUDGE_SANDBOX_SCOPE', 'oj')
@@ -302,6 +302,8 @@ def consume(connection):
 
 def main():
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
+    if len(HEADERS['X-Judge-Token']) < 32 or not HEADERS['X-Judge-Token'].strip():
+        raise RuntimeError('JUDGE_SERVICE_TOKEN must be a private random token of at least 32 characters')
     parameters = pika.ConnectionParameters(
         host=os.getenv('RABBITMQ_HOST', 'rabbitmq'),
         port=int(os.getenv('RABBITMQ_PORT', '5672')),

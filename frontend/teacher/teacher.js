@@ -89,7 +89,7 @@ function testRows(caption, initial, hidden) {
   const appendRow = (value = {}) => {
     if (rows.children.length >= max) return;
     const row = el('div', {className: 'case'},
-      label('输入', box('input', value.input ?? '', {maxLength: 10000})),
+      label('输入', box('input', value.input ?? '', {maxLength: hidden ? 500000 : 10000})),
       label('预期输出', box('output', value.output ?? '', {maxLength: 10000})),
       btn('删除此组', () => row.remove()));
     rows.append(row);

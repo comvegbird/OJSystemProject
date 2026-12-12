@@ -1,6 +1,6 @@
 # W2 Worker 判题协议
 
-内部接口均使用 `X-Judge-Token`。Worker 从 RabbitMQ 获取 `jobId` 和从 0 开始的 `attempt`，旧消息省略 `attempt` 时按 0 处理。
+内部接口均使用 `X-Judge-Token`。后端和 Worker 必须配置相同的至少 32 字符私有随机 `JUDGE_SERVICE_TOKEN`，已公开的旧开发默认令牌不再允许使用；缺失或错误令牌返回 403。Worker 从 RabbitMQ 获取 `jobId` 和从 0 开始的 `attempt`，旧消息省略 `attempt` 时按 0 处理。
 
 | 方法和路径 | 行为 |
 | --- | --- |

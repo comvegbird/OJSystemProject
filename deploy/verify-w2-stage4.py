@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 API = os.environ.get('W2_TEST_API', 'http://127.0.0.1:8080/api')
 RABBIT = os.environ.get('W2_TEST_RABBIT', 'http://127.0.0.1:15672/api')
 RABBIT_HEADERS = {'Authorization': 'Basic ' + base64.b64encode(b'oj:ojpass').decode()}
-INTERNAL = {'X-Judge-Token': 'oj-dev-judge-token'}
+INTERNAL = {'X-Judge-Token': os.environ.get('JUDGE_SERVICE_TOKEN', '')}
 ANSWER = 'print(sum(map(int, input().split())))'
 TERMINAL = {'AC', 'WA', 'TLE', 'MLE', 'RE', 'CE', 'SYSTEM_ERROR'}
 

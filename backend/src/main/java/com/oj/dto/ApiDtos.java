@@ -33,7 +33,7 @@ public final class ApiDtos {
     ) {}
 
     public record HiddenCaseRequest(
-            @NotNull @Size(max = 10000) String input,
+            @NotNull @Size(max = 500000) String input,
             @NotNull @Size(max = 10000) String output
     ) {}
 

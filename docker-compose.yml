@@ -70,7 +70,7 @@ services:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: ${OJ_RABBITMQ_USER:-oj}
       RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:-ojpass}
-      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:-oj-dev-judge-token}
+      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:?Set a private random JUDGE_SERVICE_TOKEN of at least 32 characters}
       JWT_SECRET: ${JWT_SECRET:-oj-w2-development-secret-key-please-change-in-production}
       JUDGE_LEASE_SECONDS: ${JUDGE_LEASE_SECONDS:-300}
       JUDGE_RECOVERY_POLL_MS: ${JUDGE_RECOVERY_POLL_MS:-5000}
@@ -106,7 +106,7 @@ services:
       RABBITMQ_HOST: rabbitmq
       RABBITMQ_USERNAME: ${OJ_RABBITMQ_USER:-oj}
       RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:-ojpass}
-      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:-oj-dev-judge-token}
+      JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:?Set a private random JUDGE_SERVICE_TOKEN of at least 32 characters}
       JUDGE_IMAGE: ${JUDGE_IMAGE:-python:3.12.12-slim-bookworm}
       JUDGE_SANDBOX_SCOPE: ${COMPOSE_PROJECT_NAME:-oj}
     volumes:
