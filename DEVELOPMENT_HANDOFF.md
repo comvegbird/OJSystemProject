@@ -1,5 +1,9 @@
 # OJ 开发交接
 
+## rcf_w2 学生端工作区改动与仪表盘合并（2026-12-11 至 12-12）
+
+分支 `rcf_w2` 上的做题体验、三端深色主题与字体、错题本统计，以及与 `ui/student-dashboard-refresh` 的合并。改动清单、合并取舍、验证范围与已知缺口见 [rcf_w2 改动说明](docs/W2/rcf-w2-change-notes.md)。合并后起栈需要在 `.env` 里配置至少 32 位的 `JUDGE_SERVICE_TOKEN`，整套浏览器回归尚未在合并后重跑。
+
 ## M8 产品质量与整体验收
 
 2026-12-06 在实验工作树 OJsystem-rcf_w2 完成。分支 rcf_w2，基线 2d58c0a。产出保存在本地实验工作树，团队正式分支、远端和现场签认仍由相应负责人处理。恢复包位于 `C:\Users\34967\Documents\ChatGPT\软件工程\checkpoints\rcf_w2-before-m8-20261206-205844.zip`。其中记录基线和当时的 Git 状态，working-tree 保存开始前的跟踪及未忽略文件。SHA-256 为 `9697ffc50f56a148a3bcc716640bad3bc04f1d937858b0d1f1c7d24fdbeba8d5`。可解压到新目录审查，密钥环境按本机私有配置恢复。
