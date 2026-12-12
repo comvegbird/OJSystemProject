@@ -118,6 +118,16 @@ def check_mistake_stats(playwright, browser, username):
     page = context.new_page()
     login_page(page, username)
     page.goto(BASE + '/ui/#mistakes', wait_until='domcontentloaded')
+    page.wait_for_selector('.pending-count')
+    assert page.locator('.pending-count strong').inner_text() == str(totals['open'])
+    assert not page.locator('.stat-row').is_visible()
+    assert page.locator('.review-advice').count() == int(totals['open'] > 0)
+    topics = sorted((item for item in stats['knowledgePoints'] if item['open']),
+                    key=lambda item: item['open'], reverse=True)
+    if topics:
+        assert page.locator('.review-advice a').get_attribute('href') == (
+            f"#mistakes?state=OPEN&knowledgePointId={topics[0]['id']}")
+    page.locator('.mistake-details summary').click()
     page.wait_for_selector('.stat-row')
     rate = round(totals['corrected'] / totals['mistakes'] * 100) if totals['mistakes'] else 0
     tiles = dict(page.eval_on_selector_all(
