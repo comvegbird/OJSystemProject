@@ -1,0 +1,93 @@
+/* Student home only. */
+.study-home {
+  --home-gap: 16px;
+  display: grid;
+  gap: var(--home-gap);
+  max-width: 1440px;
+  margin-inline: auto;
+}
+.home-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 30px;
+  border-radius: 16px;
+  border: 1px solid #dbe5fb;
+  background: linear-gradient(112deg, #edf6ff, #e9eeff 60%, #e4e2ff);
+}
+[data-theme="dark"] .home-welcome { background: linear-gradient(110deg,#162943,#292654); border-color: var(--line); }
+.home-welcome img { width: 42%; height: 136px; object-fit: contain; }
+.home-welcome h1 { margin: 0 0 6px; font-size: clamp(24px,2vw,30px); }
+.home-welcome p { margin: 0 0 16px; overflow-wrap: anywhere; font-size: 14px; }
+.home-welcome .row { margin: 0; }
+.study-home .button { min-height: 36px; font-size: 14px; padding: 7px 16px; }
+.study-home .dashboard-metrics { margin: 0; gap: var(--home-gap); }
+.study-home .dashboard-metric {
+  padding: 16px 20px; display: flex; align-items: center; gap: 16px;
+  text-decoration: none; color: var(--ink);
+}
+.study-home .metric-icon { width: 44px; height: 44px; border-radius: 13px; }
+.study-home .metric-icon::before { width: 23px; height: 23px; }
+.study-home .metric-icon-task { background: var(--warning-soft); color: var(--warning); }
+.study-home .metric-icon-check { background: #dff8ef; color: #078564; }
+[data-theme="dark"] .study-home .metric-icon-check { color: #64e7be; background: #0f433b; }
+.study-home .dashboard-metric-value { margin: 3px 0 0; }
+.study-home .dashboard-metric-value strong { font-size: 28px; }
+.study-home .dashboard-layout { grid-template-columns: minmax(0,1.45fr) minmax(350px,1fr); }
+.study-home :is(.dashboard-layout,.dashboard-main,.dashboard-aside) { gap: var(--home-gap); align-content: start; }
+.study-home .dashboard-section { padding: 18px 22px; }
+@media (min-width: 1151px) {
+  .study-home :is(.dashboard-main, .dashboard-aside) > section:first-child { min-height: 186px; }
+}
+.study-home .dashboard-section-heading { margin-bottom: 14px; }
+.study-home .dashboard-section-heading h2 { font-size: 17px; }
+.study-home .dashboard-task { grid-template-columns: minmax(0,1fr) auto; column-gap: 24px; }
+.study-home .dashboard-task-head { justify-content: start; align-items: center; }
+.study-home .dashboard-task > :not(.dashboard-task-action) { grid-column: 1; }
+.study-home .dashboard-task-action { grid-column: 2; grid-row: 1 / 4; align-self: center; }
+.study-home .dashboard-task-action:hover { text-decoration: none; }
+.study-home .dashboard-course-card::before { content: none; }
+.study-home .dashboard-course-card { display: block; background: transparent; border: 0; border-radius: 0; transform: none; box-shadow: none; }
+.study-home .dashboard-course-card + .dashboard-course-card { border-top: 1px solid var(--line); padding-top: 14px; }
+.study-home .dashboard-course-content { padding: 0; gap: 6px; grid-template-columns: 1fr auto; }
+.study-home .dashboard-course-top, .study-home .dashboard-course-progress { grid-column: 1 / -1; }
+.study-home .dashboard-course-content > .button { grid-column: 2; grid-row: 2; padding: 0; min-height: 24px; background: transparent; color: var(--accent); border: 0; }
+.study-home .dashboard-course-content h3 { margin: 0; font-size: 16px; }
+.study-home .dashboard-course-description { display: none; }
+.study-home .dashboard-course-progress { margin: 0; padding-top: 4px; border: 0; }
+.study-home .dashboard-submission { padding-block: 9px; }
+.study-home .dashboard-submission-main a { font-size: 14px; }
+.study-home .dashboard-submission-main p { font-size: 12px; }
+.activity { font-size: 12px; }
+.activity-days {
+  display: grid;
+  grid-template: repeat(7, 1fr) / repeat(var(--weeks), minmax(0,1fr));
+  grid-auto-flow: column;
+  gap: 4px;
+}
+.activity-days span { height: clamp(10px, .9vw, 15px); border-radius: 3px; }
+.activity-days span:hover, .activity-days span:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.activity-footer, .activity-scale { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.activity-footer { margin-top: 10px; justify-content: space-between; flex-wrap: wrap; }
+.activity-scale i { width: 11px; height: 11px; border-radius: 3px; }
+.heat-0 { background: var(--inset-bg); }
+.heat-1 { background: #bdceff; }
+.heat-2 { background: #8ba7ff; }
+.heat-3 { background: #587cf2; }
+.heat-4 { background: #4249c6; }
+@media (prefers-reduced-motion: no-preference) {
+  .home-welcome img { animation: rise .55s var(--ease) both; }
+  .activity-days { animation: rise .45s var(--ease) both; }
+}
+@media (max-width: 1150px) {
+  .study-home .dashboard-layout, .study-home .dashboard-aside { grid-template-columns: 1fr; }
+  .study-home .dashboard-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 680px) {
+  .home-welcome img { display: none; }
+  .study-home .dashboard-metric { padding: 12px; gap: 8px; }
+  .study-home .metric-icon { width: 24px; height: 24px; }
+  .study-home .dashboard-task { display: flex; flex-direction: column; }
+  .study-home .dashboard-task-action { align-self: start; }
+}
