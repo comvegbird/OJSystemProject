@@ -8,6 +8,7 @@ import time
 
 from cases import make_cases
 from catalog import PROBLEMS
+from knowledge import KP_GROUP, KP_NAME, PROBLEM_KP
 from oracles import expected
 from oracles_large import expected as expected_large
 
@@ -42,6 +43,8 @@ def build():
         result.append({'key': problem.key, 'title': problem.title, 'statement': problem.marker + '\n' + problem.statement,
                        'difficulty': problem.difficulty, 'tags': list(problem.tags), 'visibility': 'public',
                        'timeLimitMs': problem.limit_ms, 'memoryLimitKb': 262144,
+                       'knowledgePoints': [{'code': code, 'name': KP_NAME[code], 'group': KP_GROUP[code]}
+                                           for code in PROBLEM_KP[problem.key]],
                        'reference': reference, 'cases': cases})
         print(f'{problem.key}: {len(cases)} cases; max input {max(len(c["input"]) for c in cases)} chars; '
               f'{time.monotonic()-started:.1f}s', flush=True)
