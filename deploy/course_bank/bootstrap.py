@@ -1,4 +1,4 @@
-"""Import the course bank and create clearly marked demo data via existing APIs."""
+﻿"""Import the course bank and create clearly marked demo data via existing APIs."""
 import argparse
 import json
 import os
@@ -192,7 +192,7 @@ def tasks(bank, ids, assignment_ids):
         verdict = 'CE' if i < 4 else 'TLE' if i < 8 else 'WA'
         code = {'CE': 'if True print(1)\n', 'TLE': 'while True:\n    pass\n', 'WA': 'print(-99999999)\n'}[verdict]
         add(f'extra-{i:02}', i, problem_index, verdict, code)
-    assert len(all_tasks) == 90
+    assert len(all_tasks) == 3 * len(bank) + 36
     return all_tasks
 
 
@@ -282,7 +282,7 @@ def main():
                     'submissions': [{k: v for k, v in t.items() if k != 'code'} for t in wanted]}
         args.evidence.parent.mkdir(parents=True, exist_ok=True)
         args.evidence.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-        print(f'demo: all 90 real verdicts verified; evidence={args.evidence}', flush=True)
+        print(f'demo: all real verdicts verified; evidence={args.evidence}', flush=True)
 
 
 if __name__ == '__main__':
@@ -291,3 +291,4 @@ if __name__ == '__main__':
     except (RuntimeError, AssertionError) as exc:
         print(f'ERROR: {exc}', file=sys.stderr, flush=True)
         raise SystemExit(1)
+
