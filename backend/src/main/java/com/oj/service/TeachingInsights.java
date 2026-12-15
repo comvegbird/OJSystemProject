@@ -75,14 +75,21 @@ public class TeachingInsights {
             ), stats AS (
               SELECT class_id,problem_id,COUNT(DISTINCT IF(status='AC',user_id,NULL)) passed,
                 AVG(IF(status='AC',time_used_ms,NULL)) avgMs,
+                MIN(IF(status='AC',time_used_ms,NULL)) minMs,
+                MAX(IF(status='AC',time_used_ms,NULL)) maxMs,
+                STDDEV_POP(IF(status='AC',time_used_ms,NULL)) sdMs,
                 AVG(IF(status='AC',memory_kb,NULL)) avgKb,
+                MIN(IF(status='AC',memory_kb,NULL)) minKb,
+                MAX(IF(status='AC',memory_kb,NULL)) maxKb,
+                STDDEV_POP(IF(status='AC',memory_kb,NULL)) sdKb,
                 SUM(status='WA') wa,SUM(status='TLE') tle,SUM(status='MLE') mle,
                 SUM(status='RE') re,SUM(status='CE') ce
               FROM eligible GROUP BY class_id,problem_id
             )
             SELECT q.problem_id problemId,p.title problemTitle,q.sort_order sortOrder,
               q.class_id classId,r.name className,r.students,
-              COALESCE(st.passed,0) passed,st.avgMs,st.avgKb,
+              COALESCE(st.passed,0) passed,st.avgMs,st.minMs,st.maxMs,st.sdMs,
+              st.avgKb,st.minKb,st.maxKb,st.sdKb,
               COALESCE(st.wa,0) wa,COALESCE(st.tle,0) tle,COALESCE(st.mle,0) mle,
               COALESCE(st.re,0) re,COALESCE(st.ce,0) ce
             FROM selected q JOIN problem p ON p.id=q.problem_id
@@ -111,7 +118,27 @@ public class TeachingInsights {
             GROUP BY DATE_FORMAT(created_at,'%Y-%m-%d') ORDER BY day
             """).param("teacher",teacher).param("gid",group).param("cid",course).param("task",task)
                 .query().listOfRows();
-        return Map.of("questions",questions,"trend",trend);
+        List<Map<String,Object>> samples = db.sql("""
+            WITH tasks AS (
+              SELECT a.id,a.class_id,a.deadline
+              FROM assignment a JOIN class_group g ON g.id=a.class_id
+              WHERE g.teacher_id=:teacher AND a.status<>'DRAFT'
+                AND (:gid=0 OR g.id=:gid) AND (:cid=0 OR g.course_id=:cid)
+                AND (:task='' OR a.title=:task)
+            ), eligible AS (
+              SELECT t.class_id,ap.problem_id,s.time_used_ms ms,s.memory_kb kb
+              FROM tasks t JOIN assignment_problem ap ON ap.assignment_id=t.id
+              JOIN submission s ON s.assignment_id=t.id AND s.problem_id=ap.problem_id
+              JOIN class_student cs ON cs.class_id=t.class_id AND cs.student_id=s.user_id
+              WHERE s.is_practice=0 AND s.status='AC'
+                AND (t.deadline IS NULL OR s.created_at<t.deadline)
+                AND s.time_used_ms IS NOT NULL
+            )
+            SELECT problem_id problemId,class_id classId,ms,kb FROM eligible
+            ORDER BY problem_id,class_id,ms
+            """).param("teacher",teacher).param("gid",group).param("cid",course).param("task",task)
+                .query().listOfRows();
+        return Map.of("questions",questions,"trend",trend,"samples",samples);
     }
 
     public List<Map<String,Object>> attempts(long teacher,long assignment) {

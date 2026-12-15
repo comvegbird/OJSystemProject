@@ -53,6 +53,9 @@
 - `GET /api/assignments/{id}/statistics`（班级教师/管理员）
 - `GET /api/assignments/{id}/students`（班级教师/管理员）返回当前学生的 `studentId, username, displayName, acceptedProblems, totalProblems`。
 - `GET /api/assignments/{id}/submissions?page=1&pageSize=20&studentId=&problemId=&status=`（班级教师/管理员），查询该作业历史正式提交。列表含提交 ID、学生、题目、作业、语言、判定、用时内存及时间，不含代码。教师从同一权限范围的 `GET /api/submissions/{id}` 读取代码，另取诊断。
+- `GET /api/teaching/analytics?classId=0&courseId=0&task=`（教师）返回学情聚合，`classId` 与 `courseId` 均为 0 时覆盖当前教师的全部班级，`task` 为空时覆盖全部非草稿作业。
+
+学情聚合返回三组数据：`questions` 每行包含 `problemId, problemTitle, sortOrder, classId, className, students, passed, avgMs, minMs, maxMs, sdMs, avgKb, minKb, maxKb, sdKb, wa, tle, mle, re, ce`，`samples` 每行包含 `problemId, classId, ms, kb`，即每一次 AC 提交的单点数据，`trend` 每行包含 `day, submissions, accepted`。`passed` 是该题至少一次 AC 的去重学生数，`students` 是班级当前名单人数，`avgMs/avgKb` 及其最小值、最大值、标准差只统计 AC 提交，错误字段是各类错误提交的次数。聚合只包含截止前的正式提交，不含补练，且只统计提交时仍在该班名单中的学生；同名作业的题集取并集，便于多班并排对比。
 
 作业统计的 `studentCount` 为该班当前成员数，`submissionCount` 为该作业的历史正式提交次数，成员移除后仍保留。`acceptedStudents` 只统计截止前提交并通过全部作业题的当前成员。同一题重复 AC 计一次，后续 WA 不撤销已有 AC。`acceptanceRate` 为百分值，例如 `50.0` 表示 1/2。学生作业详情的 `problemProgress` 仅返回已有正式作业提交的题号。服务器接收时间用于截止判定，页面以浏览器时区录入截止时间并换算到 UTC。
 

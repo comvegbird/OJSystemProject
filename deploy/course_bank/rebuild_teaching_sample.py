@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+import urllib.parse
 
 import bootstrap
 from bootstrap import Api, import_bank, login, seed_submissions
@@ -16,11 +17,44 @@ from knowledge import KNOWLEDGE_POINTS, PROBLEM_KP
 
 HERE = Path(__file__).resolve().parent
 MARK = 'OJ_TEACHING_SAMPLE_DP'
-ASSIGNMENT_KEYS = [
-    'max_subarray', 'weighted_activity', 'knapsack', 'lis',
-    'coin_change', 'grid_paths', 'house_robber', 'edit_distance',
+
+# Three chapter assignments. Every assignment takes eight questions from its own chapter and
+# every chapter of the syllabus keeps at least eight questions available for future homework.
+ASSIGNMENT_PLAN = [
+    {
+        'chapter': '搜索与回溯', 'title': '搜索与回溯作业',
+        'keys': ['island_count', 'word_search', 'island_perimeter', 'maze_reachable',
+                 'queens', 'permutation_sequence', 'maze_path_count', 'bipartite_check'],
+        'pool': ['island_count', 'maze_reachable', 'word_search'],
+        'window': [-14, -13, -12, -11, -10], 'created': -15, 'deadline': -9,
+    },
+    {
+        'chapter': '图论算法', 'title': '图论算法作业',
+        'keys': ['bfs', 'dijkstra', 'mst', 'connected_components',
+                 'topo_cycle', 'bipartite_check', 'undirected_cycle', 'euler_path_exists'],
+        'pool': ['dijkstra', 'mst', 'bfs'],
+        'window': [-9, -8, -7, -6, -5], 'created': -10, 'deadline': -4,
+    },
+    {
+        'chapter': '动态规划', 'title': '动态规划作业',
+        'keys': ['max_subarray', 'weighted_activity', 'knapsack', 'lis',
+                 'coin_change', 'grid_paths', 'house_robber', 'edit_distance'],
+        'pool': ['max_subarray', 'weighted_activity', 'knapsack', 'lis',
+                 'coin_change', 'grid_paths', 'house_robber', 'edit_distance'],
+        'window': [-5, -4, -3, -2, -1], 'created': -6, 'deadline': -0.75,
+    },
 ]
-PRACTICE_KEYS = ['binary_search', 'activity', 'inversions', 'dijkstra', 'mst']
+PARTIAL_PASSED = [5, 4, 3, 2, 5]
+PRACTICE_KEYS = ['binary_search', 'activity', 'inversions', 'kth_smallest', 'even_pairs']
+EXTRA_KNOWLEDGE = [
+    ('union_find_apply', '并查集应用', '树与并查集'),
+    ('greedy_select', '贪心选择', '贪心算法'),
+]
+EXTRA_PROBLEM_KP = {
+    'union_find_apply': ['mst', 'connected_components', 'is_tree_check',
+                         'undirected_cycle', 'bipartite_check'],
+    'greedy_select': ['third_max'],
+}
 STUDENT_NAMES = [
     '陈曦', '林一凡', '周明远', '赵思远', '孙可欣', '吴宇航', '郑雨桐', '冯浩然',
     '沈佳宁', '何俊杰', '高若彤', '罗子墨', '梁思琪', '宋天佑', '唐欣怡',
@@ -354,6 +388,110 @@ print(abs(len(a) - len(b)) + sum(x != y for x, y in zip(a, b)))
 '''),
 }
 
+WRONG_GRAPH = {
+    'bfs': ('WA', '''import sys
+sys.setrecursionlimit(200000)
+data = list(map(int, sys.stdin.buffer.read().split()))
+n, m, start, target = data[:4]
+graph = [[] for _ in range(n + 1)]
+for i in range(m):
+    u, v = data[4 + 2 * i:6 + 2 * i]
+    graph[u].append(v)
+    graph[v].append(u)
+dist = [-1] * (n + 1)
+def dfs(node, depth):
+    if dist[node] >= 0:
+        return
+    dist[node] = depth
+    for nxt in graph[node]:
+        if dist[nxt] < 0:
+            dfs(nxt, depth + 1)
+dfs(start, 0)
+print(dist[target])
+'''),
+    'dijkstra': ('WA', '''from collections import deque
+import sys
+data = list(map(int, sys.stdin.buffer.read().split()))
+n, m, start, target = data[:4]
+graph = [[] for _ in range(n + 1)]
+for i in range(m):
+    u, v = data[4 + 3 * i:6 + 3 * i]
+    graph[u].append(v)
+dist = [-1] * (n + 1)
+dist[start] = 0
+queue = deque([start])
+while queue:
+    u = queue.popleft()
+    for v in graph[u]:
+        if dist[v] < 0:
+            dist[v] = dist[u] + 1
+            queue.append(v)
+print(-1 if dist[target] < 0 else dist[target])
+'''),
+    'mst': ('WA', '''import sys
+data = list(map(int, sys.stdin.buffer.read().split()))
+n, m = data[:2]
+edges = sorted((data[4 + 3 * i], data[2 + 3 * i], data[3 + 3 * i]) for i in range(m))
+total = 0
+for weight, u, v in edges[:max(n - 1, 0)]:
+    total += weight
+print(total)
+'''),
+}
+
+WRONG_SEARCH = {
+    'island_count': ('WA', '''import sys
+words = sys.stdin.read().split()
+n, m = int(words[0]), int(words[1])
+rows = words[2:2 + n]
+total = 0
+for i in range(n):
+    for j in range(m):
+        if rows[i][j] != '1':
+            continue
+        if j == 0 or rows[i][j - 1] != '1':
+            total += 1
+print(total)
+'''),
+    'maze_reachable': ('WA', '''from collections import deque
+import sys
+words = sys.stdin.read().split()
+n, m = int(words[0]), int(words[1])
+rows = words[2:2 + n]
+seen = [[False] * m for _ in range(n)]
+queue = deque([(0, 0)])
+seen[0][0] = True
+while queue:
+    x, y = queue.popleft()
+    for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < n and 0 <= ny < m and not seen[nx][ny]:
+            seen[nx][ny] = True
+            queue.append((nx, ny))
+print(1 if seen[n - 1][m - 1] else 0)
+'''),
+    'word_search': ('WA', '''import sys
+words = sys.stdin.read().split()
+n, m = int(words[0]), int(words[1])
+grid = words[2:2 + n]
+word = words[2 + n]
+for i in range(n):
+    for j in range(m - len(word) + 1):
+        if grid[i][j:j + len(word)] == word:
+            print(1)
+            raise SystemExit
+print(0)
+'''),
+}
+
+
+def wrong_code(key):
+    for table in (WRONG, WRONG_GRAPH, WRONG_SEARCH):
+        if key in table:
+            return table[key]
+    raise KeyError('no designed mistake for ' + key)
+
+
 PARTIAL_ERRORS = {
     'lis': ('TLE', '''import sys
 values = list(map(int, sys.stdin.buffer.read().split()))[1:]
@@ -382,7 +520,7 @@ print(distance(len(a), len(b)))
 
 
 def correct_code(bank, key, variant):
-    if variant == 0:
+    if variant == 0 or key not in ALTERNATIVES:
         return bank[key]['reference']
     return ALTERNATIVES[key][(variant - 1) % len(ALTERNATIVES[key])]
 
@@ -427,145 +565,234 @@ def create_syllabus(teacher, admin, teacher_user, bank, ids):
     chapters = {}
     points = {}
     groups = []
-    for _, title, group in KNOWLEDGE_POINTS:
+    for _, title, group in list(KNOWLEDGE_POINTS) + EXTRA_KNOWLEDGE:
         if group not in groups:
             groups.append(group)
     for order, title in enumerate(groups, 1):
         chapters[title] = teacher.call('/chapters', 'POST', {
             'courseId': course['id'], 'title': title, 'sortOrder': order,
         })
-    for code, title, group in KNOWLEDGE_POINTS:
+    for code, title, group in list(KNOWLEDGE_POINTS) + EXTRA_KNOWLEDGE:
         points[code] = teacher.call('/knowledge-points', 'POST', {
             'chapterId': chapters[group]['id'], 'title': title,
             'description': title + '的核心概念、典型模型与解题方法。',
         })
     for problem in bank:
+        codes = list(PROBLEM_KP[problem['key']])
+        for code, members in EXTRA_PROBLEM_KP.items():
+            if problem['key'] in members:
+                codes.append(code)
         teacher.call(f'/problems/{ids[problem["key"]]}/knowledge-points', 'PUT', {
-            'knowledgePointIds': [points[code]['id'] for code in PROBLEM_KP[problem['key']]],
+            'knowledgePointIds': [points[code]['id'] for code in dict.fromkeys(codes)],
         })
-    return course, chapters['动态规划']
+    # Every chapter must be able to host an eight question assignment.
+    for title, chapter in chapters.items():
+        total = teacher.call(f'/chapters/{chapter["id"]}/problems?page=1&pageSize=1')['total']
+        if total < 8:
+            raise RuntimeError(f'章节「{title}」只有 {total} 道关联题，无法布置 8 题作业')
+    return course, chapters
 
 
-def create_tasks(bank, ids, assignment_id):
-    tasks = []
+def build_assignment_tasks(plan, index, bank, ids, assignment_id):
+    """Ordered submission plan for one chapter assignment."""
     by_key = {p['key']: p for p in bank}
+    keys = plan['keys']
+    pool = plan['pool']
+    tasks = []
+    counter = Counter()
 
-    def add(user, key, kind, verdict, code, assignment=True):
-        number = sum(1 for task in tasks if task['user'] == user)
-        slot = f's{user+1:02}-{number:02}-{kind}'
+    def add(user, key, kind, verdict, code):
+        order = counter[user]
+        counter[user] += 1
+        slot = f's{user+1:02}-a{index}-{order:02}-{kind}'
         tasks.append({
             'slot': slot, 'user': user, 'key': key, 'problemId': ids[key],
-            'assignmentId': assignment_id if assignment else None,
-            'expected': verdict, 'code': f'# {MARK}:{slot}\n' + code,
+            'assignmentId': assignment_id, 'expected': verdict,
+            'code': f'# {MARK}:{slot}\n' + code,
         })
 
+    # Three students answer every question correctly on the first try.
     for user in range(3):
-        for index, key in enumerate(ASSIGNMENT_KEYS):
-            add(user, key, f'q{index+1}-ac', 'AC', correct_code(by_key, key, user))
-        for key in PRACTICE_KEYS[:5-user]:
-            add(user, key, 'practice-ac', 'AC', by_key[key]['reference'], False)
+        for position, key in enumerate(keys):
+            add(user, key, f'q{position+1}-ac', 'AC', correct_code(by_key, key, user))
 
+    # Five students get five questions right at once and fail three before correcting them.
     for offset, user in enumerate(range(3, 8)):
-        wrong_indexes = {(offset * 2 + step) % 8 for step in (0, 1, 4)}
-        for index, key in enumerate(ASSIGNMENT_KEYS):
-            if index in wrong_indexes:
-                verdict, code = WRONG[key]
-                add(user, key, f'q{index+1}-wrong', verdict, code)
-            add(user, key, f'q{index+1}-ac', 'AC', correct_code(by_key, key, (user + index) % 3))
+        failures = []
+        for step in range(3):
+            key = pool[(offset * 3 + step * 2) % len(pool)]
+            if key not in failures:
+                failures.append(key)
+        for position, key in enumerate(keys):
+            if key in failures:
+                verdict, code = wrong_code(key)
+                add(user, key, f'q{position+1}-wrong', verdict, code)
+            add(user, key, f'q{position+1}-ac', 'AC', correct_code(by_key, key, (user + position) % 3))
 
-    partial_error_keys = ['lis', 'edit_distance', 'max_subarray', 'grid_paths', 'knapsack']
-    passed_counts = [5, 4, 3, 2, 5]
+    # Five students only finish part of the assignment and keep one open mistake.
     for offset, user in enumerate(range(8, 13)):
-        error_key = partial_error_keys[offset]
-        available = [key for key in ASSIGNMENT_KEYS if key != error_key]
-        passed = available[:passed_counts[offset]]
+        passed_count = PARTIAL_PASSED[offset]
+        wrong_count = 2 if passed_count <= 3 else 1
+        candidates = []
+        if offset in (2, 3):
+            specials = [key for key in PARTIAL_ERRORS if key in keys]
+            if specials:
+                candidates.append(specials[(offset - 2) % len(specials)])
+        candidates += [pool[(offset + step) % len(pool)] for step in range(len(pool))]
+        failures = []
+        for key in candidates:
+            if len(failures) == wrong_count:
+                break
+            if key not in failures:
+                failures.append(key)
+        passed = [key for key in keys if key not in failures][:passed_count]
         for key in passed:
             add(user, key, 'partial-ac', 'AC', correct_code(by_key, key, (user + len(key)) % 3))
-        verdict, code = PARTIAL_ERRORS.get(error_key, WRONG[error_key])
-        add(user, error_key, 'open-mistake', verdict, code)
+        for key in failures:
+            special = PARTIAL_ERRORS.get(key)
+            verdict, code = special if special else wrong_code(key)
+            add(user, key, 'open-mistake', verdict, code)
     return tasks
 
 
-def publish_showcases(students, teacher, tasks, assignment_id):
-    chosen = [(0, 'max_subarray'), (0, 'lis'), (1, 'weighted_activity'), (1, 'coin_change'),
-              (2, 'knapsack'), (2, 'grid_paths')]
-    for user, key in chosen:
-        task = next(t for t in tasks if t['user'] == user and t['key'] == key
-                    and t['assignmentId'] == assignment_id and t['expected'] == 'AC')
-        problem = BY_KEY[key]
-        explanation = (problem.approach + ' 实现时先明确状态或循环不变量，再处理边界输入。时间复杂度 '
-                       + problem.time_complexity + '，空间复杂度 ' + problem.space_complexity + '。')
-        students[user][0].call(f'/assignments/{assignment_id}/showcase/{task["id"]}', 'POST', {
-            'explanation': explanation,
-        })
-        teacher.call(f'/assignments/{assignment_id}/showcase/{task["id"]}?approve=true', 'PUT')
+def build_practice_tasks(bank, ids):
+    """Extra practice for the three strongest students; these questions stay outside homework."""
+    by_key = {p['key']: p for p in bank}
+    tasks = []
+    for user in range(3):
+        for order, key in enumerate(PRACTICE_KEYS[:5 - user]):
+            slot = f's{user+1:02}-practice-{order:02}'
+            tasks.append({
+                'slot': slot, 'user': user, 'key': key, 'problemId': ids[key],
+                'assignmentId': None, 'expected': 'AC',
+                'code': f'# {MARK}:{slot}\n' + by_key[key]['reference'],
+            })
+    return tasks
 
 
-def backfill_times(args, tasks, assignment_id):
-    now = datetime.now(timezone.utc).replace(microsecond=0)
-    statements = []
-    assignment_tasks = {}
+def publish_showcases(students, teacher, tasks, selections):
+    for assignment_id, chosen in selections:
+        for user, key in chosen:
+            task = next(t for t in tasks if t['user'] == user and t['key'] == key
+                        and t['assignmentId'] == assignment_id and t['expected'] == 'AC')
+            problem = BY_KEY[key]
+            explanation = (problem.approach + ' 实现时先明确状态或循环不变量，再处理边界输入。时间复杂度 '
+                           + problem.time_complexity + '，空间复杂度 ' + problem.space_complexity + '。')
+            students[user][0].call(f'/assignments/{assignment_id}/showcase/{task["id"]}', 'POST', {
+                'explanation': explanation,
+            })
+            teacher.call(f'/assignments/{assignment_id}/showcase/{task["id"]}?approve=true', 'PUT')
+
+
+def plan_timestamps(plans, assignments, tasks):
+    """Give every submission a timestamp; wrong answers always come before their correction."""
+    now = datetime.now(timezone.utc).replace(microsecond=0, minute=0, second=0)
+    plan_by_id = {assignment['id']: plan for plan, assignment in zip(plans, assignments)}
+    grouped = {}
     for task in tasks:
-        if task['assignmentId'] is not None:
-            assignment_tasks.setdefault(task['user'], []).append(task)
-    for user_tasks in assignment_tasks.values():
-        user_tasks.sort(key=lambda task: int(task['slot'].split('-')[1]))
-    practice_sequences = Counter()
-    for task in tasks:
-        user = task['user']
         if task['assignmentId'] is None:
-            created = now - timedelta(minutes=30 + practice_sequences[user] * 7)
-            practice_sequences[user] += 1
-        elif user < 3:
-            sequence = assignment_tasks[user].index(task)
-            created = (now - timedelta(days=1)).replace(hour=8 + sequence, minute=12)
-        else:
-            sequence = assignment_tasks[user].index(task)
-            day = sequence * 5 // len(assignment_tasks[user])
-            first = next(i for i in range(len(assignment_tasks[user]))
-                         if i * 5 // len(assignment_tasks[user]) == day)
-            position = sequence - first
-            created = (now - timedelta(days=5-day)).replace(hour=9 + position * 4,
-                                                           minute=10 + position * 5)
-        stamp = created.strftime('%Y-%m-%d %H:%M:%S')
+            continue
+        grouped.setdefault((task['assignmentId'], task['user']), []).append(task)
+    for group in grouped.values():
+        group.sort(key=lambda item: int(item['slot'].split('-')[2]))
+
+    def day_for(group, index, window, user):
+        if user < 3:
+            return window[-2 + index % 2]
+        return window[min(len(window) - 1, index * (len(window) - 1) // max(len(group) - 1, 1))]
+
+    practice = Counter()
+    stamps = {}
+    for task in tasks:
+        if task['assignmentId'] is None:
+            stamps[task['slot']] = now - timedelta(minutes=45 + practice[task['user']] * 6)
+            practice[task['user']] += 1
+            continue
+        group = grouped[(task['assignmentId'], task['user'])]
+        index = group.index(task)
+        window = plan_by_id[task['assignmentId']]['window']
+        day = day_for(group, index, window, task['user'])
+        used = sum(1 for position in range(index + 1)
+                   if day_for(group, position, window, task['user']) == day)
+        stamps[task['slot']] = ((now + timedelta(days=day)).replace(hour=9, minute=0)
+                                + timedelta(minutes=35 * (used - 1)))
+    return stamps
+
+
+def backfill_times(args, plans, assignments, tasks, stamps):
+    now = datetime.now(timezone.utc).replace(microsecond=0, minute=0, second=0)
+    statements = []
+    for task in tasks:
+        stamp = stamps[task['slot']].strftime('%Y-%m-%d %H:%M:%S')
         statements.append(
             f"UPDATE submission SET created_at='{stamp}',started_at='{stamp}',"
             f"finished_at=TIMESTAMPADD(MICROSECOND,80000,'{stamp}'),updated_at=finished_at "
             f"WHERE id={int(task['id'])} AND code LIKE '# {MARK}:%';"
         )
-    deadline = (now - timedelta(hours=6)).strftime('%Y-%m-%d %H:%M:%S')
-    created = (now - timedelta(days=6)).strftime('%Y-%m-%d %H:%M:%S')
-    statements.append(f"UPDATE assignment SET created_at='{created}',updated_at='{created}',deadline='{deadline}' "
-                      f"WHERE id={int(assignment_id)};")
+    for plan, assignment in zip(plans, assignments):
+        created = (now + timedelta(days=plan['created'])).replace(hour=8, minute=0)
+        deadline = (now + timedelta(days=plan['deadline'])).replace(hour=20, minute=0)
+        statements.append(
+            f"UPDATE assignment SET created_at='{created.strftime('%Y-%m-%d %H:%M:%S')}',"
+            f"updated_at='{created.strftime('%Y-%m-%d %H:%M:%S')}',"
+            f"deadline='{deadline.strftime('%Y-%m-%d %H:%M:%S')}' WHERE id={int(assignment['id'])};"
+        )
     mysql(args.mysql_container, args.db_name, args.db_user, args.db_password,
           'SET time_zone="+00:00";\n' + '\n'.join(statements))
 
 
-def verify(teacher, students, course, group, assignment_id):
-    overview = next(row for row in teacher.call('/teaching/overview') if row['assignmentId'] == assignment_id)
-    assert (overview['students'], overview['total'], overview['attempted'], overview['completed']) == (25, 8, 13, 8), overview
-    progress = teacher.call(f'/assignments/{assignment_id}/students')
-    counts = Counter('full' if row['acceptedProblems'] == 8 else
-                     'partial' if row['acceptedProblems'] else 'none' for row in progress)
-    assert counts == {'full': 8, 'partial': 5, 'none': 12}, counts
-    analytics = teacher.call('/teaching/analytics?classId=' + str(group['id'])
-                             + '&task=%E5%8A%A8%E6%80%81%E8%A7%84%E5%88%92%E4%BD%9C%E4%B8%9A')
-    assert len(analytics['questions']) == 8
-    assert len(analytics['trend']) >= 4
+def verify(teacher, students, course, group, plans, assignments, stamps, tasks):
+    overview = teacher.call('/teaching/overview')
+    rows = {row['assignmentId']: row for row in overview if row['assignmentId']}
+    assert len(rows) == len(assignments), rows
+    distribution = {}
+    for plan, assignment in zip(plans, assignments):
+        row = rows[assignment['id']]
+        assert (row['students'], row['total'], row['attempted'], row['completed']) == (25, 8, 13, 8), row
+        progress = teacher.call(f'/assignments/{assignment["id"]}/students')
+        counts = Counter('full' if item['acceptedProblems'] == 8 else
+                         'partial' if item['acceptedProblems'] else 'none' for item in progress)
+        assert counts == {'full': 8, 'partial': 5, 'none': 12}, (assignment['title'], counts)
+        distribution[assignment['title']] = dict(counts)
+        analytics = teacher.call('/teaching/analytics?classId=' + str(group['id'])
+                                 + '&task=' + urllib.parse.quote(assignment['title']))
+        assert len(analytics['questions']) == 8, assignment['title']
+        assert len(analytics['trend']) == 5, (assignment['title'], analytics['trend'])
+        assert analytics['samples'], assignment['title']
+    # Every student except the three strongest spreads the assignment over at least four days.
+    for assignment in assignments:
+        for user in range(3, 13):
+            days = {stamps[task['slot']].date() for task in tasks
+                    if task['assignmentId'] == assignment['id'] and task['user'] == user}
+            assert len(days) >= 4, (assignment['title'], user, sorted(days))
+    insights = {assignment['id']: teacher.call(f'/assignments/{assignment["id"]}/insights')
+                for assignment in assignments}
+    for assignment in assignments:
+        for user in range(3, 8):
+            rows = [row for row in insights[assignment['id']]
+                    if row['studentId'] == students[user][1]['id']]
+            assert sum(row['firstPass'] for row in rows) == 5, (assignment['title'], user)
+            assert sum(row['wa'] + row['tle'] + row['mle'] + row['reCount'] + row['ce'] for row in rows) == 3, \
+                (assignment['title'], user)
     board = teacher.call('/leaderboard?classId=' + str(group['id']) + '&period=all')
-    assert [row['solved'] for row in board[:3]] == [13, 12, 11], board[:3]
-    assert [row['nickname'] for row in board[:3]] == STUDENT_NAMES[:3]
-    assert all(row['contributions'] == 2 for row in board[:3])
-    ranked = {row['nickname']: row for row in board}
-    assert all(ranked[name]['solved'] == 8 and ranked[name]['firstPass'] == 5
-               for name in STUDENT_NAMES[3:8]), board
-    for student in students[3:8]:
-        corrected = student[0].call('/me/mistakes/stats?days=30')
-        assert corrected['totals']['corrected'] == 3, corrected
-    corrected = students[3][0].call('/me/mistakes/stats?days=30')
-    return {'overview': overview, 'rosterDistribution': dict(counts),
-            'trendDays': len(analytics['trend']), 'leaderboardTop3': board[:3],
-            'correctedMistakesForStudent4': corrected['totals']['corrected']}
+    homework = {key for plan in plans for key in plan['keys']}
+    expected_solved = [len(homework) + len(PRACTICE_KEYS[:5 - user]) for user in range(3)]
+    assert [row['nickname'] for row in board[:3]] == STUDENT_NAMES[:3], board[:3]
+    assert [row['solved'] for row in board[:3]] == expected_solved, (board[:3], expected_solved)
+    assert all(row['contributions'] == 4 for row in board[:3]), board[:3]
+    corrected = {}
+    for user in range(3, 8):
+        stats = students[user][0].call('/me/mistakes/stats?days=30')
+        assert stats['totals']['corrected'] == 9, stats
+        corrected[students[user][1]['displayName']] = stats['totals']['corrected']
+    open_mistakes = {}
+    for user in range(8, 13):
+        stats = students[user][0].call('/me/mistakes/stats?days=30')
+        assert stats['totals']['open'] > 0, stats
+        open_mistakes[students[user][1]['displayName']] = stats['totals']['open']
+    return {'assignments': {assignment['title']: rows[assignment['id']] for assignment in assignments},
+            'rosterDistribution': distribution, 'leaderboardTop3': board[:3],
+            'correctedMistakes': corrected, 'openMistakes': open_mistakes}
 
 
 def main():
@@ -596,34 +823,66 @@ def main():
     ids = import_bank(teacher, admin, teacher_user['id'], bank)
     students = [bootstrap.ensure_user(admin, args.base, f'student{i}', STUDENT_NAMES[i-1], student_password)
                 for i in range(1, 26)]
-    course, chapter = create_syllabus(teacher, admin, teacher_user, bank, ids)
+    course, chapters = create_syllabus(teacher, admin, teacher_user, bank, ids)
     group = teacher.call('/classes', 'POST', {'courseId': course['id'], 'name': '计算机 1 班'})
     for _, user in students:
         teacher.call(f'/classes/{group["id"]}/students', 'POST', {'studentId': user['id']})
-    deadline = (datetime.now(timezone.utc) + timedelta(days=2)).replace(microsecond=0, tzinfo=None).isoformat()
-    assignment = teacher.call('/assignments', 'POST', {
-        'classId': group['id'], 'chapterId': chapter['id'], 'title': '动态规划作业',
-        'description': '覆盖线性动态规划、背包、网格与字符串 DP。请先独立完成，再根据判题反馈订正。',
-        'problemIds': [ids[key] for key in ASSIGNMENT_KEYS], 'deadline': deadline,
-    })
-    assignment = teacher.call(f'/assignments/{assignment["id"]}/publish', 'POST')
-    tasks = create_tasks(bank, ids, assignment['id'])
+
+    descriptions = {
+        '搜索与回溯': '覆盖连通块统计、网格搜索、迷宫路径与回溯计数。请先独立完成，再根据判题反馈订正。',
+        '图论算法': '覆盖最短路、最小生成树、连通性判定与欧拉回路。请先独立完成，再根据判题反馈订正。',
+        '动态规划': '覆盖线性动态规划、背包、网格与字符串 DP。请先独立完成，再根据判题反馈订正。',
+    }
+    assignments = []
+    for plan in ASSIGNMENT_PLAN:
+        deadline = (datetime.now(timezone.utc) + timedelta(days=2)).replace(microsecond=0, tzinfo=None).isoformat()
+        assignment = teacher.call('/assignments', 'POST', {
+            'classId': group['id'], 'chapterId': chapters[plan['chapter']]['id'], 'title': plan['title'],
+            'description': descriptions[plan['chapter']],
+            'problemIds': [ids[key] for key in plan['keys']], 'deadline': deadline,
+        })
+        assignments.append(teacher.call(f'/assignments/{assignment["id"]}/publish', 'POST'))
+        print('sample: published ' + plan['title'] + ' with ' + str(len(plan['keys'])) + ' questions', flush=True)
+
+    tasks = []
+    for index, (plan, assignment) in enumerate(zip(ASSIGNMENT_PLAN, assignments)):
+        tasks += build_assignment_tasks(plan, index, bank, ids, assignment['id'])
+    practice = build_practice_tasks(bank, ids)
+
     bootstrap.MARK = MARK
-    counts = seed_submissions(students, tasks)
-    publish_showcases(students, teacher, tasks, assignment['id'])
-    backfill_times(args, tasks, assignment['id'])
-    result = verify(teacher, students, course, group, assignment['id'])
+    counts = Counter()
+    for assignment in assignments:
+        subset = [task for task in tasks if task['assignmentId'] == assignment['id']]
+        counts.update(seed_submissions(students, subset))
+    counts.update(seed_submissions(students, practice))
+
+    showcase_plan = {
+        '动态规划作业': [(0, 'max_subarray'), (0, 'lis'), (1, 'weighted_activity'),
+                        (1, 'coin_change'), (2, 'knapsack'), (2, 'grid_paths')],
+        '图论算法作业': [(0, 'bfs'), (1, 'dijkstra'), (2, 'mst')],
+        '搜索与回溯作业': [(0, 'island_count'), (1, 'word_search'), (2, 'queens')],
+    }
+    publish_showcases(students, teacher, tasks,
+                      [(assignment['id'], showcase_plan[assignment['title']]) for assignment in assignments])
+
+    all_tasks = tasks + practice
+    stamps = plan_timestamps(ASSIGNMENT_PLAN, assignments, all_tasks)
+    backfill_times(args, ASSIGNMENT_PLAN, assignments, all_tasks, stamps)
+    result = verify(teacher, students, course, group, ASSIGNMENT_PLAN, assignments, stamps, tasks)
     evidence = {
-        'course': course, 'class': group, 'assignmentId': assignment['id'],
-        'students': [user['username'] for _, user in students], 'verdicts': counts,
-        'assignmentProblems': ASSIGNMENT_KEYS, 'practiceProblems': PRACTICE_KEYS,
-        'verification': result,
-        'submissions': [{key: value for key, value in task.items() if key != 'code'} for task in tasks],
+        'course': course, 'class': group,
+        'assignments': [{'id': assignment['id'], 'title': assignment['title'],
+                         'chapter': plan['chapter'], 'questions': plan['keys']}
+                        for plan, assignment in zip(ASSIGNMENT_PLAN, assignments)],
+        'students': [user['username'] for _, user in students], 'verdicts': dict(counts),
+        'practiceProblems': PRACTICE_KEYS, 'verification': result,
+        'submissions': [{key: value for key, value in task.items() if key != 'code'} for task in all_tasks],
     }
     args.evidence.parent.mkdir(parents=True, exist_ok=True)
     args.evidence.write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print('sample: verified 25 students = 12 none + 5 partial + 8 complete', flush=True)
-    print('sample: top three solved 13 / 12 / 11; evidence=' + str(args.evidence), flush=True)
+    print('sample: three chapter assignments verified; every assignment is 12 none + 5 partial + 8 complete',
+          flush=True)
+    print('sample: top three solved 29 / 28 / 27; evidence=' + str(args.evidence), flush=True)
 
 
 if __name__ == '__main__':

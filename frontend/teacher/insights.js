@@ -76,12 +76,23 @@ async function teachingPage(tab,params) {
     panel('作业进度',taskList(ordered.slice(0,6),groups,true),ordered.length>6?jump('#assignments','查看全部作业'):null));
 }
 
-const analyticsColors = ['var(--chart-1)','var(--chart-2)','var(--chart-3)','var(--chart-4)','var(--chart-5)','var(--chart-6)'];
+const chartPalette = ['var(--chart-1)','var(--chart-2)','var(--chart-3)','var(--chart-4)','var(--chart-5)','var(--chart-6)',
+  'var(--chart-7)','var(--chart-8)','var(--chart-9)','var(--chart-10)','var(--chart-11)','var(--chart-12)'];
 const errorNames = [['wa','答案错误 WA'],['tle','超时 TLE'],['mle','超内存 MLE'],['re','运行错误 RE'],['ce','编译错误 CE']];
+
+// Classes keep a stable colour: the first twelve come from the theme palette, the rest use a
+// golden-angle hue so any number of classes still stays distinguishable.
+function classColor(index) {
+  if(index<chartPalette.length) return chartPalette[index];
+  return 'hsl('+((index*137.508)%360).toFixed(1)+' 55% var(--chart-l))';
+}
+function errorColor(index) {
+  return 'hsl('+((18+index*68)%360).toFixed(1)+' 58% var(--chart-l))';
+}
 
 function chartLegend(items) {
   return el('div',{className:'chart-legend'},items.map((item,i)=>el('span',{},
-    el('i',{style:'--legend-color:'+(item.color||analyticsColors[i%analyticsColors.length])}),item.label)));
+    el('i',{style:'--legend-color:'+(item.color||classColor(i))}),item.label)));
 }
 
 function classCompletionChart(groups,tasks) {
@@ -120,7 +131,7 @@ function accuracyChart(rows) {
   if(!questions.length) return el('p',{className:'empty'},'所选作业暂无题目统计。');
   const classes=[...new Map(rows.map(r=>[r.classId,r.className])).entries()];
   return el('div',{},
-    chartLegend(classes.map(([id,label])=>({label}))),
+    chartLegend(classes.map(([id,label],index)=>({label,color:classColor(index)}))),
     el('div',{className:'bar-chart-scroll',role:'region','aria-label':'各题最终通过率柱状图',tabIndex:0},
       el('div',{className:'bar-chart accuracy-chart',style:'min-width:'+Math.max(560,questions.length*Math.max(72,classes.length*24+42))+'px'},
         questions.map((question,index)=>el('div',{className:'bar-group'},
@@ -130,7 +141,7 @@ function accuracyChart(rows) {
             const label=className+' · '+question.title+'：'+Number(row?.passed||0)+'/'+Number(row?.students||0)+' 人通过';
             return el('div',{className:'accuracy-column',title:label,'aria-label':label},
               el('span',{className:'bar-value'},rate?Math.round(rate)+'%':'0%'),
-              el('i',{style:'height:'+rate+'%;--bar-color:'+analyticsColors[classIndex%analyticsColors.length]}));
+              el('i',{style:'height:'+rate+'%;--bar-color:'+classColor(classIndex)}));
           })),
           el('div',{className:'bar-label',title:question.title},'第 '+(index+1)+' 题'),
           el('small',{className:'bar-title',title:question.title},question.title))))));
@@ -150,12 +161,9 @@ function niceMaximum(value) {
   const power=10**Math.floor(Math.log10(value));
   return Math.ceil(value/power*2)/2*power;
 }
-function lineChart(labels,series,unit,description) {
-  const valid=series.filter(item=>item.values.some(v=>v!==null&&v!==undefined));
-  if(!labels.length||!valid.length) return el('p',{className:'empty'},'暂无可绘制的数据。');
+function chartFrame(labels,maximum,description) {
   const width=760,height=250,left=52,right=20,top=20,bottom=52;
   const plotWidth=width-left-right,plotHeight=height-top-bottom;
-  const maximum=niceMaximum(Math.max(...valid.flatMap(item=>item.values.filter(v=>v!==null&&v!==undefined).map(Number))));
   const x=index=>labels.length===1?left+plotWidth/2:left+plotWidth*index/(labels.length-1);
   const y=value=>top+plotHeight-Number(value)/maximum*plotHeight;
   const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':description});
@@ -169,27 +177,83 @@ function lineChart(labels,series,unit,description) {
     if(index%labelStep&&index!==labels.length-1) return;
     svg.append(svgText(x(index),height-25,label,'axis-label'));
   });
+  return {svg,x,y,left,right,top,bottom,plotWidth,plotHeight};
+}
+function lineChart(labels,series,unit,description) {
+  const valid=series.filter(item=>item.values.some(v=>v!==null&&v!==undefined));
+  if(!labels.length||!valid.length) return el('p',{className:'empty'},'暂无可绘制的数据。');
+  const maximum=niceMaximum(Math.max(...valid.flatMap(item=>item.values.filter(v=>v!==null&&v!==undefined).map(Number))));
+  const frame=chartFrame(labels,maximum,description);
   valid.forEach((item,seriesIndex)=>{
-    const color=analyticsColors[seriesIndex%analyticsColors.length];
-    const points=item.values.map((value,index)=>value===null||value===undefined?null:{x:x(index),y:y(value),value:Number(value),index}).filter(Boolean);
-    if(points.length>1) svg.append(svgNode('polyline',{points:points.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:color,class:'analytics-line'}));
+    const color=classColor(seriesIndex);
+    const points=item.values.map((value,index)=>value===null||value===undefined?null:{x:frame.x(index),y:frame.y(value),value:Number(value),index}).filter(Boolean);
+    if(points.length>1) frame.svg.append(svgNode('polyline',{points:points.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:color,class:'analytics-line'}));
     for(const point of points) {
       const circle=svgNode('circle',{cx:point.x,cy:point.y,r:4,fill:color,class:'analytics-point'});
       circle.append(svgNode('title',{},item.label+' · '+labels[point.index]+'：'+Math.round(point.value*10)/10+unit));
-      svg.append(circle);
+      frame.svg.append(circle);
     }
   });
-  return el('div',{},chartLegend(valid),el('div',{className:'line-chart-scroll'},svg));
+  return el('div',{},chartLegend(valid.map((item,index)=>({label:item.label,color:classColor(index)}))),
+    el('div',{className:'line-chart-scroll'},frame.svg));
 }
 
-function performanceChart(rows,key,unit,description) {
+// Distribution view per question: the band spans the fastest and slowest accepted run,
+// the line is the average and every dot is one accepted submission.
+function distributionChart(rows,samples,metric,unit,description) {
   const questions=questionGroups(rows);
   const classes=[...new Map(rows.map(r=>[r.classId,r.className])).entries()];
-  const series=classes.map(([classId,label])=>({label,values:questions.map(question=>{
-    const value=question.rows.find(r=>r.classId===classId)?.[key];
-    return value===null||value===undefined?null:Number(value);
-  })}));
-  return lineChart(questions.map((q,i)=>'题 '+(i+1)),series,unit,description+'。横轴按作业原题序排列。');
+  if(!questions.length||!classes.length) return el('p',{className:'empty'},'所选作业暂无用时或内存数据。');
+  const points=new Map();
+  for(const sample of samples||[]) {
+    const value=Number(sample[metric]);
+    if(!Number.isFinite(value)) continue;
+    const key=sample.classId+':'+sample.problemId;
+    if(!points.has(key)) points.set(key,[]);
+    points.get(key).push(value);
+  }
+  const statKeys={ms:{avg:'avgMs',min:'minMs',max:'maxMs'},kb:{avg:'avgKb',min:'minKb',max:'maxKb'}};
+  const stat=()=>statKeys[metric];
+  const maximum=niceMaximum(Math.max(1,...questions.flatMap(question=>classes.map(([classId])=>{
+    const row=question.rows.find(r=>r.classId===classId);
+    return row?Number(row[stat().max]||0):0;
+  }))));
+  const frame=chartFrame(questions.map((q,i)=>'题 '+(i+1)),maximum,description+'。横轴按作业原题序排列。');
+  classes.forEach(([classId,className],classIndex)=>{
+    const color=classColor(classIndex);
+    const upper=[],lower=[];
+    questions.forEach((question,index)=>{
+      const row=question.rows.find(r=>r.classId===classId);
+      if(!row||row[stat().max]==null) return;
+      upper.push({x:frame.x(index),y:frame.y(row[stat().max])});
+      lower.push({x:frame.x(index),y:frame.y(row[stat().min])});
+      const values=points.get(classId+':'+question.id)||[];
+      values.forEach((value,order)=>{
+        const jitter=(order%7-3)*3.2;
+        const dot=svgNode('circle',{cx:frame.x(index)+jitter,cy:frame.y(value),r:2.6,fill:color,class:'analytics-sample'});
+        dot.append(svgNode('title',{},className+' · '+question.title+'：'+value+unit));
+        frame.svg.append(dot);
+      });
+    });
+    if(upper.length>1) {
+      const polygon=[...upper,...lower.reverse()].map(p=>p.x+','+p.y).join(' ');
+      frame.svg.append(svgNode('polygon',{points:polygon,fill:color,class:'analytics-band'}));
+    }
+    const averages=questions.map((question,index)=>{
+      const row=question.rows.find(r=>r.classId===classId);
+      const value=row?row[stat().avg]:null;
+      return value===null||value===undefined?null:{x:frame.x(index),y:frame.y(value),value:Number(value),index};
+    }).filter(Boolean);
+    if(averages.length>1) frame.svg.append(svgNode('polyline',{points:averages.map(p=>p.x+','+p.y).join(' '),
+      fill:'none',stroke:color,class:'analytics-line'}));
+    for(const point of averages) {
+      const circle=svgNode('circle',{cx:point.x,cy:point.y,r:4,fill:color,class:'analytics-point'});
+      circle.append(svgNode('title',{},className+' · '+(point.index+1)+' 题平均：'+Math.round(point.value*10)/10+unit));
+      frame.svg.append(circle);
+    }
+  });
+  return el('div',{},chartLegend(classes.map(([id,label],index)=>({label,color:classColor(index)}))),
+    el('div',{className:'line-chart-scroll'},frame.svg));
 }
 
 function errorChart(rows) {
@@ -198,7 +262,7 @@ function errorChart(rows) {
   const maximum=Math.max(0,...rows.map(row=>errorNames.reduce((sum,[key])=>sum+Number(row[key]||0),0)));
   if(!questions.length||!maximum) return el('p',{className:'empty'},'当前作业没有判题错误记录。');
   return el('div',{},
-    chartLegend(errorNames.map(([key,label],i)=>({label,color:analyticsColors[i]}))),
+    chartLegend(errorNames.map(([key,label],i)=>({label,color:errorColor(i)}))),
     el('div',{className:'bar-chart-scroll',role:'region','aria-label':'各题判题错误分布堆叠柱状图',tabIndex:0},
       el('div',{className:'bar-chart error-chart',style:'min-width:'+Math.max(560,questions.length*Math.max(76,classes.length*27+42))+'px'},
         questions.map((question,index)=>el('div',{className:'bar-group'},
@@ -209,7 +273,7 @@ function errorChart(rows) {
             const label=className+' · '+question.title+'：'+total+' 次错误';
             return el('div',{className:'error-column',title:label,'aria-label':label},
               el('span',{className:'bar-value'},String(total)),
-              el('div',{className:'error-track'},counts.map((value,i)=>value?el('i',{style:'height:'+(value/maximum*100)+'%;--bar-color:'+analyticsColors[i]},
+              el('div',{className:'error-track'},counts.map((value,i)=>value?el('i',{style:'height:'+(value/maximum*100)+'%;--bar-color:'+errorColor(i)},
                 el('span',{hidden:true},errorNames[i][1]+' '+value+' 次')):null)));
           })),
           el('div',{className:'bar-label',title:question.title},'第 '+(index+1)+' 题'),
@@ -243,7 +307,7 @@ async function analyticsDashboard(groups,courses,published,params) {
   const titles=[...new Set(available.map(a=>a.title))];
   const selected=titles.includes(params.get('task'))?params.get('task'):titles[0]||'';
   const filtered=available.filter(a=>a.title===selected);
-  let data={questions:[],trend:[]},loadError='';
+  let data={questions:[],trend:[],samples:[]},loadError='';
   if(selected) try {
     const query=new URLSearchParams(scope);query.set('task',selected);
     data=await api('/teaching/analytics?'+query);
@@ -255,18 +319,22 @@ async function analyticsDashboard(groups,courses,published,params) {
     {label:'提交次数',values:trend.map(r=>Number(r.submissions))},
     {label:'AC 次数',values:trend.map(r=>Number(r.accepted))}],' 次',(selected||'当前范围')+' 的每日提交与 AC 趋势');
   return el('div',{className:'analytics-dashboard'},
-    titleBar('学情分析',label('统计范围',selection),picker),
+    titleBar('学情分析',label('统计范围',selection)),
     el('section',{className:'analytics-context'},el('div',{},hint('当前分析作业'),el('h2',{},selected||'暂无已发布作业')),
       el('div',{className:'analytics-summary'},el('span',{},filtered.length+' 个教学班次'),el('span',{},questionGroups(data.questions||[]).length+' 道题目'),
         el('span',{},totalOf(trend,'submissions')+' 次提交'))),
     el('details',{className:'rules'},el('summary',{},'统计口径'),
-      el('p',{},'按当前班级名单统计截止前正式提交，不含补练。最终通过率按每题至少一次 AC 的学生数计算；用时与内存取 AC 提交平均值；趋势按提交日期聚合。')),
+      el('p',{},'按当前班级名单统计截止前正式提交，不含补练。最终通过率按每题至少一次 AC 的学生数计算；用时与内存按每次 AC 提交给出分布，浅色带为最快到最慢区间、折线为平均值、圆点为单次提交；趋势按提交日期聚合。')),
     loadError?el('p',{className:'error',role:'alert'},'详细图表加载失败：'+loadError):null,
     panel('各班提交状态',classCompletionChart(visible,filtered)),
-    panel('当前作业 · 题目最终正确率',hint('每根柱子表示一个班级中最终通过该题的学生比例；全部未通过时也会保留 0% 柱位。'),accuracyChart(data.questions||[])),
+    el('section',{className:'panel'},el('div',{className:'panel-head'},el('h2',{},'当前作业 · 题目最终正确率'),
+      el('div',{className:'actions'},picker)),
+      hint('每根柱子表示一个班级中最终通过该题的学生比例；全部未通过时也会保留 0% 柱位。'),accuracyChart(data.questions||[])),
     el('div',{className:'analytics-two-column'},
-      panel('各题平均用时',hint('单位：毫秒（ms），不同颜色代表不同班级。'),performanceChart(data.questions||[],'avgMs',' ms','各题平均用时')),
-      panel('各题平均内存',hint('单位：KB，不同颜色代表不同班级。'),performanceChart(data.questions||[],'avgKb',' KB','各题平均内存'))),
+      panel('各题用时分布',hint('单位：毫秒（ms），不同颜色代表不同班级。浅色带为最快到最慢区间，折线为平均值，圆点为每一次 AC 提交。'),
+        distributionChart(data.questions||[],data.samples||[],'ms',' ms','各题用时分布')),
+      panel('各题内存分布',hint('单位：KB，不同颜色代表不同班级。浅色带为最小到最大占用，折线为平均值，圆点为每一次 AC 提交。'),
+        distributionChart(data.questions||[],data.samples||[],'kb',' KB','各题内存分布'))),
     panel('提交趋势',hint('每日正式提交次数与其中 AC 次数。'),trendChart),
     panel('当前作业 · 判题错误分布',hint('柱高表示错误提交总数，颜色区分判题类型；多班级按题分组。'),errorChart(data.questions||[])),
     panel('历次作业',taskList(available,groups,true)));

@@ -32,7 +32,8 @@ class InsightsControllerTest {
     void analyticsUsesDefaultScopeAndReturnsStandardEnvelope() throws Exception {
         when(insights.analytics(7L, 0L, 0L, "")).thenReturn(Map.of(
                 "questions", List.of(Map.of("problemId", 11L, "classId", 3L)),
-                "trend", List.of(Map.of("day", "2026-12-15", "submissions", 2L, "accepted", 1L))));
+                "trend", List.of(Map.of("day", "2026-12-15", "submissions", 2L, "accepted", 1L)),
+                "samples", List.of(Map.of("problemId", 11L, "classId", 3L, "ms", 42))));
 
         mvc.perform(get("/api/teaching/analytics").principal(auth))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.code").value(0))
@@ -47,7 +48,7 @@ class InsightsControllerTest {
     @Test
     void analyticsPassesSelectedScopeAndTask() throws Exception {
         when(insights.analytics(7L, 3L, 4L, "同名作业")).thenReturn(Map.of(
-                "questions", List.of(), "trend", List.of()));
+                "questions", List.of(), "trend", List.of(), "samples", List.of()));
 
         mvc.perform(get("/api/teaching/analytics").principal(auth)
                         .queryParam("classId", "3").queryParam("courseId", "4")
