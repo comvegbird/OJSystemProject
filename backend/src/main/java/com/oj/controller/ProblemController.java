@@ -45,8 +45,9 @@ public class ProblemController {
             @RequestParam(defaultValue = "20") int pageSize,
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) Integer difficulty,
-            @RequestParam(required = false) String tag) {
-        return ApiResponse.ok(problemService.list(userId(), role(), keyword, difficulty, tag, null, null, page, pageSize));
+            @RequestParam(required = false) String tag,
+            @RequestParam(required = false) String visibility) {
+        return ApiResponse.ok(problemService.list(userId(), role(), keyword, difficulty, tag, null, null, page, pageSize, visibility));
     }
 
     @GetMapping("/{id}")

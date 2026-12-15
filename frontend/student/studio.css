@@ -1,30 +1,12 @@
 /* Student workspace and coding studio */
-:root {
-  --canvas: #f5f6fb; --bg-canvas: var(--canvas);
-  --accent: #454bd1; --focus: var(--accent); --accent-hover: #3730a3;
-  --accent-soft: #edefff; --line: #e0e4ef; --border-subtle: var(--line);
-  --muted: #58647c; --radius: 14px; --control-radius: 9px;
-  --lift: 0 4px 16px #20336108;
-}
-:root[data-theme=dark] {
-  --canvas: #0c1120; --surface: #151d30; --ink: #eff3ff; --muted: #abb9d3;
-  --line: #2a354e; --accent: #a5b4ff; --accent-hover: #c7d2fe; --accent-soft: #252f56;
-  --bg-canvas: var(--canvas); --bg-surface: var(--surface); --bg-subtle: #192338;
-  --bg-muted: #222e45; --text-ink: var(--ink); --text-muted: var(--muted);
-  --border-subtle: var(--line); --control-border: #37445f; --control-bg: #10182a;
-  --inset-bg: #25314a; --badge-bg: var(--inset-bg); --row-hover: #1c2942;
-  --focus: var(--accent); --lift: 0 5px 20px #04071424;
-}
+:root { --lift: 0 4px 16px #29214e08; }
+:root[data-theme=dark] { --lift: 0 5px 20px #04071424; }
 body { font-variant-numeric: tabular-nums; }
 .topbar { background: var(--surface); }
 .topbar-inner { gap: 15px; overflow-y: auto; flex-wrap: nowrap; }
 .brand { margin-bottom: 12px; }
-.brand-mark, .button.primary, :root[data-theme=dark] .button.primary {
-  background: linear-gradient(115deg,#4659d9,#6244db); border-color: #5a59e7; color: white;
-}
-.brand-mark { box-shadow: 0 4px 14px #5755df33; }
-.button.primary:hover { filter: brightness(1.08); box-shadow: 0 4px 14px #534cdc35; }
-.workspace-nav a[aria-current=page] { box-shadow: inset 3px 0 #7478f8; }
+.brand-mark { box-shadow: 0 4px 14px #1253C633; }
+.button.primary:hover { box-shadow: 0 4px 14px #1253C635; }
 .panel, .dashboard-section, .dashboard-metric { box-shadow: var(--lift); }
 #quick-open, #fold-nav, .theme-toggle {
   display: flex; align-items: center; justify-content: center; gap: 9px;
@@ -63,7 +45,7 @@ kbd { font: 11px var(--font-mono); padding: 2px 5px; border-radius: 5px; border:
 .activity-months span { white-space: nowrap; }
 .review-advice {
   padding: 18px 22px; border-top: 1px solid var(--line);
-  background: linear-gradient(100deg,color-mix(in srgb,#8461ff 15%,var(--surface)),var(--surface));
+  background: linear-gradient(100deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface));
 }
 .review-advice a { padding: 7px 12px; border-radius: 8px; background: var(--accent-soft); }
 .review-advice strong { font-size: 15px; }
@@ -172,3 +154,6 @@ kbd { font: 11px var(--font-mono); padding: 2px 5px; border-radius: 5px; border:
 }
 @keyframes drift { 50% { transform: translateY(-5px); } }
 @keyframes solved { from { box-shadow: 0 0 0 8px #34d39932; background: #34d39924; } }
+
+.study-home .home-welcome::before { background:none }
+.study-home .dashboard-review { background:var(--bg-subtle) }

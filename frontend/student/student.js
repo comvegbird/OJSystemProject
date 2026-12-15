@@ -276,18 +276,72 @@ function nextExercise(assignment) {
   return {problem, attempted, href};
 }
 
+function homePractice(items, get) {
+  const topics = new Map();
+  const ranked = [...items].sort((a, b) => b.failedCount - a.failedCount);
+  for (const item of ranked) {
+    const topic = item.knowledgePoints.map(point => point.title.replace(/^【演示】\s*/, '').trim())
+      .find(name => name && !topics.has(name));
+    if (topic) topics.set(topic, item);
+  }
+
+  const retry = item => link('重练原题 →', route('problem/' + item.problemId, {
+    assignment: item.assignmentId, back: route('mistake/' + item.problemId)
+  }), 'home-review-action');
+  const practice = element('section', {class: 'home-practice'},
+    element('h3', {}, topics.size ? '薄弱知识点 · 针对性练习' : '针对性练习'));
+  if (!topics.size) {
+    const item = ranked[0];
+    practice.append(text('对照判题结果，重新练习「' + item.title + '」。'), retry(item));
+    return practice;
+  }
+
+  const used = new Set(items.map(item => item.problemId));
+  for (const [topic, item] of topics) {
+    const row = element('div', {class: 'home-practice-row'},
+      element('strong', {}, topic), retry(item));
+    practice.append(row);
+    // Keep the original exercise available if the topic has no other visible problems.
+    const query = new URLSearchParams({tag: topic, page: 1, pageSize: 5});
+    get('/problems?' + query).catch(() => null).then(data => {
+      const matches = (data?.items || []).filter(problem => !used.has(problem.id))
+        .slice(0, topics.size === 1 ? 2 : 1);
+      if (!matches.length) return;
+      const back = route('problems', {tag: topic});
+      row.replaceWith(...matches.map(problem => {
+        used.add(problem.id);
+        const level = DIFFICULTY[problem.difficulty];
+        return element('div', {class: 'home-practice-row'},
+          element('strong', {}, level ? topic + ' · ' + level : topic),
+          link(problem.title + ' →', route('problem/' + problem.id, {back}), 'home-review-action'));
+      }));
+    });
+  }
+  return practice;
+}
+
+function homeReviewComplete(totals) {
+  const corrected = totals?.corrected > 0;
+  return element('div', {class: 'home-review-complete'},
+    element('span', {class: 'home-review-check', 'aria-hidden': 'true'}, '✓'),
+    element('strong', {}, corrected ? '太棒了，所有错题均已订正！' : '暂无待订正错题'),
+    text(corrected ? '已订正 ' + totals.corrected + ' 道题，去试试新的挑战吧。' : '去题库挑一道感兴趣的题吧。', 'muted small'),
+    link('继续挑战 →', '#problems', 'button primary'));
+}
+
 async function renderHome(get) {
+  const previewSize = 5;
   const [courses, classes, assignments, recentResult, openMistakes, activity] = await Promise.all([
     get('/courses'),
     get('/classes'),
     get('/assignments'),
-    get('/me/submissions?page=1&pageSize=5').then(
+    get('/me/submissions?page=1&pageSize=' + previewSize).then(
       (data) => ({data, failed: false}),
       () => ({data: {items: []}, failed: true})
     ),
-    get('/me/mistakes?state=OPEN&page=1&pageSize=1').then(
-      (data) => ({total: data.total, failed: false}),
-      () => ({total: null, failed: true})
+    get('/me/mistakes?state=OPEN&page=1&pageSize=' + previewSize).then(
+      (data) => ({total: data.total, items: data.items || [], failed: false}),
+      () => ({total: null, items: [], failed: true})
     ),
     get('/me/mistakes/stats?days=140').catch(() => null)
   ]);
@@ -343,37 +397,45 @@ async function renderHome(get) {
 
   const userName = state.user?.displayName || state.user?.username || '同学';
 
-  const recentSection = element('section', {class: 'dashboard-section'},
+  const recentSection = element('section', {class: 'dashboard-section home-recent'},
     element('div', {class: 'dashboard-section-heading'},
-      element('div', {},
-        element('h2', {}, '最近提交'),
-        null),
+      element('h2', {}, '最近提交'),
       link('全部记录', '#records', 'dashboard-section-link')),
     recentList);
-  const taskSection = element('section', {class: 'dashboard-section'},
+  const taskSection = element('section', {class: 'dashboard-section home-tasks'},
     element('div', {class: 'dashboard-section-heading'},
-      element('div', {},
-        element('h2', {}, '待完成作业'),
-        null),
-      pendingAssignments.length ? badge(pendingAssignments.length + ' 项待办', 'wait') : null),
+      element('h2', {}, '待完成作业'),
+      pendingAssignments.length ? element('div', {class: 'row'},
+        badge(pendingAssignments.length + ' 项待办', 'wait'),
+        pendingAssignments.length > 2 ? link('查看全部作业', '#assignments', 'dashboard-section-link') : null) : null),
     taskCards.length
       ? element('div', {class: 'dashboard-task-list'}, taskCards)
-      : empty('目前没有待完成作业，保持节奏继续练习。'),
-    pendingAssignments.length > 6
-      ? link('查看全部作业', '#assignments', 'dashboard-section-link')
-      : null);
-  const reviewSection = element('section', {class: 'dashboard-section dashboard-review'},
-    element('div', {class: 'review-icon', 'aria-hidden': 'true'}, '✦'),
-    element('div', {}, element('h2', {}, '智能错题复盘'),
-      text(openMistakes.failed ? '错题数量暂时无法加载。' : openMistakes.total ? '还有 ' + openMistakes.total + ' 道错题等待订正。' : '暂无待订正错题。', 'muted small'),
-      link('查看错题本 →', '#mistakes', 'dashboard-section-link')));
+      : empty('目前没有待完成作业，保持节奏继续练习。'));
+  const reviewItems = openMistakes.items.map(item => {
+    const topics = item.knowledgePoints.slice(0, 2).map(point => point.title.replace(/^【演示】\s*/, ''));
+    return element('li', {}, element('a', {href: route('mistake/' + item.problemId)},
+      element('span', {class: 'home-review-info'},
+        element('strong', {title: item.title}, item.title),
+        element('span', {class: 'muted'}, ['错误 ' + item.failedCount + ' 次', ...topics].join(' · '))),
+      element('span', {class: 'home-review-action'}, '去订正 →')));
+  });
+  const compact = reviewItems.length > 0 && reviewItems.length <= 2;
+  const reviewSection = element('section', {class: 'dashboard-section dashboard-review' + (compact ? ' compact-review' : '')},
+    element('div', {class: 'dashboard-section-heading'},
+      element('h2', {}, element('span', {class: 'review-icon', 'aria-hidden': 'true'}, '✦'), '智能错题复盘'),
+      link('查看错题本 →', '#mistakes', 'dashboard-section-link')),
+    reviewItems.length ? element('ul', {class: 'home-review-list'}, reviewItems)
+      : openMistakes.failed ? empty('错题暂时无法加载，请前往错题本查看。') : homeReviewComplete(activity?.totals),
+    compact ? homePractice(openMistakes.items, get) : null);
 
   const next = pendingAssignments[0];
   const exercise = nextExercise(next);
   const layout = element('div', {class: 'dashboard-layout'},
     element('div', {class: 'dashboard-main'}, taskSection, recentSection),
     element('aside', {class: 'dashboard-aside'},
-      learningActivity(activity?.timeline), reviewSection));
+      learningActivity(activity?.timeline) || element('section', {class: 'dashboard-section'},
+        element('h2', {}, '学习活跃度'), empty('学习记录暂时无法加载。')),
+      reviewSection));
 
   const hour = new Date().getHours();
   const greeting = hour < 6 ? '夜深了' : hour < 12 ? '上午好' : hour < 18 ? '下午好' : '晚上好';
@@ -462,6 +524,51 @@ async function renderAssignments(get) {
   return [heading('作业', '查看已发布作业、截止时间和个人完成进度。'), panel(assignmentList(assignments, chapters, classes))];
 }
 
+function classSolutions(id,posts) {
+  const section=panel(element('h2',{},'班级优秀题解'));
+  const stateLabel={PENDING:'待审核',APPROVED:'已精选',DECLINED:'未采纳'};
+  section.append(text('在本次作业的正式 AC 提交详情中可以自愿投稿。教师精选后，作业截止才向本班开放。','muted'));
+  for(const item of posts) {
+    const message=text('','muted');
+    const withdraw=action('撤回投稿',async()=>{
+      if(!confirm('撤回后该题解会从班级和贡献榜移除，同一提交不能再次投稿。确认撤回？')) return;
+      withdraw.disabled=true;
+      try {
+        await api('/assignments/'+id+'/showcase/'+item.submissionId,{method:'DELETE'});
+        await render();
+      } catch(e) { message.textContent=e.message; withdraw.disabled=false; }
+    });
+    section.append(element('details',{class:'student-solution'},
+      element('summary',{},item.title+(item.mine?' · 我的投稿 · '+stateLabel[item.state]:'')),
+      text(item.explanation),codeBlock(item.code,item.language),
+      item.mine && item.state!=='DECLINED'?withdraw:null,message));
+  }
+  return section;
+}
+
+function offerSolution(submission) {
+  const note=element('textarea',{maxlength:1500,rows:3,placeholder:'简述思路、复杂度和易错点','aria-label':'解题思路'});
+  const consent=element('input',{type:'checkbox'});
+  const status=text('','muted');
+  status.setAttribute('role','status');
+  const send=action('投稿给任课教师',async()=>{
+    if(!note.value.trim() || !consent.checked) {
+      status.textContent='请填写解题思路并确认授权。';return;
+    }
+    send.disabled=true;
+    try {
+      await api('/assignments/'+submission.assignmentId+'/showcase/'+submission.id,
+        {method:'POST',json:{explanation:note.value.trim()}});
+      status.textContent='投稿成功，可在作业详情查看审核状态或撤回。';
+      note.disabled=consent.disabled=true;
+    } catch(e) {status.textContent=e.message;send.disabled=false;}
+  },'button primary');
+  return element('details',{class:'panel student-solution'},element('summary',{},'分享我的题解'),
+    text('仅限设置截止时间的作业。请先检查代码与注释，避免包含姓名、学号等个人信息。'),note,
+    element('label',{},consent,' 我同意教师审核后，在作业截止后向本班匿名展示本次完整代码和思路，并统计题解贡献。'),
+    element('div',{class:'row'},send,link('查看作业与投稿','#assignment/'+submission.assignmentId)),status);
+}
+
 async function renderAssignment(id, get) {
   const [assignment, classes] = await Promise.all([get('/assignments/' + id), get('/classes')]);
   const group = classes.find((item) => item.id === assignment.classId);
@@ -482,7 +589,8 @@ async function renderAssignment(id, get) {
       closed ? text('作业已截止，继续练习的提交单独记录。', 'notice wait') : null),
     panel(element('div', {class: 'row between'}, element('h2', {}, '作业题目'),
       link('查看本作业提交', route('records', {assignment: id}))),
-      rows.length ? table(['题号', '题目', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。'))
+      rows.length ? table(['题号', '题目', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。')),
+    assignment.deadline ? classSolutions(id,await get('/assignments/'+id+'/showcase')) : null
   ];
 }
 
@@ -604,19 +712,69 @@ function verdictSummary(submission) {
     submission.status === 'SYSTEM_ERROR' ? text('评测系统发生异常。代码草稿仍可编辑。', 'notice error') : null);
 }
 
+function resourceMetric(name, value, limit, unit, exceeded) {
+  const measured = Number.isFinite(value) && value >= 0;
+  const limited = Number.isFinite(limit) && limit > 0;
+  const comparable = measured && limited;
+  const over = exceeded || (comparable && value > limit);
+  const tone = over ? 'over' : comparable ? 'within' : '';
+  const label = over ? '已超限' : comparable ? '未超限' : '';
+  const bar = element('div', {class: 'resource-track', 'aria-hidden': 'true'});
+  if (comparable) {
+    const fill = element('span');
+    fill.style.width = Math.min(100, value / limit * 100) + '%';
+    bar.append(fill);
+  }
+  return element('div', {class: 'resource ' + tone},
+    element('dt', {class: 'small muted'}, name),
+    element('dd', {},
+      element('div', {class: 'resource-value'}, measured ? value : '—',
+        measured ? element('small', {}, ' ' + unit) : null,
+        label ? element('span', {class: 'resource-state'}, label) : null),
+      bar, element('small', {}, limited ? '上限 ' + limit + ' ' + unit :
+        limit === undefined ? '正在读取上限…' : '上限暂不可用')));
+}
+
+function submissionSummary(submission, problem) {
+  const {status, timeUsedMs, memoryKb} = submission;
+  const metrics = element('dl', {class: 'submission-metrics'});
+  function compare({timeLimitMs, memoryLimitKb}) {
+    metrics.replaceChildren(
+      resourceMetric('单个测试最长耗时', timeUsedMs, timeLimitMs, 'ms', status === 'TLE'),
+      resourceMetric('峰值内存', memoryKb, memoryLimitKb, 'KB', status === 'MLE'));
+  }
+  compare({});
+  problem.then(limits => compare({timeLimitMs: null, memoryLimitKb: null, ...limits}));
+  return element('div', {},
+    element('div', {class: 'row between'}, element('h2', {}, '正式判题结果'), verdictBadge(status, true)),
+    metrics,
+    status === 'SYSTEM_ERROR' ? text('判题服务异常，请稍后重试。', 'notice error') : null,
+    MISTAKE_VERDICTS.includes(status)
+      ? link('查看错题复盘', route('mistake/' + submission.problemId, {attempt: submission.id}), 'button primary')
+      : null);
+}
+
 function showDiagnostic(target, report, submission) {
   const cases = (report.testCases || []).filter((item) => !item.hidden);
   const passed = cases.filter((item) => item.status === 'AC' || item.passed === true).length;
   const message = report.diagnostics?.publicErrorMessage;
-  target.replaceChildren(element('div', {}, element('h3', {}, '判题诊断'),
-    cases.length ? text('已执行公开样例 · 通过 ' + passed + ' / ' + cases.length, 'muted small') :
-      text('没有公开样例的诊断详情。', 'muted small'),
-    message ? text(message === 'Judge result: ' + submission.status ? STATUS[submission.status] : message, 'text') : null,
-    cases.length ? element('ul', {class: 'list'}, cases.map((item) => element('li', {class: 'row between'},
-      element('span', {}, '公开样例 ' + (item.caseId ?? item.caseNo)),
-      element('span', {}, ...(item.status ? [verdictBadge(item.status)] : [badge(item.passed ? '通过' : '未通过')]),
-        (item.executionTimeMs ?? item.timeUsedMs) != null ? ' · ' + (item.executionTimeMs ?? item.timeUsedMs) + ' ms' : null)
-    ))) : null));
+  const {status} = submission;
+  const hiddenFailure = cases.length && passed === cases.length && ['TLE', 'WA', 'MLE', 'RE'].includes(status);
+  const explanation = hiddenFailure
+    ? '已执行的公开样例均通过，但程序在隐藏测试中' + STATUS[status] + '，因此本次提交未通过。'
+    : '正式判题包含公开样例和隐藏测试，这里只列出已执行的公开样例。';
+  target.replaceChildren(element('div', {class: 'diagnostic-report'},
+    element('div', {class: 'row between'}, element('h3', {}, '判题诊断'),
+      cases.length ? text('已执行公开样例 · 通过 ' + passed + ' / ' + cases.length, 'muted small') : null),
+    cases.length ? text(explanation, 'small diagnostic-note') : text('没有公开样例的诊断详情。', 'muted small'),
+    message && message !== 'Judge result: ' + status && message !== STATUS[status] ? text(message, 'text') : null,
+    cases.length ? element('ul', {class: 'list'}, cases.map((item) => {
+      const time = item.executionTimeMs ?? item.timeUsedMs;
+      return element('li', {class: 'row between'},
+        element('span', {}, '公开样例 ' + (item.caseId ?? item.caseNo)),
+        element('span', {class: 'row'}, item.status ? verdictBadge(item.status) : badge(item.passed ? '通过' : '未通过'),
+          time != null ? element('span', {class: 'sample-time muted small'}, time + ' ms') : null));
+    })) : null));
 }
 
 function reveal(node) {
@@ -633,7 +791,7 @@ async function loadDiagnostic(target, submission, signal) {
       if (signal.aborted) return;
       if (report) {
         showDiagnostic(target, report, submission);
-        reveal(target);
+        if (!target.closest('.submission-detail')) reveal(target);
         return;
       }
     } catch (error) {
@@ -649,12 +807,12 @@ async function loadDiagnostic(target, submission, signal) {
     }));
 }
 
-async function watchSubmission(target, id, signal, initial) {
+async function watchSubmission(target, id, signal, initial, summary = verdictSummary) {
   const info = element('div');
   const diagnostic = element('div');
   const feedback = element('div', {role: 'status'});
   target.replaceChildren(info, feedback, diagnostic);
-  info.append(initial ? verdictSummary(initial) : text('正在读取提交 #' + id + '…', 'muted'));
+  info.append(initial ? summary(initial) : text('正在读取提交 #' + id + '…', 'muted'));
   const started = Date.now();
   let failures = 0;
   if (initial) await delay(POLL_INTERVAL, signal);
@@ -662,12 +820,12 @@ async function watchSubmission(target, id, signal, initial) {
     try {
       const submission = await api('/submissions/' + id, {signal, cache: 'no-store'});
       if (signal.aborted) return;
-      info.replaceChildren(verdictSummary(submission));
+      info.replaceChildren(summary(submission));
       feedback.replaceChildren();
       failures = 0;
       if (!ACTIVE.has(submission.status)) {
         // The verdict grows the panel, so it can fall below the fold even when it was visible at submit time.
-        reveal(target);
+        if (!target.closest('.submission-detail')) reveal(target);
         target.classList.add('settled');
         target.classList.toggle('accepted', submission.status === 'AC');
         void loadDiagnostic(diagnostic, submission, signal);
@@ -678,7 +836,7 @@ async function watchSubmission(target, id, signal, initial) {
       failures++;
       feedback.replaceChildren(text(describeError(error), 'notice error'));
       if ([403, 404].includes(error.status) || failures >= 5) {
-        feedback.append(action('重新查询', () => void watchSubmission(target, id, signal)));
+        feedback.append(action('重新查询', () => void watchSubmission(target, id, signal, null, summary)));
         return;
       }
     }
@@ -907,19 +1065,42 @@ async function renderRecords(params, get) {
 async function renderSubmission(id, get, signal) {
   const submission = await get('/submissions/' + id);
   if (signal.aborted) return [];
+  // Keep the verdict available even if the problem is no longer accessible.
+  const problem = get('/problems/' + submission.problemId +
+    (submission.assignmentId ? '?assignmentId=' + submission.assignmentId : '')).catch(() => null);
+  const share=element('div',{hidden:true});
+  const summary = current => {
+    if(current.status==='AC' && current.assignmentId && !current.isPractice) {
+      get('/assignments/'+current.assignmentId).then(assignment=>{
+        if(!signal.aborted && assignment.deadline) {
+          share.replaceChildren(offerSolution(current));
+          share.hidden=false;
+        }
+      }).catch(()=>{}); // A former class member can still read their submission.
+    }
+    return submissionSummary(current, problem);
+  };
   const result = element('div', {class: 'verdict', role: 'status'});
-  void watchSubmission(result, id, signal, submission);
-  const failure = ['WA', 'TLE', 'MLE', 'RE', 'CE'].includes(submission.status);
+  if (ACTIVE.has(submission.status)) {
+    void watchSubmission(result, id, signal, submission, summary);
+  } else {
+    const diagnostic = element('div');
+    result.append(summary(submission), diagnostic);
+    void loadDiagnostic(diagnostic, submission, signal);
+  }
+  const title = heading(submission.problemTitle, null, '#records', '返回提交记录');
+  title.append(element('div', {class: 'row muted small'},
+    element('span', {}, '提交编号 #' + submission.id),
+    element('span', {}, '提交时间 ' + formatDate(submission.createdAt))));
   return [
-    heading('提交 #' + id, submission.problemTitle + ' · ' + formatDate(submission.createdAt), '#records', '返回提交记录'),
-    element('div', {class: 'grid'},
-      panel(element('div', {class: 'row between'}, element('h2', {}, '提交代码'),
-        link('打开题目', route('problem/' + submission.problemId, {assignment: submission.assignmentId}))),
-      codeWithCopy(codeBlock(submission.code || '', submission.language))),
-      panel(element('h2', {}, '评测结果'), result),
-      failure ? panel(element('h2', {}, '错题分析'),
-        text('本次失败提交 #' + id + ' 已记入智能错题本，可在复盘中查看 AI 分析与推荐练习。', 'muted'),
-        element('div', {class: 'row'}, link('打开本题错题复盘', route('mistake/' + submission.problemId, {attempt: id}), 'button'))) : null)
+    element('div', {class: 'row between submission-heading'}, title,
+      link('打开题目', route('problem/' + submission.problemId, {assignment: submission.assignmentId}), 'button')),
+    element('div', {class: 'grid submission-detail'},
+      panel(result),
+      panel(element('div', {class: 'row'}, element('h2', {}, '提交代码'),
+        submission.language ? badge(submission.language === 'python' ? 'Python' : submission.language) : null),
+        codeWithCopy(codeBlock(submission.code || '', submission.language)))),
+    share
   ];
 }
 
@@ -955,6 +1136,7 @@ async function render() {
   try {
     let content;
     if (name === 'home') content = await renderHome(get);
+    else if (name === 'board') content = [await leaderboard(params,get)];
     else if (name === 'courses') content = await renderCourses(get);
     else if (name === 'course' && id) content = await renderCourse(id, get);
     else if (name === 'chapter' && id) content = await renderChapter(id, params, get);

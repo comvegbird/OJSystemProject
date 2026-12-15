@@ -55,11 +55,13 @@ function table(headings, rows, extraClass = '') {
   if (!rows.length) return el('p', {className: 'empty'}, '暂无符合条件的记录。');
   return el('div', {className: 'table-scroll ' + extraClass, role: 'region', 'aria-label': headings.join('、'), tabIndex: 0}, el('table', {},
     el('thead', {}, el('tr', {}, headings.map(header => el('th', {scope: 'col'}, header)))),
-    el('tbody', {}, rows.map(row => el('tr', {}, row.map(cell => el('td', {}, cell ?? '—')))))));
+    el('tbody', {}, rows.map(row => el('tr', {}, row.map((cell, index) =>
+      el('td', {'data-label': headings[index]}, cell ?? '—')))))));
 }
 
 function pager(data, onPage) {
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  if(pages===1 && staffRole==='TEACHER') return el('span',{hidden:true});
   const prev = btn('上一页', () => onPage(data.page - 1));
   const next = btn('下一页', () => onPage(data.page + 1));
   prev.disabled = data.page <= 1;
@@ -69,6 +71,33 @@ function pager(data, onPage) {
 
 function query(filters) {
   return new URLSearchParams(Object.entries(filters).filter(([, value]) => value !== '' && value !== null && value !== undefined));
+}
+
+function listFilters(path, total, fields, submitText = '筛选') {
+  const navigate = filters => {
+    if (staffRole==='TEACHER' && path.startsWith('assignments/')) {
+      const current=new URLSearchParams(location.hash.split('?')[1]);
+      filters={pending:current.get('pending'),order:current.get('order'),focus:'results',...filters};
+    }
+    const params = query(filters).toString();
+    const target=path + (params ? '?' + params : '');
+    if(location.hash.slice(1)===target && filters.focus) {
+      focusTeacherSection(filters.focus==='results'?'.filters':'.insight-focus');
+    } else location.hash=target;
+  };
+  const form = el('form', {className: 'filters', role: 'search'},
+    fields, el('div', {className: 'actions'},
+      el('button', {className: 'primary'}, submitText),
+      btn('重置', () => {
+        for (const control of form.querySelectorAll('input, select')) control.value = '';
+        navigate({});
+      })),
+    el('span', {className: 'result-count'}, '共 ' + total + ' 条'));
+  form.onsubmit = event => {
+    event.preventDefault();
+    navigate(Object.fromEntries(new FormData(form)));
+  };
+  return {form, navigate};
 }
 
 function date(value) {
@@ -185,6 +214,10 @@ async function refreshStaff() {
     const {tab, view} = await renderStaff(path);
     if (version !== staffRenderVersion || !staffUser) return;
     staffView.replaceChildren(view);
+    if(staffRole==='TEACHER' && path.startsWith('assignments/')) {
+      const focus=new URLSearchParams(path.split('?')[1]).get('focus');
+      if(focus==='results'||focus==='topic') focusTeacherSection(focus==='results'?'.filters':'.insight-focus');
+    }
     staffNav.querySelectorAll('a').forEach(link => {
       if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -258,7 +291,7 @@ async function startStaff(renderer) {
       form.reset();
       showStaff(login.user);
     } catch (error) {
-      showStaffLogin(error.message);
+      showStaffLogin(error.status===401?'用户名或密码不正确，请重试。':error.message);
     } finally {
       submit.disabled = false;
     }
@@ -269,6 +302,6 @@ async function startStaff(renderer) {
     if (user.role === staffRole) showStaff(user);
     else showStaffLogin('当前登录角色与此工作区不同。');
   } catch (error) {
-    showStaffLogin(error.message);
+    showStaffLogin(error.status===401?'登录已过期，请重新登录。':error.message);
   }
 }

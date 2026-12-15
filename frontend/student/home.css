@@ -13,10 +13,10 @@
   gap: 16px;
   padding: 18px 30px;
   border-radius: 16px;
-  border: 1px solid #dbe5fb;
-  background: linear-gradient(112deg, #edf6ff, #e9eeff 60%, #e4e2ff);
+  border: 1px solid var(--line);
+  background: linear-gradient(90deg, #E0F3FF, #CDEDFC, #BBE5F9);
 }
-[data-theme="dark"] .home-welcome { background: linear-gradient(110deg,#162943,#292654); border-color: var(--line); }
+[data-theme="dark"] .home-welcome { background: linear-gradient(90deg, #142E45, #1B4062, #215172); }
 .home-welcome img { width: 42%; height: 136px; object-fit: contain; }
 .home-welcome h1 { margin: 0 0 6px; font-size: clamp(24px,2vw,30px); }
 .home-welcome p { margin: 0 0 16px; overflow-wrap: anywhere; font-size: 14px; }
@@ -30,15 +30,24 @@
 .study-home .metric-icon { width: 44px; height: 44px; border-radius: 13px; }
 .study-home .metric-icon::before { width: 23px; height: 23px; }
 .study-home .metric-icon-task { background: var(--warning-soft); color: var(--warning); }
-.study-home .metric-icon-check { background: #dff8ef; color: #078564; }
-[data-theme="dark"] .study-home .metric-icon-check { color: #64e7be; background: #0f433b; }
+.study-home .metric-icon-check { background: var(--success-soft); color: var(--success); }
 .study-home .dashboard-metric-value { margin: 3px 0 0; }
 .study-home .dashboard-metric-value strong { font-size: 28px; }
 .study-home .dashboard-layout { grid-template-columns: minmax(0,1.45fr) minmax(350px,1fr); }
 .study-home :is(.dashboard-layout,.dashboard-main,.dashboard-aside) { gap: var(--home-gap); align-content: start; }
 .study-home .dashboard-section { padding: 18px 22px; }
 @media (min-width: 1151px) {
-  .study-home :is(.dashboard-main, .dashboard-aside) > section:first-child { min-height: 186px; }
+  .study-home .dashboard-layout { align-items: stretch; }
+  .study-home :is(.dashboard-main, .dashboard-aside) {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .study-home .dashboard-task-list { max-height: 240px; overflow-y: auto; }
+  .study-home .home-tasks, .study-home .activity { display: flex; flex-direction: column; }
+  .study-home .home-tasks > :is(.dashboard-task-list, .empty) { margin-block: auto; }
+  .study-home .home-tasks .dashboard-task:only-child { row-gap: 14px; }
+  .study-home .activity-days { flex: 1; }
+  .study-home .activity-days span { height: auto; min-height: clamp(10px, .9vw, 15px); }
 }
 .study-home .dashboard-section-heading { margin-bottom: 14px; }
 .study-home .dashboard-section-heading h2 { font-size: 17px; }
@@ -50,6 +59,86 @@
 .study-home .dashboard-submission { padding-block: 9px; }
 .study-home .dashboard-submission-main a { font-size: 14px; }
 .study-home .dashboard-submission-main p { font-size: 12px; }
+.study-home :is(.dashboard-review, .home-recent) {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 0;
+}
+.study-home .dashboard-review h2 { display: flex; align-items: center; gap: 8px; }
+.study-home .dashboard-review .review-icon { width: 26px; height: 26px; font-size: 17px; border-radius: 8px; }
+.study-home .dashboard-section-heading { flex-wrap: wrap; }
+.study-home :is(.dashboard-review, .home-recent) .dashboard-section-heading { min-height: 28px; }
+.study-home .dashboard-section > .empty { align-self: center; margin: 0; }
+.study-home .dashboard-submission-list, .home-review-list {
+  display: grid;
+  grid-auto-rows: minmax(64px, 1fr);
+}
+.home-review-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.home-review-list li { min-width: 0; }
+.home-review-list li:not(:last-child) { border-bottom: 1px solid var(--line); }
+.home-review-list a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  text-decoration: none;
+  font-size: 14px;
+  color: var(--ink);
+}
+.home-review-info { min-width: 0; display: grid; gap: 3px; }
+.home-review-info > * { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.home-review-info .muted { font-size: 12px; }
+.home-review-action { flex: none; font-size: 13px; color: var(--accent); font-weight: 600; }
+.home-review-list a:is(:hover, :focus-visible) strong { text-decoration: underline; text-underline-offset: 3px; }
+.study-home .compact-review { grid-template-rows: auto auto 1fr; }
+.compact-review .home-review-list { grid-auto-rows: minmax(64px, auto); }
+.home-practice {
+  display: grid;
+  align-content: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.home-practice h3, .home-practice p { margin: 0; font-size: 14px; }
+.home-practice-row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
+.home-practice-row + .home-practice-row { border-top: 1px solid var(--line); padding-top: 10px; }
+.home-practice-row strong { font-size: 13px; color: var(--muted); }
+.home-practice .home-review-action { flex: 0 1 auto; text-decoration: none; }
+.home-practice a:is(:hover, :focus-visible) { text-decoration: underline; }
+.home-review-complete {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 20px 0;
+  text-align: center;
+  color: var(--ink);
+}
+.home-review-check {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 28px;
+  color: var(--success);
+  background: var(--success-soft);
+  margin-bottom: 16px;
+}
+.home-review-complete strong { font-size: 17px; }
+.home-review-complete p { margin: 6px 0 18px; }
 .activity { font-size: 12px; }
 .activity-days {
   display: grid;
@@ -63,10 +152,10 @@
 .activity-footer { margin-top: 10px; justify-content: space-between; flex-wrap: wrap; }
 .activity-scale i { width: 11px; height: 11px; border-radius: 3px; }
 .heat-0 { background: var(--inset-bg); }
-.heat-1 { background: #bdceff; }
-.heat-2 { background: #8ba7ff; }
-.heat-3 { background: #587cf2; }
-.heat-4 { background: #4249c6; }
+.heat-1 { background: color-mix(in srgb, var(--violet) 26%, var(--surface)); }
+.heat-2 { background: color-mix(in srgb, var(--violet) 55%, var(--surface)); }
+.heat-3 { background: var(--violet); }
+.heat-4 { background: var(--accent); }
 @media (prefers-reduced-motion: no-preference) {
   .home-welcome img { animation: rise .55s var(--ease) both; }
   .activity-days { animation: rise .45s var(--ease) both; }

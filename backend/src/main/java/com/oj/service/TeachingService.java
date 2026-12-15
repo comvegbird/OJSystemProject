@@ -88,9 +88,10 @@ public class TeachingService {
         return teachingMapper.listKnowledgePoints(chapterId).stream().map(this::toKnowledgeDto).toList();
     }
 
-    public Page<ProblemDto> listChapterProblems(Long chapterId, Long knowledgePointId, Long userId, String role, int page, int pageSize) {
+    public Page<ProblemDto> listChapterProblems(Long chapterId, Long knowledgePointId, Long userId, String role,
+                                                 int page, int pageSize, String keyword, Integer difficulty) {
         requireChapterAccess(chapterId, userId, role);
-        return problemService.list(userId, role, null, null, null, chapterId, knowledgePointId, page, pageSize);
+        return problemService.list(userId, role, keyword, difficulty, null, chapterId, knowledgePointId, page, pageSize);
     }
 
     @Transactional

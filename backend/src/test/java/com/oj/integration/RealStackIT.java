@@ -320,8 +320,8 @@ class RealStackIT {
                 """);
         Flyway after = Flyway.configure().dataSource(migrationUrl, username, password)
                 .locations("classpath:db/migration").load();
-        assertThat(after.migrate().migrationsExecuted).isEqualTo(1);
-        assertThat(after.info().current().getVersion().getVersion()).isEqualTo("6");
+        assertThat(after.migrate().migrationsExecuted).isEqualTo(2);
+        assertThat(after.info().current().getVersion().getVersion()).isEqualTo("7");
         assertThat(migrationDb.queryForObject("SELECT title FROM problem WHERE id=1", String.class))
                 .isEqualTo("retained before V2");
         assertThat(migrationDb.queryForObject("SELECT COUNT(*) FROM course", Long.class)).isPositive();
@@ -348,7 +348,7 @@ class RealStackIT {
         assertThat(count("SELECT COUNT(*) FROM judge_job WHERE submission_id=?", ids[0])).isZero();
         assertThat(count("SELECT COUNT(*) FROM outbox_event WHERE aggregate_id=?", ids[0])).isZero();
         assertThat(statusCache.getStatus(ids[0])).isNull();
-        System.out.printf("PASS MySQL Flyway V1→V4→V5→V6 retained data and WA/AC; rollback removed submission/job/outbox id=%d%n", ids[0]);
+        System.out.printf("PASS MySQL Flyway V1→V4→V5→V6→V7 retained data and WA/AC; rollback removed submission/job/outbox id=%d%n", ids[0]);
     }
 
     @Test

@@ -66,6 +66,10 @@ public class ModelClient {
     }
 
     Reply call(String input) {
+        return call(input, PROMPT);
+    }
+
+    Reply call(String input, String prompt) {
         try {
             var data = json.createObjectNode();
             data.put("model", settings.model());
@@ -74,7 +78,7 @@ public class ModelClient {
             data.put("temperature", settings.temperature());
             data.putObject("response_format").put("type", "json_object");
             if ("deepseek".equals(settings.provider())) data.putObject("thinking").put("type", "disabled");
-            data.set("messages", json.valueToTree(List.of(Map.of("role", "system", "content", PROMPT),
+            data.set("messages", json.valueToTree(List.of(Map.of("role", "system", "content", prompt),
                     Map.of("role", "user", "content", input))));
             var request = HttpRequest.newBuilder(settings.endpoint())
                     .timeout(settings.timeout())

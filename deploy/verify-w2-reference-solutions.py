@@ -131,12 +131,13 @@ def exercise(browser, base, output):
     for item in (problem, related):
         request(teacher, 'PUT', f"/problems/{item['id']}/knowledge-points", {'knowledgePointIds': [point['id']]})
 
-    teacher.get_by_role('link', name='作业', exact=True).click()
-    teacher.get_by_role('button', name='新建作业', exact=True).click()
+    teacher.get_by_role('link', name='我的班级', exact=True).first.click()
+    teacher.get_by_role('link', name=group['name'], exact=True).click()
+    teacher.get_by_role('button', name='布置作业', exact=True).click()
     dialog = teacher.get_by_role('dialog')
     title = '优秀题解验收作业 ' + tag
     dialog.get_by_label('作业标题', exact=True).fill(title)
-    dialog.get_by_label('班级', exact=True).select_option(str(group['id']))
+    assert dialog.get_by_label('班级', exact=True).input_value() == str(group['id'])
     dialog.get_by_label('章节', exact=True).select_option(str(chapter['id']))
     due = datetime.now(timezone(timedelta(hours=8))) + timedelta(minutes=2, seconds=20)
     dialog.get_by_label('截止时间（浏览器本地时间）').fill(due.strftime('%Y-%m-%dT%H:%M'))
@@ -147,13 +148,13 @@ def exercise(browser, base, output):
     assignment = submit_dialog(teacher, '保存草稿', 'POST', '/assignments')
     assignment_id, problem_id = assignment['id'], problem['id']
     assignment_path = f'/assignments/{assignment_id}'
-    teacher.get_by_role('row').filter(has_text=title).get_by_role('link', name='查看作业', exact=True).click()
+    teacher.get_by_role('link', name=title, exact=True).click()
     teacher.get_by_role('button', name='发布作业', exact=True).click()
     submit_dialog(teacher, '确认发布', 'POST', assignment_path + '/publish')
     expect(teacher.get_by_text('已发布', exact=True)).to_be_visible()
     teacher.screenshot(path=output / 'teacher-published-assignment.png')
 
-    student.get_by_role('link', name='作业', exact=True).click()
+    student.get_by_role('link', name='课程作业', exact=True).click()
     student.get_by_role('link', name=title, exact=True).click()
     student.get_by_role('link', name=problem['title'], exact=True).click()
     wrong = check_submission(student, 'print(0)', 'WA', assignment_id)

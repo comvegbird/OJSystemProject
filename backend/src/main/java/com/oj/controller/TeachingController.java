@@ -56,9 +56,11 @@ public class TeachingController {
     public ApiResponse<Page<ProblemDto>> chapterProblems(
             @PathVariable Long id,
             @RequestParam(required = false) Long knowledgePointId,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) Integer difficulty,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "20") int pageSize) {
-        return ApiResponse.ok(teachingService.listChapterProblems(id, knowledgePointId, userId(), role(), page, pageSize));
+        return ApiResponse.ok(teachingService.listChapterProblems(id, knowledgePointId, userId(), role(), page, pageSize, keyword, difficulty));
     }
 
     @PostMapping("/knowledge-points")

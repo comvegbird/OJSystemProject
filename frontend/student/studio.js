@@ -20,24 +20,30 @@ function studioEditor(input, form, signal, saveDraft) {
   const host = element('div', {class: 'studio-code', hidden: ''});
   const shell = element('div', {class: 'studio-shell'}, fallback, host);
   if (!matchMedia('(min-width: 781px)').matches) return shell;
-  loadEditor().then(monaco => {
+  loadEditor().then(async monaco => {
+    // A cached Monaco can resolve before render() attaches the next problem page.
+    if (!shell.isConnected) await new Promise(requestAnimationFrame);
     if (signal.aborted || !shell.isConnected || input === document.activeElement) return;
-    monaco.editor.defineTheme('oj-night', {
-      base: 'vs-dark', inherit: true,
-      rules: [
-        {token: 'keyword', foreground: 'C4A7FF'},
-        {token: 'string', foreground: '7DDFC5'},
-        {token: 'number', foreground: 'F8BD83'},
-        {token: 'comment', foreground: '91A3C2'}
-      ],
-      colors: {
-        'editor.background': '#101829', 'editor.foreground': '#E2E9FF',
-        'editorGutter.background': '#101829', 'editorLineNumber.foreground': '#788BAA',
-        'editor.lineHighlightBackground': '#19253F', 'editor.lineHighlightBorder': '#19253F',
-        'editor.selectionBackground': '#394D86', 'editorCursor.foreground': '#B4C5FF'
-      }
-    });
-    const theme = () => document.documentElement.dataset.theme === 'dark' ? 'oj-night' : 'vs';
+    // Resolve the same palette as the submission viewer and mobile editor.
+    const theme = () => {
+      const dark = document.documentElement.dataset.theme === 'dark';
+      const name = dark ? 'oj-night' : 'oj-day';
+      const styles = getComputedStyle(document.documentElement);
+      const color = key => styles.getPropertyValue('--' + key).trim();
+      monaco.editor.defineTheme(name, {
+        base: dark ? 'vs-dark' : 'vs', inherit: true,
+        rules: ['keyword', 'string', 'number', 'comment'].map(token => ({
+          token, foreground: color('py-' + token).slice(1)
+        })),
+        colors: {
+          'editor.background': color('code-background'), 'editor.foreground': color('code-ink'),
+          'editorGutter.background': color('code-background'), 'editorLineNumber.foreground': color('code-gutter'),
+          'editor.lineHighlightBackground': color('inset-bg'), 'editor.lineHighlightBorder': color('inset-bg'),
+          'editor.selectionBackground': color('code-selection'), 'editorCursor.foreground': color('accent')
+        }
+      });
+      return name;
+    };
     host.hidden = false;
     const editor = monaco.editor.create(host, {
       value: input.value, language: 'python', theme: theme(), ariaLabel: 'Python 源代码',

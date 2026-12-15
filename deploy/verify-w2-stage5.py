@@ -127,7 +127,7 @@ def check_normal(playwright, browser):
     login_page(page)
     check_navigation(page)
 
-    page.get_by_role('link', name='作业', exact=True).click()
+    page.get_by_role('link', name='课程作业', exact=True).click()
     expect(page.get_by_text(draft['title'], exact=True)).to_have_count(0)
     page.get_by_role('link', name=due['title'], exact=True).click()
     expect(page.get_by_text('作业已截止，继续练习的提交单独记录。')).to_be_visible()
@@ -142,7 +142,7 @@ def check_normal(playwright, browser):
         }, expected=409)
     say('PASS browser closed assignment and real private-class/draft/submission authorization')
 
-    page.get_by_role('link', name='作业', exact=True).click()
+    page.get_by_role('link', name='课程作业', exact=True).click()
     page.get_by_role('link', name=assignment['title'], exact=True).click()
     expect(page.get_by_text('已通过 0 / 1 题', exact=True)).to_be_visible()
     page.get_by_role('link', name=problem['title'], exact=True).click()
@@ -176,7 +176,7 @@ def check_normal(playwright, browser):
     say(f'PASS browser PENDING → RUNNING → AC, navigation cancels polling, refresh resumes, final stops '
         f'polling; real public MongoDB diagnostic submission={sub_id} assignment={assignment["id"]}')
 
-    page.get_by_role('link', name='作业', exact=True).click()
+    page.get_by_role('link', name='课程作业', exact=True).click()
     page.get_by_role('link', name=assignment['title'], exact=True).click()
     expect(page.get_by_text('已通过 1 / 1 题', exact=True)).to_be_visible()
     snapshot(page, 'stage5-assignment.png')
@@ -186,11 +186,14 @@ def check_normal(playwright, browser):
     expect(page.get_by_role('link', name='#' + str(sub_id), exact=True)).to_be_visible()
     page.reload(wait_until='domcontentloaded')
     page.get_by_role('link', name='#' + str(sub_id), exact=True).click()
-    expect(page.get_by_role('heading', name='提交 #' + str(sub_id))).to_be_visible()
+    expect(page.get_by_text('提交编号 #' + str(sub_id), exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='正式判题结果')).to_be_visible()
+    expect(page.locator('.submission-metrics')).to_contain_text('上限 8000 ms')
+    expect(page.locator('.submission-metrics')).to_contain_text('上限 65536 KB')
     expect(page.locator('pre')).to_have_text(SLOW_ANSWER)
     say(f'PASS browser assignment progress 1/1 and filtered submission history survives reload submission={sub_id}')
 
-    page.get_by_role('link', name='题库', exact=True).click()
+    page.get_by_role('link', name='题库练习', exact=True).click()
     page.get_by_label('关键词').fill('判断奇数')
     page.get_by_role('button', name='筛选', exact=True).click()
     page.get_by_role('link', name='判断奇数', exact=True).click()

@@ -14,6 +14,7 @@ public interface ProblemMapper {
             <if test="keyword != null and keyword != ''">
                 AND (p.title LIKE CONCAT('%', #{keyword}, '%') OR p.statement LIKE CONCAT('%', #{keyword}, '%'))
             </if>
+            <if test="visibility != null and visibility != ''">AND p.visibility = #{visibility}</if>
             <if test='difficulty != null'>AND p.difficulty = #{difficulty}</if>
             <if test="tag != null and tag != ''">AND JSON_CONTAINS(p.tags, JSON_QUOTE(#{tag}))</if>
             <if test='chapterId != null'>
@@ -44,6 +45,7 @@ public interface ProblemMapper {
                          @Param("keyword") String keyword,
                          @Param("difficulty") Integer difficulty,
                          @Param("tag") String tag,
+                         @Param("visibility") String visibility,
                          @Param("chapterId") Long chapterId,
                          @Param("knowledgePointId") Long knowledgePointId,
                          @Param("offset") long offset,
@@ -55,6 +57,7 @@ public interface ProblemMapper {
                @Param("keyword") String keyword,
                @Param("difficulty") Integer difficulty,
                @Param("tag") String tag,
+               @Param("visibility") String visibility,
                @Param("chapterId") Long chapterId,
                @Param("knowledgePointId") Long knowledgePointId);
 

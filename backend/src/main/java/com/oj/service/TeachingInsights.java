@@ -1,0 +1,146 @@
+package com.oj.service;
+
+import com.oj.service.AuthService.ApiException;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@Transactional(readOnly = true)
+public class TeachingInsights {
+    private final JdbcClient db;
+    private final TeachingService teaching;
+
+    public TeachingInsights(JdbcClient db, TeachingService teaching) {
+        this.db = db;
+        this.teaching = teaching;
+    }
+
+    // Same roster and deadline semantics as TeachingMapper.countAcceptedStudents.
+    public List<Map<String,Object>> overview(long teacher) {
+        return db.sql("""
+            WITH tasks AS (
+              SELECT a.id, a.class_id, a.title, a.deadline, a.status, a.created_at, COUNT(ap.problem_id) total
+              FROM class_group g JOIN assignment a ON a.class_id=g.id
+              LEFT JOIN assignment_problem ap ON ap.assignment_id=a.id
+              WHERE g.teacher_id=:teacher GROUP BY a.id
+            ), progress AS (
+              SELECT a.id, s.user_id,
+                     COUNT(DISTINCT IF(s.status='AC',s.problem_id,NULL)) passed
+              FROM tasks a JOIN assignment_problem ap ON ap.assignment_id=a.id
+              JOIN submission s ON s.assignment_id=a.id AND s.problem_id=ap.problem_id
+              JOIN class_student cs ON cs.class_id=a.class_id AND cs.student_id=s.user_id
+              WHERE s.is_practice=0 AND (a.deadline IS NULL OR s.created_at<a.deadline)
+              GROUP BY a.id,s.user_id
+            ), sizes AS (
+              SELECT cs.class_id,COUNT(*) n FROM class_student cs JOIN class_group g ON g.id=cs.class_id
+              WHERE g.teacher_id=:teacher GROUP BY cs.class_id
+            )
+            SELECT g.id classId,g.name className,g.course_id courseId,c.title courseName,COALESCE(sz.n,0) students,
+                   a.id assignmentId,a.title,a.status,a.deadline,a.total,COUNT(p.user_id) attempted,
+                   COALESCE(SUM(p.passed=a.total),0) completed
+            FROM class_group g JOIN course c ON c.id=g.course_id
+            LEFT JOIN sizes sz ON sz.class_id=g.id LEFT JOIN tasks a ON a.class_id=g.id
+            LEFT JOIN progress p ON p.id=a.id WHERE g.teacher_id=:teacher
+            GROUP BY g.id,c.title,sz.n,a.id,a.title,a.status,a.deadline,a.total,a.created_at
+            ORDER BY a.created_at DESC,a.id DESC,g.id
+            """).param("teacher",teacher).query().listOfRows();
+    }
+
+    public List<Map<String,Object>> attempts(long teacher,long assignment) {
+        teaching.requireAssignmentManagement(assignment,teacher,"TEACHER");
+        return db.sql("""
+            WITH attempts AS (
+              SELECT s.id,s.user_id,s.problem_id,s.status,s.language,s.time_used_ms,s.memory_kb,
+                     ROW_NUMBER() OVER (PARTITION BY s.problem_id,s.user_id ORDER BY s.created_at,s.id) seq
+              FROM submission s JOIN assignment a ON a.id=s.assignment_id
+              JOIN class_student cs ON cs.class_id=a.class_id AND cs.student_id=s.user_id
+              JOIN assignment_problem ap ON ap.assignment_id=a.id AND ap.problem_id=s.problem_id
+              WHERE a.id=:id AND s.is_practice=0 AND (a.deadline IS NULL OR s.created_at<a.deadline)
+            )
+            SELECT problem_id problemId,user_id studentId,language,COUNT(*) tries,
+              MAX(status='AC') passed, MAX(seq=1 AND status='AC') firstPass,
+              SUM(status='WA') wa,SUM(status='TLE') tle,SUM(status='MLE') mle,
+              SUM(status='RE') reCount,SUM(status='CE') ce,
+              MIN(IF(status='AC',time_used_ms,NULL)) ms, MIN(IF(status='AC',memory_kb,NULL)) kb,
+              SUBSTRING_INDEX(GROUP_CONCAT(IF(status='AC' AND time_used_ms IS NOT NULL,id,NULL)
+                        ORDER BY time_used_ms,id),',',1) timeId,
+              SUBSTRING_INDEX(GROUP_CONCAT(IF(status='AC' AND memory_kb IS NOT NULL,id,NULL)
+                        ORDER BY memory_kb,id),',',1) memoryId
+            FROM attempts GROUP BY problem_id,user_id,language ORDER BY problem_id,user_id
+            """).param("id",assignment).query().listOfRows();
+    }
+
+    public List<Map<String,Object>> profile(long teacher,long group,long student) {
+        if (teaching.listStudents(group,teacher,"TEACHER").stream().noneMatch(u->u.id()==student))
+            throw new ApiException(404,"学生不在本班");
+        return db.sql("""
+            SELECT a.id,a.title,ap.problem_id problemId,COUNT(s.id) tries,
+              COALESCE(MAX(s.status='AC'),0) passed,
+              (SELECT GROUP_CONCAT(DISTINCT k.title ORDER BY k.title SEPARATOR '、')
+               FROM problem_knowledge_point pk JOIN knowledge_point k ON pk.knowledge_point_id=k.id
+               JOIN chapter ch ON ch.id=k.chapter_id
+               WHERE ch.course_id=g.course_id AND pk.problem_id=ap.problem_id) topics
+            FROM assignment a JOIN class_group g ON g.id=a.class_id JOIN assignment_problem ap ON ap.assignment_id=a.id
+            LEFT JOIN submission s ON s.assignment_id=a.id AND s.problem_id=ap.problem_id AND s.user_id=:student
+              AND s.is_practice=0 AND (a.deadline IS NULL OR s.created_at<a.deadline)
+            WHERE a.class_id=:groupId AND a.status<>'DRAFT'
+            GROUP BY a.id,a.title,ap.problem_id,g.course_id,ap.sort_order ORDER BY a.id DESC,ap.sort_order
+            """).param("student",student).param("groupId",group).query().listOfRows();
+    }
+
+    public List<Map<String,Object>> board(long user,String role,long group,long course,String period) {
+        if (group<0 || course<0 || (group!=0 && course!=0)) throw new ApiException(400,"请选择一个统计范围");
+        if ((group!=0 || course!=0) && teaching.listClasses(user,role).stream()
+                .noneMatch(c->group!=0 ? c.id()==group : c.courseId()==course))
+            throw new ApiException(403,"无权访问该范围");
+        int days = switch(period) {
+            case "all" -> 0;
+            case "week" -> 7;
+            case "month" -> 30;
+            default -> throw new ApiException(400,"统计周期无效");
+        };
+        // Whole-school practice only counts public problems. Class/course scopes also include
+        // unassigned practice on public problems mapped to the relevant syllabus.
+        return db.sql("""
+            WITH roster AS (
+              SELECT DISTINCT cs.student_id uid,g.course_id FROM class_student cs JOIN class_group g ON g.id=cs.class_id
+              WHERE (:gid=0 OR g.id=:gid) AND (:cid=0 OR g.course_id=:cid)
+            ), eligible AS (
+              SELECT s.id,s.user_id,s.problem_id,s.status,s.created_at,sc.reviewed_at,
+                ROW_NUMBER() OVER (PARTITION BY s.user_id,s.problem_id ORDER BY s.created_at,s.id) seq
+              FROM submission s JOIN problem p ON p.id=s.problem_id
+              LEFT JOIN assignment a ON a.id=s.assignment_id LEFT JOIN class_group g ON g.id=a.class_id
+              LEFT JOIN class_showcase sc ON sc.submission_id=s.id AND sc.state='APPROVED'
+                AND a.deadline<=UTC_TIMESTAMP(3) AND EXISTS (SELECT 1 FROM class_student curr
+                    WHERE curr.class_id=a.class_id AND curr.student_id=s.user_id)
+              WHERE p.visibility<>'hidden' AND s.status NOT IN ('RUNNING','PENDING','SYSTEM_ERROR') AND (
+                (:gid=0 AND :cid=0 AND p.visibility='public')
+                OR ((:gid<>0 OR :cid<>0) AND EXISTS (
+                  SELECT 1 FROM roster r WHERE r.uid=s.user_id AND (
+                    (g.course_id=r.course_id AND (:gid=0 OR g.id=:gid))
+                    OR (s.assignment_id IS NULL AND p.visibility='public' AND EXISTS (
+                       SELECT 1 FROM problem_knowledge_point pk JOIN knowledge_point k ON k.id=pk.knowledge_point_id
+                       JOIN chapter ch ON ch.id=k.chapter_id WHERE pk.problem_id=p.id AND ch.course_id=r.course_id
+                    ))
+                  )
+                ))
+              )
+            )
+            SELECT IF(:gid=0, CONCAT(LEFT(u.display_name,1),'同学 · ',LEFT(SHA2(CONCAT('oj-board-',u.id),256),4)),u.display_name) nickname,
+              u.id=:me mine, COUNT(DISTINCT IF(e.created_at>=:since,e.problem_id,NULL)) solved,
+              COUNT(DISTINCT IF(e.created_at>=:since AND e.seq=1,e.problem_id,NULL)) firstPass,
+              COUNT(DISTINCT IF(e.created_at>=:since,DATE(e.created_at+INTERVAL 8 HOUR),NULL)) activeDays,
+              COUNT(DISTINCT IF(e.reviewed_at>=:since,e.problem_id,NULL)) contributions
+            FROM eligible e JOIN app_user u ON u.id=e.user_id
+            WHERE u.role='STUDENT' AND u.status='ACTIVE' AND e.status='AC'
+              AND (e.created_at>=:since OR e.reviewed_at>=:since)
+            GROUP BY u.id ORDER BY solved DESC,u.id
+            """).param("gid",group).param("cid",course).param("me",user)
+                .param("since",days==0 ? java.time.LocalDateTime.of(1970,1,1,0,0)
+                        : java.time.LocalDate.now(java.time.ZoneOffset.ofHours(8)).minusDays(days-1).atStartOfDay().minusHours(8))
+                .query().listOfRows();
+    }
+}

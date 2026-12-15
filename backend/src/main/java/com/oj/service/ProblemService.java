@@ -109,9 +109,14 @@ public class ProblemService {
 
     public Page<ProblemDto> list(Long userId, String role, String keyword, Integer difficulty, String tag,
                                  Long chapterId, Long knowledgePointId, int page, int pageSize) {
+        return list(userId, role, keyword, difficulty, tag, chapterId, knowledgePointId, page, pageSize, null);
+    }
+
+    public Page<ProblemDto> list(Long userId, String role, String keyword, Integer difficulty, String tag,
+                                 Long chapterId, Long knowledgePointId, int page, int pageSize, String visibility) {
         long offset = pageOffset(page, pageSize);
-        List<Problem> problems = problemMapper.search(role, userId, keyword, difficulty, tag, chapterId, knowledgePointId, offset, pageSize);
-        long total = problemMapper.count(role, userId, keyword, difficulty, tag, chapterId, knowledgePointId);
+        List<Problem> problems = problemMapper.search(role, userId, keyword, difficulty, tag, visibility, chapterId, knowledgePointId, offset, pageSize);
+        long total = problemMapper.count(role, userId, keyword, difficulty, tag, visibility, chapterId, knowledgePointId);
         List<ProblemDto> items = problems.stream().map(p -> new ProblemDto(
                 p.getId(), p.getTitle(), null, p.getDifficulty(), readTags(p.getTags()), p.getVisibility(),
                 p.getTimeLimitMs(), p.getMemoryLimitKb(), p.getCreatedAt(),

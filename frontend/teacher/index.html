@@ -9,19 +9,25 @@
   <link rel="stylesheet" href="/assets/code.css">
   <script src="/assets/theme.js"></script>
   <script src="/assets/api.js" defer></script>
+  <script src="/assets/leaderboard.js" defer></script>
   <script src="/assets/code.js" defer></script>
   <script src="/assets/staff.js" defer></script>
+  <link rel="stylesheet" href="/ui/teacher/insights.css">
+  <script src="/ui/teacher/insights.js" defer></script>
   <script src="/ui/teacher/teacher.js" defer></script>
+  <link rel="stylesheet" href="/assets/leaderboard.css">
 </head>
 <body data-role="TEACHER">
   <header class="topbar">
     <div class="shell topbar-inner">
       <a class="brand" href="/ui/teacher/"><span class="brand-mark" aria-hidden="true">OJ</span>教师工作区</a>
       <nav id="staff-nav" class="workspace-nav" aria-label="工作区导航" hidden>
-        <a href="#courses">课程与知识点</a>
-        <a href="#classes">班级</a>
+        <a href="#home">教学首页</a>
+        <a href="#classes">我的班级</a>
+        <a href="#courses">课程大纲</a>
         <a href="#problems">题库</a>
-        <a href="#assignments">作业</a>
+        <a href="#analytics">学情分析</a>
+        <a href="#board" aria-label="风云榜">风云榜</a>
       </nav>
       <button type="button" id="theme-toggle" class="theme-toggle">深色模式</button>
       <div id="identity" class="identity" hidden><span id="staff-name"></span><button id="logout" type="button">退出</button></div>

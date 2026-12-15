@@ -84,7 +84,7 @@ def run(browser, output):
     page = browser.new_page(viewport={'width': 1300, 'height': 950})
     try:
         browser_check['login_page'](page)
-        page.get_by_role('link', name='作业', exact=True).click()
+        page.get_by_role('link', name='课程作业', exact=True).click()
         page.get_by_role('link', name=assignment['title'], exact=True).click()
         page.get_by_role('link', name=problem['title'], exact=True).click()
         posted = browser_check['submit'](page, browser_check['SLOW_ANSWER'])
@@ -94,7 +94,7 @@ def run(browser, output):
         expect(page.get_by_text('AC · 答案正确', exact=True)).to_be_visible(timeout=35000)
         expect(page.get_by_role('heading', name='判题诊断')).to_be_visible(timeout=16000)
         page.screenshot(path=output / 'student-verdict.png')
-        page.get_by_role('link', name='作业', exact=True).click()
+        page.get_by_role('link', name='课程作业', exact=True).click()
         page.get_by_role('link', name=assignment['title'], exact=True).click()
         expect(page.get_by_text('已通过 1 / 1 题', exact=True)).to_be_visible()
         page.get_by_role('link', name='查看本作业提交', exact=True).click()

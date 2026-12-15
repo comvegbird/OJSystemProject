@@ -13,6 +13,14 @@ class Model(BaseHTTPRequestHandler):
             return
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         payload = json.loads(request["messages"][1]["content"])
+        if "results" in payload:
+            assert "Authorization" not in self.headers
+            assert set(payload) == {"statement", "title", "results"}
+            assert all(set(row) == {"status", "attempts", "students"} for row in payload["results"])
+            self.respond({"methods": [{"name": "直接计算", "idea": "读取两个整数并输出其和。",
+                                       "complexity": "固定字长下时间与空间均为 O(1)"}],
+                          "advice": "用负数和零验证读入与输出。"})
+            return
         context = payload["analysisInput"]
         attempt = context["attempt"]
         assert "Authorization" not in self.headers
@@ -48,6 +56,9 @@ class Model(BaseHTTPRequestHandler):
             },
             "recommendations": recommendations,
         }
+        self.respond(result)
+
+    def respond(self, result):
         response = json.dumps({
             "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(result, ensure_ascii=False)}}],
             "usage": {"prompt_tokens": 310, "prompt_cache_hit_tokens": 0, "completion_tokens": 95},

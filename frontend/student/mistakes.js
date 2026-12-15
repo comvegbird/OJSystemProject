@@ -308,7 +308,7 @@ async function renderMistake(id, params, get, signal) {
     mistake.knowledgePoints.map(({title: name}) => badge(name)),
     link('查看题目', route('problem/' + id, {assignment: mistake.assignmentId, back}))));
   const selectedState = element('span');
-  const history = table(['提交', '正式判题', '时间', 'AI 分析'], detail.attempts.map((item) => [
+  const history = table(['提交编号', '正式判题', '时间', 'AI 分析'], detail.attempts.map((item) => [
     MISTAKE_VERDICTS.includes(item.status)
       ? link('#' + item.id + (item.id === selectedFailureId ? ' · 当前' : ''), route(path, {attempt: item.id, page}))
       : link('#' + item.id, route('submission/' + item.id)),
@@ -330,7 +330,7 @@ async function renderMistake(id, params, get, signal) {
 function mistakeCode(title, submission, diff) {
   return panel(element('h2', {}, title), submission
     ? element('div', {}, element('div', {class: 'row meta'}, verdictBadge(submission.status, true),
-      link('提交 #' + submission.id, route('submission/' + submission.id))),
+      link('查看提交详情 #' + submission.id, route('submission/' + submission.id))),
       diff ? codeDiffBlock(diff, submission.language) : codeWithCopy(codeBlock(submission.code || '', submission.language)))
     : empty('此错误提交之后暂无 AC 记录。'));
 }
@@ -388,10 +388,9 @@ function renderMistakeReport(data, mistake, back) {
   const report = data.analysis;
   const knowledge = mistake.knowledgePoints.slice(0, 8);
   const knowledgeName = (ref) => data.knowledgeLabels?.[ref] || knowledge[Number(ref.slice(3)) - 1]?.title || ref;
-  const evidenceName = (ref) => ref === 'attempt' ? '错误提交' : ref === 'problem' ? '题面' : '公开样例 ' + ref.slice(7);
+  const evidenceName = (ref) => ref === 'attempt' ? '本次提交的代码' : ref === 'problem' ? '题目描述与数据范围' : '公开样例 ' + ref.slice(7);
   const items = (list, renderItem) => element('ul', {class: 'analysis-list'},
     list.map((item) => element('li', {}, renderItem(item))));
-  const note = text('AI 推测与练习建议 · 正式判定见历史提交', 'analysis-note');
   const knowledgeGroups = new Map();
   for (const [entries, key] of [[report.knowledgeSummaries, 'summary'], [report.practiceFocus, 'reason']]) {
     for (const {knowledgeRef, [key]: detail} of entries) {
@@ -410,11 +409,11 @@ function renderMistakeReport(data, mistake, back) {
         (attempt.status === 'AC' ? 'pass' : ACTIVE.has(attempt.status) ? 'wait' : 'fail'))))
       : text('完成练习后，提交结果会显示在这里。', 'muted small')
   ]) : empty('暂无推荐题目。');
-  return element('div', {class: 'analysis-report'}, note,
+  return element('div', {class: 'analysis-report'},
     element('section', {}, element('h3', {}, '可能原因与改进'),
       report.hypotheses.length ? items(report.hypotheses, (item) => [
         text(item.summary, 'hypothesis'), element('p', {}, element('strong', {}, '验证步骤'), '　' + item.verification),
-        element('div', {class: 'row'}, [...new Set(item.evidenceRefs)].map(ref => badge(evidenceName(ref))))
+        element('div', {class: 'row muted small'}, item.evidenceRefs.length ? '分析依据' : null, [...new Set(item.evidenceRefs)].map(ref => badge(evidenceName(ref))))
       ]) : empty('当前资料不足以提出错误原因。')),
     knowledgeGroups.size ? element('section', {},
       element('h3', {}, '知识点与复练方向'),
