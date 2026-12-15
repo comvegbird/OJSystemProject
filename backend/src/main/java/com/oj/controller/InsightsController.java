@@ -32,6 +32,14 @@ public class InsightsController {
         return ApiResponse.ok(insights.overview(uid(auth)));
     }
 
+    @GetMapping("/teaching/analytics")
+    @PreAuthorize("hasRole('TEACHER')")
+    public ApiResponse<?> analytics(@RequestParam(defaultValue="0") long classId,
+                                    @RequestParam(defaultValue="0") long courseId,
+                                    @RequestParam(defaultValue="") String task, Authentication auth) {
+        return ApiResponse.ok(insights.analytics(uid(auth),classId,courseId,task));
+    }
+
     @GetMapping("/assignments/{id}/insights")
     @PreAuthorize("hasRole('TEACHER')")
     public ApiResponse<?> insights(@PathVariable long id, Authentication auth) {

@@ -59,32 +59,7 @@ async function teachingPage(tab,params) {
             btn('编辑班级',()=>editClass(courses,group))));
       })):panel(null,el('p',{className:'empty'},courses.length?'先创建一个班级。':'请联系管理员分配课程。')));
   }
-  if(tab==='analytics') {
-    const group=Number(params.get('classId'));
-    const course=Number(params.get('courseId'));
-    const selection=select('scope',[['','全部班级'],...courses.map(c=>['courseId='+c.id,'课程 · '+c.title]),
-      ...groups.map(g=>['classId='+g.id,'班级 · '+g.name])],group?'classId='+group:course?'courseId='+course:'');
-    selection.onchange=()=>{location.hash='analytics?'+selection.value;};
-    const visible=groups.filter(g=>(!group||g.id===group)&&(!course||g.courseId===course));
-    const available=published.filter(a=>visible.some(g=>g.id===a.classId));
-    const titles=[...new Set(available.map(a=>a.title))];
-    const selected=titles.includes(params.get('task'))?params.get('task'):'';
-    const task=select('task',[['','全部作业'],...titles.map(title=>[title,title])],selected);
-    task.onchange=()=>{const next=new URLSearchParams(selection.value);next.set('task',task.value);location.hash='analytics?'+next;};
-    const filtered=available.filter(a=>!selected || a.title===selected);
-    return el('div',{},titleBar('学情分析',label('统计范围',selection),label('同名作业对比',task)),
-      panel('各班作业完成情况',
-        el('details',{className:'rules'},el('summary',{},'统计口径'),
-          el('p',{},'按当前名单统计应交人次。截止前正式提交任一题计已交，全部通过计完成，不含补练。')),
-        selected?hint('同名作业的题目可能不同。'):null,
-        visible.map(g=>{
-          const rows=filtered.filter(a=>a.classId===g.id);
-          const n=totalOf(rows,'students'),t=totalOf(rows,'attempted'),d=totalOf(rows,'completed');
-          return el('div',{className:'class-compare'},el('div',{},jump('#classes/'+g.id,g.name),hint(rows.length+' 份作业')),
-            rows.length?distribution(d,t,n):hint('暂无作业'),
-            el('div',{},el('span',{'aria-label':'提交率'},'提交率 '+percent(t,n)),el('small',{'aria-label':'全题通过率'},'全题通过率 '+percent(d,n))));
-        })),panel('历次作业',taskList(filtered,groups,true)));
-  }
+  if(tab==='analytics') return analyticsDashboard(groups,courses,published,params);
   const current=published.filter(a=>!closedTask(a));
   const late=published.filter(closedTask);
   const missing=totalOf(late,'students')-totalOf(late,'attempted');
@@ -99,6 +74,202 @@ async function teachingPage(tab,params) {
         el('p',{},groups.length+' 个班级　'+current.length+' 份进行中'+(drafts?'　'+drafts+' 份草稿':''))),
       el('div',{},el('strong',{},partial+' 人次'),el('div',{},'进行中作业已交未全对'))),
     panel('作业进度',taskList(ordered.slice(0,6),groups,true),ordered.length>6?jump('#assignments','查看全部作业'):null));
+}
+
+const analyticsColors = ['var(--chart-1)','var(--chart-2)','var(--chart-3)','var(--chart-4)','var(--chart-5)','var(--chart-6)'];
+const errorNames = [['wa','答案错误 WA'],['tle','超时 TLE'],['mle','超内存 MLE'],['re','运行错误 RE'],['ce','编译错误 CE']];
+
+function chartLegend(items) {
+  return el('div',{className:'chart-legend'},items.map((item,i)=>el('span',{},
+    el('i',{style:'--legend-color:'+(item.color||analyticsColors[i%analyticsColors.length])}),item.label)));
+}
+
+function classCompletionChart(groups,tasks) {
+  const items=groups.map(group=>{
+    const rows=tasks.filter(a=>a.classId===group.id);
+    return {group,rows,n:totalOf(rows,'students'),t:totalOf(rows,'attempted'),d:totalOf(rows,'completed')};
+  }).filter(item=>item.rows.length);
+  if(!items.length) return el('p',{className:'empty'},'当前范围暂无已发布作业。');
+  return el('div',{},
+    chartLegend([{label:'全部通过',color:'var(--accent)'},{label:'部分通过',color:'var(--warning-chart)'},{label:'未提交',color:'var(--line)'}]),
+    el('div',{className:'completion-chart',style:'--class-count:'+items.length},items.map(({group,rows,n,t,d})=>{
+      const values=[d,t-d,n-t];
+      const description=group.name+'：全部通过 '+percent(d,n)+'，部分通过 '+percent(t-d,n)+'，未提交 '+percent(n-t,n);
+      return el('div',{className:'class-compare completion-item'},
+        el('div',{className:'completion-name'},jump('#classes/'+group.id,group.name),hint(rows.length+' 份作业 · '+n+' 人次')),
+        el('div',{className:'completion-track',role:'img','aria-label':description,title:description},
+          n?[2,1,0].map(i=>values[i]?el('span',{className:'completion-part part-'+i,style:'height:'+(values[i]*100/n)+'%'},
+            values[i]/n>=.12?Math.round(values[i]*100/n)+'%':''):null):null),
+        el('div',{className:'completion-rate'},el('span',{'aria-label':'提交率'},percent(t,n)),
+          el('small',{'aria-label':'全题通过率'},'提交率 · 全题通过率 '+percent(d,n))));
+    })));
+}
+
+function questionGroups(rows) {
+  const questions=new Map();
+  for(const row of rows) {
+    if(!questions.has(row.problemId)) questions.set(row.problemId,{id:row.problemId,title:row.problemTitle,
+      order:Number(row.sortOrder),rows:[]});
+    questions.get(row.problemId).rows.push(row);
+  }
+  return [...questions.values()].sort((a,b)=>a.order-b.order||a.id-b.id);
+}
+
+function accuracyChart(rows) {
+  const questions=questionGroups(rows);
+  if(!questions.length) return el('p',{className:'empty'},'所选作业暂无题目统计。');
+  const classes=[...new Map(rows.map(r=>[r.classId,r.className])).entries()];
+  return el('div',{},
+    chartLegend(classes.map(([id,label])=>({label}))),
+    el('div',{className:'bar-chart-scroll',role:'region','aria-label':'各题最终通过率柱状图',tabIndex:0},
+      el('div',{className:'bar-chart accuracy-chart',style:'min-width:'+Math.max(560,questions.length*Math.max(72,classes.length*24+42))+'px'},
+        questions.map((question,index)=>el('div',{className:'bar-group'},
+          el('div',{className:'bar-plot'},classes.map(([classId,className],classIndex)=>{
+            const row=question.rows.find(r=>r.classId===classId);
+            const rate=row&&row.students?100*Number(row.passed)/Number(row.students):0;
+            const label=className+' · '+question.title+'：'+Number(row?.passed||0)+'/'+Number(row?.students||0)+' 人通过';
+            return el('div',{className:'accuracy-column',title:label,'aria-label':label},
+              el('span',{className:'bar-value'},rate?Math.round(rate)+'%':'0%'),
+              el('i',{style:'height:'+rate+'%;--bar-color:'+analyticsColors[classIndex%analyticsColors.length]}));
+          })),
+          el('div',{className:'bar-label',title:question.title},'第 '+(index+1)+' 题'),
+          el('small',{className:'bar-title',title:question.title},question.title))))));
+}
+
+function svgNode(tag,attrs={},...children) {
+  const node=document.createElementNS('http://www.w3.org/2000/svg',tag);
+  for(const [key,value] of Object.entries(attrs)) if(value!==null&&value!==undefined) node.setAttribute(key,value);
+  node.append(...children.flat().filter(Boolean));
+  return node;
+}
+function svgText(x,y,text,cls='') {
+  return svgNode('text',{x,y,class:cls},text);
+}
+function niceMaximum(value) {
+  if(value<=0) return 1;
+  const power=10**Math.floor(Math.log10(value));
+  return Math.ceil(value/power*2)/2*power;
+}
+function lineChart(labels,series,unit,description) {
+  const valid=series.filter(item=>item.values.some(v=>v!==null&&v!==undefined));
+  if(!labels.length||!valid.length) return el('p',{className:'empty'},'暂无可绘制的数据。');
+  const width=760,height=250,left=52,right=20,top=20,bottom=52;
+  const plotWidth=width-left-right,plotHeight=height-top-bottom;
+  const maximum=niceMaximum(Math.max(...valid.flatMap(item=>item.values.filter(v=>v!==null&&v!==undefined).map(Number))));
+  const x=index=>labels.length===1?left+plotWidth/2:left+plotWidth*index/(labels.length-1);
+  const y=value=>top+plotHeight-Number(value)/maximum*plotHeight;
+  const svg=svgNode('svg',{viewBox:`0 0 ${width} ${height}`,role:'img','aria-label':description});
+  for(let tick=0;tick<=4;tick++) {
+    const value=maximum*tick/4,py=y(value);
+    svg.append(svgNode('line',{x1:left,y1:py,x2:width-right,y2:py,class:'chart-grid'}),
+      svgText(left-9,py+4,Math.round(value).toLocaleString(),'axis-value'));
+  }
+  const labelStep=Math.max(1,Math.ceil(labels.length/7));
+  labels.forEach((label,index)=>{
+    if(index%labelStep&&index!==labels.length-1) return;
+    svg.append(svgText(x(index),height-25,label,'axis-label'));
+  });
+  valid.forEach((item,seriesIndex)=>{
+    const color=analyticsColors[seriesIndex%analyticsColors.length];
+    const points=item.values.map((value,index)=>value===null||value===undefined?null:{x:x(index),y:y(value),value:Number(value),index}).filter(Boolean);
+    if(points.length>1) svg.append(svgNode('polyline',{points:points.map(p=>p.x+','+p.y).join(' '),fill:'none',stroke:color,class:'analytics-line'}));
+    for(const point of points) {
+      const circle=svgNode('circle',{cx:point.x,cy:point.y,r:4,fill:color,class:'analytics-point'});
+      circle.append(svgNode('title',{},item.label+' · '+labels[point.index]+'：'+Math.round(point.value*10)/10+unit));
+      svg.append(circle);
+    }
+  });
+  return el('div',{},chartLegend(valid),el('div',{className:'line-chart-scroll'},svg));
+}
+
+function performanceChart(rows,key,unit,description) {
+  const questions=questionGroups(rows);
+  const classes=[...new Map(rows.map(r=>[r.classId,r.className])).entries()];
+  const series=classes.map(([classId,label])=>({label,values:questions.map(question=>{
+    const value=question.rows.find(r=>r.classId===classId)?.[key];
+    return value===null||value===undefined?null:Number(value);
+  })}));
+  return lineChart(questions.map((q,i)=>'题 '+(i+1)),series,unit,description+'。横轴按作业原题序排列。');
+}
+
+function errorChart(rows) {
+  const questions=questionGroups(rows);
+  const classes=[...new Map(rows.map(r=>[r.classId,r.className])).entries()];
+  const maximum=Math.max(0,...rows.map(row=>errorNames.reduce((sum,[key])=>sum+Number(row[key]||0),0)));
+  if(!questions.length||!maximum) return el('p',{className:'empty'},'当前作业没有判题错误记录。');
+  return el('div',{},
+    chartLegend(errorNames.map(([key,label],i)=>({label,color:analyticsColors[i]}))),
+    el('div',{className:'bar-chart-scroll',role:'region','aria-label':'各题判题错误分布堆叠柱状图',tabIndex:0},
+      el('div',{className:'bar-chart error-chart',style:'min-width:'+Math.max(560,questions.length*Math.max(76,classes.length*27+42))+'px'},
+        questions.map((question,index)=>el('div',{className:'bar-group'},
+          el('div',{className:'bar-plot'},classes.map(([classId,className])=>{
+            const row=question.rows.find(r=>r.classId===classId);
+            const counts=errorNames.map(([key])=>Number(row?.[key]||0));
+            const total=counts.reduce((a,b)=>a+b,0);
+            const label=className+' · '+question.title+'：'+total+' 次错误';
+            return el('div',{className:'error-column',title:label,'aria-label':label},
+              el('span',{className:'bar-value'},String(total)),
+              el('div',{className:'error-track'},counts.map((value,i)=>value?el('i',{style:'height:'+(value/maximum*100)+'%;--bar-color:'+analyticsColors[i]},
+                el('span',{hidden:true},errorNames[i][1]+' '+value+' 次')):null)));
+          })),
+          el('div',{className:'bar-label',title:question.title},'第 '+(index+1)+' 题'),
+          el('small',{className:'bar-title',title:question.title},question.title))))));
+}
+
+function openAssignmentPicker(available,selected,scope) {
+  const titles=[...new Set(available.map(a=>a.title))];
+  const body=el('div',{className:'assignment-picker'},titles.map(title=>{
+    const rows=available.filter(a=>a.title===title);
+    const choose=()=>{
+      const next=new URLSearchParams(scope);next.set('task',title);
+      staffDialog.close();location.hash='analytics?'+next;
+    };
+    return el('button',{type:'button',className:'assignment-choice',onclick:choose,'aria-pressed':title===selected},
+      el('span',{className:'choice-marker','aria-hidden':'true'}),el('span',{className:'choice-copy'},
+        el('strong',{},title),hint(rows.map(r=>r.className).join('、')+' · '+totalOf(rows,'total')+' 题')),
+      el('span',{className:'choice-arrow','aria-hidden':'true'},'→'));
+  }));
+  openDialog('选择要分析的作业',el('div',{},el('p',{},'同名作业会按班级并排对比；题目以各作业题集的并集展示。'),body));
+}
+
+async function analyticsDashboard(groups,courses,published,params) {
+  const group=Number(params.get('classId')),course=Number(params.get('courseId'));
+  const scope=group?'classId='+group:course?'courseId='+course:'';
+  const selection=select('scope',[['','全部班级'],...courses.map(c=>['courseId='+c.id,'课程 · '+c.title]),
+    ...groups.map(g=>['classId='+g.id,'班级 · '+g.name])],scope);
+  selection.onchange=()=>{location.hash='analytics?'+selection.value;};
+  const visible=groups.filter(g=>(!group||g.id===group)&&(!course||g.courseId===course));
+  const available=published.filter(a=>visible.some(g=>g.id===a.classId));
+  const titles=[...new Set(available.map(a=>a.title))];
+  const selected=titles.includes(params.get('task'))?params.get('task'):titles[0]||'';
+  const filtered=available.filter(a=>a.title===selected);
+  let data={questions:[],trend:[]},loadError='';
+  if(selected) try {
+    const query=new URLSearchParams(scope);query.set('task',selected);
+    data=await api('/teaching/analytics?'+query);
+  } catch(error) { loadError=error.message; }
+  const picker=btn('选择作业',()=>openAssignmentPicker(available,selected,scope),'primary');
+  picker.disabled=!available.length;
+  const trend=data.trend||[];
+  const trendChart=lineChart(trend.map(r=>String(r.day).slice(5)),[
+    {label:'提交次数',values:trend.map(r=>Number(r.submissions))},
+    {label:'AC 次数',values:trend.map(r=>Number(r.accepted))}],' 次',(selected||'当前范围')+' 的每日提交与 AC 趋势');
+  return el('div',{className:'analytics-dashboard'},
+    titleBar('学情分析',label('统计范围',selection),picker),
+    el('section',{className:'analytics-context'},el('div',{},hint('当前分析作业'),el('h2',{},selected||'暂无已发布作业')),
+      el('div',{className:'analytics-summary'},el('span',{},filtered.length+' 个教学班次'),el('span',{},questionGroups(data.questions||[]).length+' 道题目'),
+        el('span',{},totalOf(trend,'submissions')+' 次提交'))),
+    el('details',{className:'rules'},el('summary',{},'统计口径'),
+      el('p',{},'按当前班级名单统计截止前正式提交，不含补练。最终通过率按每题至少一次 AC 的学生数计算；用时与内存取 AC 提交平均值；趋势按提交日期聚合。')),
+    loadError?el('p',{className:'error',role:'alert'},'详细图表加载失败：'+loadError):null,
+    panel('各班提交状态',classCompletionChart(visible,filtered)),
+    panel('当前作业 · 题目最终正确率',hint('每根柱子表示一个班级中最终通过该题的学生比例；全部未通过时也会保留 0% 柱位。'),accuracyChart(data.questions||[])),
+    el('div',{className:'analytics-two-column'},
+      panel('各题平均用时',hint('单位：毫秒（ms），不同颜色代表不同班级。'),performanceChart(data.questions||[],'avgMs',' ms','各题平均用时')),
+      panel('各题平均内存',hint('单位：KB，不同颜色代表不同班级。'),performanceChart(data.questions||[],'avgKb',' KB','各题平均内存'))),
+    panel('提交趋势',hint('每日正式提交次数与其中 AC 次数。'),trendChart),
+    panel('当前作业 · 判题错误分布',hint('柱高表示错误提交总数，颜色区分判题类型；多班级按题分组。'),errorChart(data.questions||[])),
+    panel('历次作业',taskList(available,groups,true)));
 }
 
 function progressTrend(tasks) {

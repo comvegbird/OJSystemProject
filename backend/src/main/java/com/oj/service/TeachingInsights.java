@@ -49,6 +49,71 @@ public class TeachingInsights {
             """).param("teacher",teacher).query().listOfRows();
     }
 
+    public Map<String,Object> analytics(long teacher,long group,long course,String task) {
+        List<Map<String,Object>> questions = db.sql("""
+            WITH tasks AS (
+              SELECT a.id,a.class_id,a.deadline
+              FROM assignment a JOIN class_group g ON g.id=a.class_id
+              WHERE g.teacher_id=:teacher AND a.status<>'DRAFT'
+                AND (:gid=0 OR g.id=:gid) AND (:cid=0 OR g.course_id=:cid)
+                AND (:task='' OR a.title=:task)
+            ), selected AS (
+              SELECT t.class_id,ap.problem_id,MIN(ap.sort_order) sort_order
+              FROM tasks t JOIN assignment_problem ap ON ap.assignment_id=t.id
+              GROUP BY t.class_id,ap.problem_id
+            ), roster AS (
+              SELECT g.id class_id,g.name,COUNT(cs.student_id) students
+              FROM class_group g LEFT JOIN class_student cs ON cs.class_id=g.id
+              WHERE g.teacher_id=:teacher AND (:gid=0 OR g.id=:gid) AND (:cid=0 OR g.course_id=:cid)
+              GROUP BY g.id,g.name
+            ), eligible AS (
+              SELECT t.class_id,ap.problem_id,s.user_id,s.status,s.time_used_ms,s.memory_kb
+              FROM tasks t JOIN assignment_problem ap ON ap.assignment_id=t.id
+              JOIN submission s ON s.assignment_id=t.id AND s.problem_id=ap.problem_id
+              JOIN class_student cs ON cs.class_id=t.class_id AND cs.student_id=s.user_id
+              WHERE s.is_practice=0 AND (t.deadline IS NULL OR s.created_at<t.deadline)
+            ), stats AS (
+              SELECT class_id,problem_id,COUNT(DISTINCT IF(status='AC',user_id,NULL)) passed,
+                AVG(IF(status='AC',time_used_ms,NULL)) avgMs,
+                AVG(IF(status='AC',memory_kb,NULL)) avgKb,
+                SUM(status='WA') wa,SUM(status='TLE') tle,SUM(status='MLE') mle,
+                SUM(status='RE') re,SUM(status='CE') ce
+              FROM eligible GROUP BY class_id,problem_id
+            )
+            SELECT q.problem_id problemId,p.title problemTitle,q.sort_order sortOrder,
+              q.class_id classId,r.name className,r.students,
+              COALESCE(st.passed,0) passed,st.avgMs,st.avgKb,
+              COALESCE(st.wa,0) wa,COALESCE(st.tle,0) tle,COALESCE(st.mle,0) mle,
+              COALESCE(st.re,0) re,COALESCE(st.ce,0) ce
+            FROM selected q JOIN problem p ON p.id=q.problem_id
+              JOIN roster r ON r.class_id=q.class_id
+              LEFT JOIN stats st ON st.class_id=q.class_id AND st.problem_id=q.problem_id
+            ORDER BY q.sort_order,q.problem_id,q.class_id
+            """).param("teacher",teacher).param("gid",group).param("cid",course).param("task",task)
+                .query().listOfRows();
+        List<Map<String,Object>> trend = db.sql("""
+            WITH tasks AS (
+              SELECT a.id,a.class_id,a.deadline
+              FROM assignment a JOIN class_group g ON g.id=a.class_id
+              WHERE g.teacher_id=:teacher AND a.status<>'DRAFT'
+                AND (:gid=0 OR g.id=:gid) AND (:cid=0 OR g.course_id=:cid)
+                AND (:task='' OR a.title=:task)
+            ), eligible AS (
+              SELECT s.status,s.created_at
+              FROM tasks t JOIN assignment_problem ap ON ap.assignment_id=t.id
+              JOIN submission s ON s.assignment_id=t.id AND s.problem_id=ap.problem_id
+              JOIN class_student cs ON cs.class_id=t.class_id AND cs.student_id=s.user_id
+              WHERE s.is_practice=0 AND (t.deadline IS NULL OR s.created_at<t.deadline)
+            )
+            SELECT DATE_FORMAT(created_at,'%Y-%m-%d') day,COUNT(*) submissions,
+              SUM(status='AC') accepted
+            FROM eligible
+            GROUP BY DATE_FORMAT(created_at,'%Y-%m-%d') ORDER BY day
+            """).param("teacher",teacher).param("gid",group).param("cid",course).param("task",task)
+                .query().listOfRows();
+        return Map.of("questions",questions,"trend",trend);
+    }
+
     public List<Map<String,Object>> attempts(long teacher,long assignment) {
         teaching.requireAssignmentManagement(assignment,teacher,"TEACHER");
         return db.sql("""

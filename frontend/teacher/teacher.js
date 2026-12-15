@@ -7,20 +7,29 @@ const actions = (...buttons) => el('div', {className: 'actions'}, buttons);
 
 async function courseView(courseId) {
   const courses=await api('/courses');
+  if (!courseId && courses.length===1) courseId=courses[0].id;
   if (!courseId) return el('div',{},titleBar('课程大纲'),
-    panel(null,table(['课程代码','课程','说明','操作'],courses.map(c=>[
-      c.code,c.title,c.description||'—',jump('#courses/'+c.id,'查看大纲')]))));
+    courses.length?panel(null,table(['课程代码','课程','说明','操作'],courses.map(c=>[
+      c.code,c.title,c.description||'—',jump('#courses/'+c.id,'查看大纲','outline-link')]))):
+      panel(null,el('p',{className:'empty'},'暂未分配课程。')));
   const course=courses.find(c=>c.id===courseId);
   if (!course) throw new Error('课程不存在');
   const chapters=await api('/courses/'+courseId+'/chapters');
   const sections=await Promise.all(chapters.map(async (ch,i)=>{
     const points=await api('/chapters/'+ch.id+'/knowledge-points');
-    return el('details',{className:'panel outline',open:i===0},
-      el('summary',{},ch.title+' · '+points.length+' 个知识点'),
-      points.map(p=>el('div',{className:'outline-row'},el('div',{},p.title,p.description && points.filter(x=>x.description===p.description).length===1?hint(p.description):null),
-        jump('#problems?chapter='+ch.id+'&point='+p.id,'查看关联题目'))));
+    return el('details',{className:'panel outline',open:chapters.length===1||i===0},
+      el('summary',{},el('span',{className:'outline-chapter-index'},String(i+1).padStart(2,'0')),
+        el('span',{className:'outline-chapter-title'},ch.title,hint(points.length+' 个知识点')),
+        jump('#problems?chapter='+ch.id,'本章题目','outline-chapter-action')),
+      el('div',{className:'outline-points'},points.map(p=>el('div',{className:'outline-row'},
+        el('div',{className:'outline-point'},el('span',{className:'outline-dot','aria-hidden':'true'}),
+          el('div',{},p.title,p.description?hint(p.description):null)),
+        jump('#problems?chapter='+ch.id+'&point='+p.id,'关联题目','outline-link')))));
   }));
-  return el('div',{},titleBar(course.title,jump('#courses','全部课程')),sections.length?sections:panel(null,hint('课程大纲待管理员配置。')));
+  return el('div',{className:'course-outline'},
+    titleBar(course.title),el('p',{className:'course-intro'},course.description||'按章节查看知识点与配套练习。'),
+    el('div',{className:'course-meta'},el('span',{},course.code),el('span',{},chapters.length+' 个章节')),
+    sections.length?sections:panel(null,hint('课程大纲待管理员配置。')));
 }
 
 function editClass(courses, group) {
