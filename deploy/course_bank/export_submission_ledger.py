@@ -1,4 +1,5 @@
-"""Export the submission ledger of the 25-student teaching sample as a Markdown document."""
+"""Export one class's teaching-sample submission ledger as Markdown."""
+import argparse
 import json
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -13,7 +14,7 @@ from catalog import BY_KEY  # noqa: E402
 HERE = Path(__file__).resolve().parent
 REFERENCES = HERE / 'references'
 TITLE_TO_KEY = {problem.title: key for key, problem in BY_KEY.items()}
-OUT = HERE.parent.parent / 'docs' / 'W2' / 'teaching-sample-submissions.md'
+DEFAULT_OUT = HERE.parent.parent / 'docs' / 'W2' / 'teaching-sample-submissions.md'
 
 CHAPTER_BY_ASSIGNMENT = {plan['title']: plan['chapter'] for plan in sample.ASSIGNMENT_PLAN}
 ASSIGNMENT_ORDER = [plan['title'] for plan in sample.ASSIGNMENT_PLAN]
@@ -60,16 +61,30 @@ def variant_of(code, key):
     return '其它写法'
 
 
+def sql_string(value):
+    return "'" + value.replace('\\', '\\\\').replace("'", "''") + "'"
+
+
 def main():
-    students = sorted(query("SELECT id,username,display_name FROM app_user WHERE role='STUDENT' ORDER BY username"),
-                      key=lambda row: int(row[1].replace('student', '')))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--class-name', default='计算机 1 班')
+    parser.add_argument('--marker', default='OJ_TEACHING_SAMPLE_DP')
+    parser.add_argument('--output', type=Path, default=DEFAULT_OUT)
+    args = parser.parse_args()
+    students = sorted(query(
+        "SELECT u.id,u.username,u.display_name FROM app_user u JOIN class_student cs ON cs.student_id=u.id "
+        "JOIN class_group g ON g.id=cs.class_id WHERE u.role='STUDENT' AND g.name="
+        + sql_string(args.class_name) + " ORDER BY u.username"),
+        key=lambda row: int(row[1].replace('student', '')))
     assignments = query("SELECT id,title FROM assignment ORDER BY created_at")
     assignment_title = {row[0]: row[1] for row in assignments}
     rows = query("""
         SELECT s.id,u.username,u.display_name,s.assignment_id,p.title,s.status,
                IFNULL(s.time_used_ms,''),IFNULL(s.memory_kb,''),s.created_at,s.code,s.user_id,s.problem_id
         FROM submission s JOIN app_user u ON u.id=s.user_id JOIN problem p ON p.id=s.problem_id
-        WHERE s.code LIKE '# OJ_TEACHING_SAMPLE_DP:%'
+        JOIN class_student cs ON cs.student_id=s.user_id JOIN class_group g ON g.id=cs.class_id
+        WHERE g.name=""" + sql_string(args.class_name) + """ AND s.code LIKE """
+        + sql_string('# ' + args.marker + ':%') + """
         ORDER BY u.username,s.created_at,s.id""")
 
     records = []
@@ -89,11 +104,11 @@ def main():
     # First submission per student and problem decides 一次通过 / 订正 / 错误.
     first_seen = {}
     for record in records:
-        pair = (record['userId'], record['problemId'])
+        pair = (record['userId'], record['assignment'], record['problemId'])
         if pair not in first_seen:
             first_seen[pair] = record
     for record in records:
-        first = first_seen[(record['userId'], record['problemId'])]
+        first = first_seen[(record['userId'], record['assignment'], record['problemId'])]
         if record['status'] == 'AC':
             record['kind'] = '一次通过' if first['id'] == record['id'] else '订正通过'
         else:
@@ -106,17 +121,17 @@ def main():
 
     verdicts = Counter(record['status'] for record in records)
     lines = []
-    lines.append('# 教学样本提交记录（25 名学生 / 327 次提交）')
+    lines.append('# %s提交记录（%d 名学生 / %d 次提交）' % (args.class_name, len(students), len(records)))
     lines.append('')
-    lines.append('本文件由 `deploy/course_bank/rebuild_teaching_sample.py` 的样本数据直接导出，'
+    lines.append('本文件由 `deploy/course_bank/export_submission_ledger.py` 按班级和提交标记直接导出，'
                  '每条记录都对应数据库中的一次真实判题提交。')
     lines.append('')
     lines.append('- 课程：算法设计与分析（ALGO-2026），10 个章节，120 道课程题。')
-    lines.append('- 班级：计算机 1 班，25 名学生。')
+    lines.append('- 班级：%s，%d 名学生。' % (args.class_name, len(students)))
     lines.append('- 作业：' + '、'.join(ASSIGNMENT_ORDER) + '，每份 8 题，题目取自对应章节。')
     lines.append('- 提交总数：%d，判定分布：AC %d、WA %d、TLE %d、RE %d。' % (
         len(records), verdicts.get('AC', 0), verdicts.get('WA', 0), verdicts.get('TLE', 0), verdicts.get('RE', 0)))
-    lines.append('- 提交标记：首行 `# OJ_TEACHING_SAMPLE_DP:<编号>`，编号含义为 `s<学生序号>-a<作业序号>-<顺序>-<类型>`。')
+    lines.append('- 提交标记：首行 `# %s:<编号>`。' % args.marker)
     lines.append('- 「二分图判定」同时出现在图论算法作业和搜索与回溯作业中，因此按“作业 + 题目”统计一次通过与订正；'
                  '排行榜的解出题数按题目去重计算。')
     lines.append('- 「待订正错题」只统计提交过且仍未通过的题；从未尝试过的题目不计入错题本，'
@@ -245,9 +260,9 @@ def main():
             lines.append('| %s | %s | %d | %s |' % (problem, variant, len(set(users)), note))
     lines.append('')
 
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text('\n'.join(lines).rstrip('\n') + '\n', encoding='utf-8')
-    print('wrote', OUT, len(lines), 'lines,', len(records), 'records')
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text('\n'.join(lines).rstrip('\n') + '\n', encoding='utf-8')
+    print('wrote', args.output, len(lines), 'lines,', len(records), 'records')
 
 
 if __name__ == '__main__':
