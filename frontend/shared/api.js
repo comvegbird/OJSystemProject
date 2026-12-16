@@ -2,7 +2,7 @@ const API_BASE = '/api';
 
 async function api(path, options = {}) {
   const {json, auth = true, ...request} = options;
-  const token = auth ? localStorage.getItem('oj_token') : null;
+  const token = auth ? sessionStorage.getItem('oj_token') : null;
   const headers = new Headers(request.headers);
   if (json !== undefined) {
     headers.set('Content-Type', 'application/json');
@@ -16,7 +16,7 @@ async function api(path, options = {}) {
     error.status = response.status;
     const retryAfter = response.headers.get('Retry-After');
     if (retryAfter && /^\d+$/.test(retryAfter)) error.retryAfter = Number(retryAfter);
-    if (response.status === 401 && token && token === localStorage.getItem('oj_token')) {
+    if (response.status === 401 && token && token === sessionStorage.getItem('oj_token')) {
       clearSession();
       window.dispatchEvent(new Event('oj:session-expired'));
     }
@@ -26,6 +26,6 @@ async function api(path, options = {}) {
 }
 
 function clearSession() {
-  localStorage.removeItem('oj_token');
-  localStorage.removeItem('oj_user');
+  sessionStorage.removeItem('oj_token');
+  sessionStorage.removeItem('oj_user');
 }

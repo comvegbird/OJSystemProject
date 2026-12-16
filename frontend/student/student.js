@@ -1200,7 +1200,7 @@ byId('login-form').addEventListener('submit', async (event) => {
       username: byId('username').value.trim(), password: byId('password').value
     }});
     if (response.user.role !== 'STUDENT') throw new Error('请使用学生账号登录。');
-    localStorage.setItem('oj_token', response.token);
+    sessionStorage.setItem('oj_token', response.token);
     byId('password').value = '';
     showWorkspace(response.user);
   } catch (error) {
@@ -1221,7 +1221,7 @@ window.addEventListener('pagehide', () => state.controller?.abort());
 window.addEventListener('pageshow', (event) => { if (event.persisted) void render(); });
 
 async function init() {
-  if (!localStorage.getItem('oj_token')) return showLogin();
+  if (!sessionStorage.getItem('oj_token')) return showLogin();
   try {
     const user = await api('/me', {cache: 'no-store'});
     if (user.role !== 'STUDENT') {
