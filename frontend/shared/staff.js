@@ -286,8 +286,8 @@ async function startStaff(renderer) {
       const json = Object.fromEntries(new FormData(form));
       const login = await api('/auth/login', {method: 'POST', json, auth: false});
       if (login.user.role !== staffRole) throw new Error('请使用此工作区对应的角色登录。');
-      localStorage.setItem('oj_token', login.token);
-      localStorage.setItem('oj_user', JSON.stringify(login.user));
+      sessionStorage.setItem('oj_token', login.token);
+      sessionStorage.setItem('oj_user', JSON.stringify(login.user));
       form.reset();
       showStaff(login.user);
     } catch (error) {
@@ -296,7 +296,7 @@ async function startStaff(renderer) {
       submit.disabled = false;
     }
   });
-  if (!localStorage.getItem('oj_token')) return showStaffLogin();
+  if (!sessionStorage.getItem('oj_token')) return showStaffLogin();
   try {
     const user = await api('/me');
     if (user.role === staffRole) showStaff(user);
