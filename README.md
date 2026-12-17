@@ -1,7 +1,6 @@
-﻿# OJ 在线评测系统 · W2
+# OJ 在线评测系统 · W2
 
-> **实验分支提醒：当前 `rcf_w2` 分支用于提前实现和测试，不得合并到主分支。**
-> 详见 [请勿合并-实验分支说明.md](请勿合并-实验分支说明.md)。
+> 交付分支：`rcf_w2`（默认分支）。判题 Worker 为 Java 21 / Spring Boot / Maven，学生 Python 代码在独立 Docker 容器中执行。
 
 W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，并接入 MySQL、Redis、MongoDB、RabbitMQ 与独立 Docker 判题 Worker。
 
@@ -10,7 +9,7 @@ W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，�
 | 目录 | 内容 |
 |---|---|
 | `backend/` | Java 21 / Spring Boot 3 / MyBatis / Flyway 后端 |
-| `judge-worker/` | Python + RabbitMQ + Docker SDK 独立判题 Worker |
+| `judge-worker/` | Java 21 + Spring Boot + RabbitMQ + Docker 独立判题 Worker |
 | `frontend/student/` | 学生端页面 |
 | `frontend/teacher/` | 教师课程、班级、录题、作业及学情工作区 |
 | `frontend/admin/` | 管理员用户权限、判题诊断、课程分配工作区 |

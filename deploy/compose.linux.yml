@@ -79,14 +79,10 @@ services:
   judge-worker:
     mem_limit: 768m
     environment:
+      JAVA_TOOL_OPTIONS: "-Xms64m -Xmx384m -XX:+ExitOnOutOfMemoryError"
       RABBITMQ_USERNAME: ${OJ_RABBITMQ_USER:?Set OJ_RABBITMQ_USER}
       RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:?Set OJ_RABBITMQ_PASSWORD}
       JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:?Set JUDGE_SERVICE_TOKEN}
-    healthcheck:
-      test: ["CMD", "python", "-c", "import docker; assert docker.from_env(timeout=2).ping()"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
     logging: *rotated-log
 
 volumes:

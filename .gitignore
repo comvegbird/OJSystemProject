@@ -7,6 +7,7 @@ legacy/week1-backend/*.sqlite3
 
 # Java / Maven
 backend/target/
+judge-worker/target/
 *.class
 *.jar
 
