@@ -220,7 +220,9 @@ public class ReferenceSolutionService {
         revision.setApproach(request.approach().strip());
         revision.setTimeComplexity(request.timeComplexity().strip());
         revision.setSpaceComplexity(request.spaceComplexity().strip());
-        revision.setLanguage(request.language().strip());
+        String language = LanguageSupport.normalizeOrNull(request.language());
+        if (language == null) throw new ApiException(400, LanguageSupport.INVALID_MESSAGE);
+        revision.setLanguage(language);
         revision.setReferenceCode(request.referenceCode());
         revision.setTeacherComment(request.teacherComment());
         revision.setSourceSubmissionId(sourceId);

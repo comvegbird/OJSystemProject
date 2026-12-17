@@ -27,7 +27,9 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Pattern;
 import java.util.concurrent.TimeUnit;
 
 @Component
@@ -42,6 +44,8 @@ public class DockerExecutor {
     private final String image;
     private final String sandboxScope;
     private final String sandboxScript;
+    private static final Pattern JAVA_PUBLIC_CLASS = Pattern.compile(
+            "\\bpublic\\s+(?:(?:final|abstract|strictfp)\\s+)*class\\s+([A-Za-z_$][A-Za-z0-9_$]*)");
 
     public DockerExecutor(DockerClient docker,
                           ObjectMapper objectMapper,
@@ -60,31 +64,36 @@ public class DockerExecutor {
     }
 
     public CaseResult execute(JobData job, JobData.TestCase testCase) {
+        String language = normalizeLanguage(job.language());
+        if (language == null) throw new IllegalStateException("Unsupported judge language: " + job.language());
         int timeLimitMs = Math.max(1, job.timeLimitMs() == null ? 2000 : job.timeLimitMs());
         long memoryLimitKb = Math.max(1024L, job.memoryLimitKb() == null ? 65536L : job.memoryLimitKb());
         double seconds = timeLimitMs / 1000.0;
         long memoryBytes = memoryLimitKb * 1024L;
+        long containerMemory = containerMemory(language, memoryBytes);
         long expiration = System.currentTimeMillis() / 1000L + (long) seconds + 120L;
         String containerId = null;
         try {
             ensureImage();
             HostConfig hostConfig = HostConfig.newHostConfig()
                     .withNetworkMode("none")
-                    .withMemory(memoryBytes)
-                    .withMemorySwap(memoryBytes)
+                    .withMemory(containerMemory)
+                    .withMemorySwap(containerMemory)
                     .withNanoCPUs(1_000_000_000L)
                     .withPidsLimit(32L)
                     .withCapDrop(Capability.ALL)
                     .withSecurityOpts(List.of("no-new-privileges"))
                     .withReadonlyRootfs(true)
-                    .withTmpFs(Map.of("/tmp", "rw,noexec,nosuid,nodev,size=16m"))
+                    .withTmpFs(Map.of(
+                            "/tmp", "rw,noexec,nosuid,nodev,size=16m",
+                            "/run/judge", "rw,exec,nosuid,nodev,size=32m,mode=1777"))
                     .withMounts(List.of(new Mount().withType(MountType.VOLUME).withTarget(WORK_DIR)))
                     .withLogConfig(new LogConfig(LogConfig.LoggingType.JSON_FILE,
                             Map.of("max-size", "1m", "max-file", "1")));
 
             CreateContainerResponse created = docker.createContainerCmd(image)
                     .withCmd("python", "-I", "-B", "-c", sandboxScript,
-                            Double.toString(seconds), Long.toString(memoryBytes))
+                            language, Double.toString(seconds), Long.toString(memoryBytes))
                     .withUser("65534:65534")
                     .withWorkingDir(WORK_DIR)
                     .withLabels(Map.of(SCOPE_LABEL, sandboxScope,
@@ -92,13 +101,14 @@ public class DockerExecutor {
                     .withHostConfig(hostConfig)
                     .exec();
             containerId = created.getId();
-            copyCase(containerId, job.code() == null ? "" : job.code(),
+            String code = job.code() == null ? "" : job.code();
+            copyCase(containerId, sourceFileName(language, code), code,
                     testCase.input() == null ? "" : testCase.input());
             docker.startContainerCmd(containerId).exec();
 
             WaitContainerResultCallback waitCallback = new WaitContainerResultCallback();
             docker.waitContainerCmd(containerId).exec(waitCallback);
-            Integer exitCode = waitCallback.awaitStatusCode((long) (seconds + 10), TimeUnit.SECONDS);
+            Integer exitCode = waitCallback.awaitStatusCode((long) seconds + 25, TimeUnit.SECONDS);
             if (exitCode == null) {
                 try {
                     docker.killContainerCmd(containerId).exec();
@@ -168,11 +178,43 @@ public class DockerExecutor {
         return new String[]{image, "latest"};
     }
 
-    private void copyCase(String containerId, String code, String input) throws Exception {
+    public static String normalizeLanguage(String raw) {
+        if (raw == null) return null;
+        return switch (raw.strip().toLowerCase(Locale.ROOT)) {
+            case "python", "python3", "py" -> "python";
+            case "c", "gcc" -> "c";
+            case "cpp", "c++", "cxx", "g++" -> "cpp";
+            case "java" -> "java";
+            default -> null;
+        };
+    }
+
+    private static long containerMemory(String language, long memoryBytes) {
+        return switch (language) {
+            case "c", "cpp" -> Math.max(memoryBytes * 2, 256L * 1024 * 1024);
+            case "java" -> Math.max(memoryBytes * 2, 384L * 1024 * 1024);
+            default -> memoryBytes;
+        };
+    }
+
+    private static String sourceFileName(String language, String code) {
+        return switch (language) {
+            case "python" -> "main.py";
+            case "c" -> "main.c";
+            case "cpp" -> "main.cpp";
+            case "java" -> {
+                var matcher = JAVA_PUBLIC_CLASS.matcher(code);
+                yield (matcher.find() ? matcher.group(1) : "Main") + ".java";
+            }
+            default -> "main.txt";
+        };
+    }
+
+    private void copyCase(String containerId, String sourceName, String code, String input) throws Exception {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         try (TarArchiveOutputStream tar = new TarArchiveOutputStream(bytes)) {
             tar.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX);
-            writeEntry(tar, "main.py", code);
+            writeEntry(tar, sourceName, code);
             writeEntry(tar, "input.txt", input);
         }
         try (ByteArrayInputStream inputStream = new ByteArrayInputStream(bytes.toByteArray())) {

@@ -223,7 +223,7 @@ public class JudgeWorker {
     }
 
     private JudgeOutcome judge(JobData task, AtomicBoolean lostLease, ProgressPublisher publisher) {
-        if (task.language() == null || !"python".equals(task.language())
+        if (DockerExecutor.normalizeLanguage(task.language()) == null
                 || task.testCases() == null || task.testCases().isEmpty()) {
             throw new IllegalStateException("Judge task has no supported language or test cases");
         }

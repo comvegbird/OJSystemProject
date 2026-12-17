@@ -22,6 +22,7 @@
 ## 提交
 
 - `POST /api/submissions` body `{problemId, code, language, assignmentId?, practice?}` -> `{id, status, createdAt}`
+- `language` 支持 `python`、`c`、`cpp`、`java`（兼容 `python3`/`py`、`gcc`、`C++`/`cxx`/`g++` 等别名），缺省为 `python`，未知语言返回 400
 - `GET /api/submissions/{id}` -> 提交详情（本人/授权教师/管理员）
 - `GET /api/me/submissions?page=1&pageSize=20&status=&problemId=&assignmentId=`
 - `GET /api/submissions/{id}/diagnostics` 按同一提交权限校验。学生读取公开样例的编号、判定与耗时，授权教师可读本班正式作业的测试点判定摘要及公开/隐藏标记。两者均无内部任务编号和任意诊断文本，诊断状态与正式结果冲突时返回空。管理员可读取已存诊断全文以排障。

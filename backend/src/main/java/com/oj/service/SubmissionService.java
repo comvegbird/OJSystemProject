@@ -52,8 +52,7 @@ public class SubmissionService {
                 && !("class".equals(problem.getVisibility()) && request.assignmentId() != null)) {
             throw new AuthService.ApiException(404, "题目不存在");
         }
-        String language = request.language() == null ? "python" : request.language().toLowerCase();
-        if (!"python".equals(language)) throw new AuthService.ApiException(400, "当前仅支持 python 语言");
+        String language = LanguageSupport.normalizeOrDefault(request.language());
 
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
         if (request.assignmentId() != null) {

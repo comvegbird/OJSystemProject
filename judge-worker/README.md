@@ -1,8 +1,8 @@
 # 判题 Worker（Java 21 / Spring Boot / Maven）
 
 从 RabbitMQ 消费 `oj.judge.queue`，通过后端内部 API 领取任务，在 Docker
-容器中执行学生 Python 代码，再回报结果。Worker 本身是 Java 21 + Spring Boot 3.3.5，
-学生代码仍运行在独立的 Python 运行镜像中。
+容器中编译/执行学生 Python、C、C++、Java 代码，再回报结果。Worker 本身是 Java 21 + Spring Boot 3.3.5，
+学生代码运行在独立的多语言判题镜像 `oj-judge-runtime:1.0` 中。
 
 ## 技术栈
 
@@ -19,7 +19,7 @@ cd judge-worker
 ./mvnw -s .mvn/settings.xml test
 ```
 
-真实 Docker 专项测试（需要本机 Docker、`python:3.12.12-slim-bookworm` 镜像）：
+真实 Docker 专项测试（需要本机 Docker、`oj-judge-runtime:1.0` 镜像）：
 
 ```bash
 RUN_DOCKER_IT=true ./mvnw -s .mvn/settings.xml test -Dtest=DockerExecutorIT
@@ -50,8 +50,10 @@ docker build -t judge-worker:latest .
 - 非 root `65534:65534`
 - `cap_drop=ALL`、`no-new-privileges`
 - 1 CPU、32 进程、题目内存限制、swap 同限
-- `/tmp` 16MiB tmpfs；`/work` 匿名 volume
-- 输出 64KiB 上限；容器内计时只统计学生程序执行时间
+- `/tmp` 16MiB noexec tmpfs；`/run/judge` 32MiB 可执行 tmpfs 用于编译产物
+- Python/C/C++ 使用 `RLIMIT_AS` 限制内存；Java 使用 `-Xmx` + 容器内存上限并检测 OOM
+- `/work` 匿名 volume，源码只读，编译命令固定不可注入
+- 输出 64KiB 上限；容器内计时只统计学生程序执行时间（编译耗时单独记录，不计入学生用时）
 - 执行后删除容器和匿名 volume；定时清理超过过期标签的遗留容器
 - 不挂载 Docker Socket、宿主机目录、数据库密码或内部 token
 

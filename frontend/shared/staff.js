@@ -171,7 +171,7 @@ async function showSubmission(id) {
   try {
     const detail = await api('/submissions/' + id);
     body.replaceChildren(badge(detail.status),
-      el('p', {}, `${detail.problemTitle} · ${detail.language} · ${date(detail.createdAt)}`),
+      el('p', {}, `${detail.problemTitle} · ${typeof languageLabel === 'function' ? languageLabel(detail.language) : detail.language} · ${date(detail.createdAt)}`),
       el('p', {}, [detail.timeUsedMs == null ? '' : `${detail.timeUsedMs} ms`,
         detail.memoryKb == null ? '' : `${detail.memoryKb} KB`].filter(Boolean).join(' · ')),
       detail.errorMessage ? el('p', {}, detail.errorMessage) : el('span'),
