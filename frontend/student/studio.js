@@ -148,18 +148,19 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
     hideFallbackSuggest();
     input.focus();
   }
-  function updateFallbackSuggest() {
+  function updateFallbackSuggest(force = false) {
     if (activeMonaco || suppressFallback) return;
     if (input.selectionStart !== input.selectionEnd) return hideFallbackSuggest();
     const value = input.value;
     const caret = input.selectionStart ?? value.length;
     const match = value.slice(0, caret).match(/[A-Za-z_$#][\w$#]*$/);
-    if (!match) return hideFallbackSuggest();
-    const token = match[0].toLowerCase();
-    fallbackItems = (CODE_HINTS[currentLanguage] || []).filter(item =>
+    if (!match && !force) return hideFallbackSuggest();
+    const token = match ? match[0].toLowerCase() : '';
+    const hints = CODE_HINTS[currentLanguage] || [];
+    fallbackItems = (token ? hints.filter(item =>
       item.label.toLowerCase().includes(token) || item.insert.toLowerCase().startsWith(token) ||
-      (item.detail || '').toLowerCase().includes(token)).slice(0, 6);
-    fallbackStart = caret - match[0].length;
+      (item.detail || '').toLowerCase().includes(token)) : hints).slice(0, 8);
+    fallbackStart = caret - (match ? match[0].length : 0);
     fallbackEnd = caret;
     fallbackIndex = 0;
     if (!fallbackItems.length) return hideFallbackSuggest();
@@ -201,27 +202,11 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
     if (activeMonaco) {
       activeMonaco.focus();
       activeMonaco.trigger('code-hint', 'editor.action.triggerSuggest', {});
+    } else {
+      input.focus();
+      updateFallbackSuggest(true);
     }
   };
-  shell.insertText = (text) => {
-    if (activeMonaco) {
-      activeMonaco.focus();
-      const selection = activeMonaco.getSelection();
-      activeMonaco.executeEdits('code-hint', [{range: selection, text, forceMoveMarkers: true}]);
-      activeMonaco.focus();
-      input.value = activeMonaco.getValue();
-      saveDraft();
-      return;
-    }
-    const start = input.selectionStart ?? input.value.length;
-    const end = input.selectionEnd ?? input.value.length;
-    replaceRange(input, start, end, text);
-    input.focus();
-    const caret = start + text.length;
-    try { input.setSelectionRange(caret, caret); } catch { /* ignore */ }
-    saveDraft();
-  };
-
   if (!matchMedia('(min-width: 781px)').matches) return shell;
   loadEditor().then(async monaco => {
     configureMonaco(monaco);

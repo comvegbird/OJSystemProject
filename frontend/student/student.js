@@ -894,26 +894,10 @@ async function renderProblem(id, params, get, signal) {
   languageSelect.value = language;
   const languagePicker = element('label', {class: 'language-picker', for: 'language-select'},
     element('span', {class: 'language-picker-label'}, '编程语言'), languageSelect);
-  const hintButton = element('button', {type: 'button', class: 'button hint-button',
-    'aria-expanded': 'true', 'aria-controls': 'code-hints'}, '代码提示');
-  const hintList = element('div', {class: 'code-hint-list'});
-  const hintsPanel = element('div', {class: 'code-hints', id: 'code-hints'},
-    element('p', {class: 'muted small code-hints-note'},
-      '点击片段插入到光标处；编辑时输入字母自动出现提示，Ctrl + Space / Alt + H 可手动触发补全。'), hintList);
   const toolbar = element('div', {class: 'row between studio-toolbar'},
     element('h2', {}, languageTitle, languageFile),
-    element('div', {class: 'row editor-actions'}, languagePicker, hintButton, saved, focusButton, button));
+    element('div', {class: 'row editor-actions'}, languagePicker, saved, focusButton, button));
   const studio = studioEditor(input, form, signal, saveDraft, language);
-  function renderHints() {
-    const hints = CODE_HINTS[language] || [];
-    hintList.replaceChildren(...hints.map((item, index) => {
-      const hint = element('button', {type: 'button', class: 'code-hint',
-        title: item.detail, 'data-hint-index': index},
-        element('strong', {}, item.label), item.detail ? element('small', {}, item.detail) : null);
-      hint.addEventListener('click', () => studio.insertText(item.insert));
-      return hint;
-    }));
-  }
   function applyLanguage(next) {
     language = normalizeLanguage(next);
     const meta = languageMeta(language);
@@ -923,22 +907,15 @@ async function renderProblem(id, params, get, signal) {
     input.placeholder = '在这里输入 ' + meta.label + ' 代码';
     input.setAttribute('aria-label', meta.label + ' 源代码');
     if (typeof studio.setLanguage === 'function') studio.setLanguage(language);
-    renderHints();
   }
   languageSelect.addEventListener('change', () => {
     applyLanguage(languageSelect.value);
     alert.hidden = true;
     saveDraft();
   });
-  hintButton.addEventListener('click', () => {
-    hintsPanel.hidden = false;
-    hintButton.setAttribute('aria-expanded', 'true');
-    renderHints();
-    if (typeof studio.triggerSuggest === 'function') studio.triggerSuggest();
-  });
-  form.append(toolbar, hintsPanel, studio,
+  form.append(toolbar, studio,
     element('p', {class: 'muted small editor-hint'},
-      'Tab 缩进   ·   Shift + Tab 取消缩进   ·   Ctrl + Enter 提交   ·   Ctrl + Space / Alt + H 代码提示'), alert);
+      'Tab 缩进   ·   Shift + Tab 取消缩进   ·   Ctrl + Enter 提交   ·   输入字母自动提示   ·   Ctrl + Space / Alt + H 手动补全'), alert);
   const output = element('details', {class: 'panel output'},
     element('summary', {}, '评测结果'), result);
   let busy = false;
@@ -966,9 +943,10 @@ async function renderProblem(id, params, get, signal) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       form.requestSubmit();
-    } else if (event.altKey && event.key.toLowerCase() === 'h') {
+    } else if ((event.altKey && event.key.toLowerCase() === 'h') ||
+        ((event.ctrlKey || event.metaKey) && (event.code === 'Space' || event.key === ' '))) {
       event.preventDefault();
-      hintButton.click();
+      if (typeof studio.triggerSuggest === 'function') studio.triggerSuggest();
     }
   });
   applyLanguage(language);
