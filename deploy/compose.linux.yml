@@ -75,7 +75,6 @@ services:
       CORS_ORIGINS: ${OJ_SITE_ORIGIN:?Set OJ_SITE_ORIGIN to the exact browser origin}
       AI_ENABLED: ${AI_ENABLED:-false}
     logging: *rotated-log
-    restart: unless-stopped
   judge-worker:
     mem_limit: 768m
     environment:
