@@ -915,7 +915,7 @@ async function renderProblem(id, params, get, signal) {
   });
   form.append(toolbar, studio,
     element('p', {class: 'muted small editor-hint'},
-      'Tab 缩进   ·   Shift + Tab 取消缩进   ·   Ctrl + Enter 提交   ·   输入字母自动提示   ·   Ctrl + Space / Alt + H 手动补全'), alert);
+      'Tab 缩进   ·   Shift + Tab 取消缩进   ·   Ctrl + Enter 提交'), alert);
   const output = element('details', {class: 'panel output'},
     element('summary', {}, '评测结果'), result);
   let busy = false;
@@ -943,10 +943,6 @@ async function renderProblem(id, params, get, signal) {
     if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       form.requestSubmit();
-    } else if ((event.altKey && event.key.toLowerCase() === 'h') ||
-        ((event.ctrlKey || event.metaKey) && (event.code === 'Space' || event.key === ' '))) {
-      event.preventDefault();
-      if (typeof studio.triggerSuggest === 'function') studio.triggerSuggest();
     }
   });
   applyLanguage(language);
