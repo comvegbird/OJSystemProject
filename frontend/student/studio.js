@@ -115,8 +115,79 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
   let currentLanguage = startLanguage;
   let activeMonaco = null;
 
+  const fallbackSuggest = element('div', {class: 'code-suggest', role: 'listbox', hidden: ''});
+  fallback.append(fallbackSuggest);
+  let fallbackItems = [];
+  let fallbackIndex = 0;
+  let fallbackStart = -1;
+  let fallbackEnd = -1;
+  let suppressFallback = false;
+  function hideFallbackSuggest() {
+    fallbackSuggest.hidden = true;
+    fallbackItems = [];
+    fallbackIndex = 0;
+  }
+  function drawFallbackSuggest() {
+    fallbackSuggest.replaceChildren(...fallbackItems.map((item, index) =>
+      element('button', {type: 'button', class: 'code-suggest-item' + (index === fallbackIndex ? ' active' : ''),
+        role: 'option', 'aria-selected': String(index === fallbackIndex), 'data-index': index},
+        element('strong', {}, item.label), item.detail ? element('small', {}, item.detail) : null)));
+    for (const button of fallbackSuggest.querySelectorAll('button')) {
+      button.addEventListener('mousedown', event => event.preventDefault());
+      button.addEventListener('click', () => insertFallbackSuggest(fallbackItems[Number(button.dataset.index)]));
+    }
+    fallbackSuggest.hidden = fallbackItems.length === 0;
+  }
+  function insertFallbackSuggest(item) {
+    if (!item) return;
+    suppressFallback = true;
+    replaceRange(input, fallbackStart, fallbackEnd, item.insert);
+    const caret = fallbackStart + item.insert.length;
+    try { input.setSelectionRange(caret, caret); } catch { /* ignore */ }
+    suppressFallback = false;
+    hideFallbackSuggest();
+    input.focus();
+  }
+  function updateFallbackSuggest() {
+    if (activeMonaco || suppressFallback) return;
+    if (input.selectionStart !== input.selectionEnd) return hideFallbackSuggest();
+    const value = input.value;
+    const caret = input.selectionStart ?? value.length;
+    const match = value.slice(0, caret).match(/[A-Za-z_$#][\w$#]*$/);
+    if (!match) return hideFallbackSuggest();
+    const token = match[0].toLowerCase();
+    fallbackItems = (CODE_HINTS[currentLanguage] || []).filter(item =>
+      item.label.toLowerCase().includes(token) || item.insert.toLowerCase().startsWith(token) ||
+      (item.detail || '').toLowerCase().includes(token)).slice(0, 6);
+    fallbackStart = caret - match[0].length;
+    fallbackEnd = caret;
+    fallbackIndex = 0;
+    if (!fallbackItems.length) return hideFallbackSuggest();
+    drawFallbackSuggest();
+  }
+  input.addEventListener('input', updateFallbackSuggest);
+  input.addEventListener('click', updateFallbackSuggest);
+  input.addEventListener('keydown', event => {
+    if (fallbackSuggest.hidden || event.isComposing) return;
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      event.stopPropagation();
+      fallbackIndex = (fallbackIndex + (event.key === 'ArrowDown' ? 1 : -1) + fallbackItems.length) % fallbackItems.length;
+      drawFallbackSuggest();
+    } else if (event.key === 'Tab' || event.key === 'Enter') {
+      event.preventDefault();
+      event.stopPropagation();
+      insertFallbackSuggest(fallbackItems[fallbackIndex]);
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      hideFallbackSuggest();
+    }
+  }, true);
+
   shell.setLanguage = (next) => {
     currentLanguage = normalizeLanguage(next);
+    hideFallbackSuggest();
     if (typeof fallback.setLanguage === 'function') fallback.setLanguage(currentLanguage);
     if (activeMonaco) {
       monaco.editor.setModelLanguage(activeMonaco.getModel(), languageMeta(currentLanguage).monaco);
@@ -156,7 +227,9 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
     configureMonaco(monaco);
     // A cached Monaco can resolve before render() attaches the next problem page.
     if (!shell.isConnected) await new Promise(requestAnimationFrame);
-    if (signal.aborted || !shell.isConnected || input === document.activeElement) return;
+    if (signal.aborted || !shell.isConnected) return;
+    const wasFocused = input === document.activeElement;
+    const caretOffset = input.selectionStart ?? input.value.length;
     // Resolve the same palette as the submission viewer and mobile editor.
     const theme = () => {
       const dark = document.documentElement.dataset.theme === 'dark';
@@ -191,7 +264,12 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
     });
     activeMonaco = editor;
     const model = editor.getModel();
+    hideFallbackSuggest();
     fallback.remove();
+    if (wasFocused) {
+      editor.setPosition(model.getPositionAt(Math.min(caretOffset, model.getValueLength())));
+      editor.focus();
+    }
     const observer = new MutationObserver(() => monaco.editor.setTheme(theme()));
     observer.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
     editor.onDidChangeModelContent(() => {

@@ -889,18 +889,20 @@ async function renderProblem(id, params, get, signal) {
   }, 'button focus-button');
   const languageTitle = element('span', {id: 'editor-language-label'}, languageMeta(language).label);
   const languageFile = element('span', {class: 'muted small'}, '  /  ' + languageMeta(language).filename);
-  const languageSelect = element('select', {class: 'language-select', 'aria-label': '编程语言'},
+  const languageSelect = element('select', {id: 'language-select', class: 'language-select', 'aria-label': '编程语言'},
     SUPPORTED_LANGUAGES.map(item => element('option', {value: item.id}, item.label)));
   languageSelect.value = language;
+  const languagePicker = element('label', {class: 'language-picker', for: 'language-select'},
+    element('span', {class: 'language-picker-label'}, '编程语言'), languageSelect);
   const hintButton = element('button', {type: 'button', class: 'button hint-button',
-    'aria-expanded': 'false', 'aria-controls': 'code-hints'}, '代码提示');
+    'aria-expanded': 'true', 'aria-controls': 'code-hints'}, '代码提示');
   const hintList = element('div', {class: 'code-hint-list'});
-  const hintsPanel = element('div', {class: 'code-hints', id: 'code-hints', hidden: ''},
+  const hintsPanel = element('div', {class: 'code-hints', id: 'code-hints'},
     element('p', {class: 'muted small code-hints-note'},
-      '点击片段插入到光标处；桌面编辑器可按 Ctrl + Space 或 Alt + H 触发补全。'), hintList);
+      '点击片段插入到光标处；编辑时输入字母自动出现提示，Ctrl + Space / Alt + H 可手动触发补全。'), hintList);
   const toolbar = element('div', {class: 'row between studio-toolbar'},
     element('h2', {}, languageTitle, languageFile),
-    element('div', {class: 'row editor-actions'}, languageSelect, hintButton, saved, focusButton, button));
+    element('div', {class: 'row editor-actions'}, languagePicker, hintButton, saved, focusButton, button));
   const studio = studioEditor(input, form, signal, saveDraft, language);
   function renderHints() {
     const hints = CODE_HINTS[language] || [];
@@ -929,13 +931,10 @@ async function renderProblem(id, params, get, signal) {
     saveDraft();
   });
   hintButton.addEventListener('click', () => {
-    const open = hintsPanel.hidden;
-    hintsPanel.hidden = !open;
-    hintButton.setAttribute('aria-expanded', String(open));
-    if (open) {
-      renderHints();
-      if (typeof studio.triggerSuggest === 'function') studio.triggerSuggest();
-    }
+    hintsPanel.hidden = false;
+    hintButton.setAttribute('aria-expanded', 'true');
+    renderHints();
+    if (typeof studio.triggerSuggest === 'function') studio.triggerSuggest();
   });
   form.append(toolbar, hintsPanel, studio,
     element('p', {class: 'muted small editor-hint'},
