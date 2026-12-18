@@ -1,5 +1,10 @@
 server:
   port: 8080
+  tomcat:
+    threads:
+      max: ${SERVER_TOMCAT_THREADS_MAX:50}
+      min-spare: 10
+    accept-count: 100
 
 spring:
   application:
@@ -14,6 +19,8 @@ spring:
     password: ${DB_PASSWORD:ojpass}
     driver-class-name: com.mysql.cj.jdbc.Driver
     hikari:
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: 2
       connection-timeout: ${DB_CONNECTION_TIMEOUT_MS:5000}
   flyway:
     enabled: true
