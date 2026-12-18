@@ -12,9 +12,13 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * AI 模型客户端测试：校验 OpenAI 协议请求格式、用量记录和费用估算。
+ */
 class ModelClientTest {
     private final ObjectMapper json = new ObjectMapper();
 
+    /** 本地模拟服务应收到正确的消息与参数格式，记录用量，且 mock 配置不发送认证头。 */
     @Test
     void supportsOpenAiWireFormatAndRecordsUsageWithoutSendingMockCredentials() throws Exception {
         var captured = new AtomicReference<JsonNode>();
@@ -52,6 +56,7 @@ class ModelClientTest {
         }
     }
 
+    /** 已知 DeepSeek 模型按保守峰值费率估算费用，未知用量返回 null。 */
     @Test
     void usesConservativePeakRatesForKnownDeepSeekModel() {
         var settings = new AiProperties(true, "deepseek", "https://api.deepseek.com",

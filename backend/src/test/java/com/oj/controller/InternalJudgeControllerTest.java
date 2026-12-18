@@ -12,9 +12,13 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * 内部判题接口控制器测试：校验启动时的令牌保护与隐藏用例访问控制。
+ */
 class InternalJudgeControllerTest {
     private static final String TOKEN = "test-only-judge-token-0123456789-abcdef";
 
+    /** 使用公开开发默认令牌或空令牌启动控制器时应抛出异常。 */
     @Test
     void rejectsThePublishedDevelopmentDefaultAtStartup() {
         JudgeService service = mock(JudgeService.class);
@@ -22,6 +26,7 @@ class InternalJudgeControllerTest {
         assertThrows(IllegalStateException.class, () -> new InternalJudgeController(service, ""));
     }
 
+    /** 未携带或携带错误令牌读取隐藏用例时返回 403 且不泄露数据，仅配置的 Worker 令牌可读。 */
     @Test
     void onlyTheConfiguredWorkerTokenCanReadHiddenCases() throws Exception {
         JudgeService service = mock(JudgeService.class);

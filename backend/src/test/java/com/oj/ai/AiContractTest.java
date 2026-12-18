@@ -9,6 +9,9 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * AI 错题分析契约测试：校验输出结构校验、服务端引用解析与输入 schema 约束。
+ */
 class AiContractTest {
     private final AiContract contract = new AiContract(new ObjectMapper());
     private final AiContext.Prepared context = new AiContext.Prepared("", "", Map.of("kp-1", "Indexing"),
@@ -25,6 +28,7 @@ class AiContractTest {
             }
             """;
 
+    /** 合法发布格式应通过校验，且候选题仅根据服务端上下文解析出题目与作业 ID。 */
     @Test
     void acceptsPublishedShapeAndResolvesOnlyServerSideCandidate() {
         var result = contract.validatedReply(VALID, context);
@@ -35,6 +39,7 @@ class AiContractTest {
         assertEquals(12, result.path("recommendations").get(0).path("assignmentId").asInt());
     }
 
+    /** 非法字段、未知或重复引用、尾随内容以及 null 结构都应被拒绝。 */
     @Test
     void rejectsInvalidShapeAndUnknownOrDuplicateReferences() {
         assertNull(contract.validatedReply(VALID.replace("schemaVersion", "unknownField"), context));
@@ -47,6 +52,7 @@ class AiContractTest {
         assertNull(contract.validatedReply(VALID.replace("\"analysis\":", "\"analysis\":null,\"analysis\":"), context));
     }
 
+    /** 输入 schema 接受合法请求，但拒绝客户端携带提交 ID 或非法判题结果。 */
     @Test
     void existingInputSchemaRejectsIdsAndInvalidVerdicts() throws Exception {
         var json = new ObjectMapper();

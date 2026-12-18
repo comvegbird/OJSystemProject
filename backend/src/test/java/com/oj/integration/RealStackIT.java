@@ -53,6 +53,10 @@ import static org.assertj.core.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * 真实环境集成测试：连接隔离的 MySQL、Redis、MongoDB、RabbitMQ 与判题 Worker，
+ * 覆盖 W1 回归、教学全链路、管理员权限、数据库迁移、限流及消息可靠性等场景。
+ */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -71,6 +75,7 @@ class RealStackIT {
     @Autowired MongoTemplate mongo;
     @Autowired DiagnosticsService diagnostics;
 
+    /** 启动前校验测试仅连接隔离的临时数据库路径，避免误用其他环境数据。 */
     @DynamicPropertySource
     static void guardDisposableDatabases(DynamicPropertyRegistry registry) {
         expectDatabase("OJ_IT_DATABASE", "/oj_w2_test");
@@ -78,6 +83,7 @@ class RealStackIT {
         expectDatabase("OJ_IT_MONGO", "/oj_w2_test");
     }
 
+    /** 校验指定环境变量的数据库 URL 指向预期的隔离库路径，否则拒绝启动测试。 */
     private static void expectDatabase(String key, String expectedPath) {
         String url = System.getenv(key);
         if (url == null || !expectedPath.equals(URI.create(url.replaceFirst("^jdbc:", "")).getPath())) {
@@ -85,6 +91,7 @@ class RealStackIT {
         }
     }
 
+    /** W1 回归：校验旧版 PBKDF2 登录、角色权限、题目可见性、练习判题、提交历史与禁用账号失效。 */
     @Test
     void weekOneAuthenticationProblemVisibilityAndSubmissionHistory() throws Exception {
         Account student = newAccount("STUDENT");
@@ -139,6 +146,7 @@ class RealStackIT {
         System.out.printf("PASS W1 regression practice submission=%d status=WA; legacy PBKDF2 login, roles, hidden cases and history%n", id);
     }
 
+    /** 教学全链路冒烟：覆盖课程到作业的创建与权限校验、作业提交判题、统计、诊断脱敏及 AC 进度保留。 */
     @Test
     void completeTeachingSmokePreservesAcceptedProgress() throws Exception {
         String teacher = login("teacher1");
@@ -252,6 +260,7 @@ class RealStackIT {
                 chapter, point, group, assignment, learner.id(), wrong, correct, retry, stats);
     }
 
+    /** 管理员账号与权限：覆盖管理员专属接口、角色状态即时生效、超级管理员转让保护及账号删除。 */
     @Test
     void adminAccountPermissionsAndDiagnosticScope() throws Exception {
         String admin = login("admin");
@@ -295,6 +304,7 @@ class RealStackIT {
         System.out.println("PASS administrator authentication, immediate role and status changes, authority transfer and protection");
     }
 
+    /** MySQL 迁移与事务：校验 Flyway V1→V7 升级保留历史数据，以及事务回滚后提交/任务/Outbox 均不残留。 */
     @Test
     void mysqlMigrationUpgradeAndTransactionalRollback() throws Exception {
         String migrationUrl = System.getenv("OJ_IT_MIGRATION_DATABASE");
@@ -351,6 +361,7 @@ class RealStackIT {
         System.out.printf("PASS MySQL Flyway V1→V4→V5→V6→V7 retained data and WA/AC; rollback removed submission/job/outbox id=%d%n", ids[0]);
     }
 
+    /** 真实 Redis 限流：验证并发自增原子性、TTL、HTTP 429 与 Retry-After 以及窗口过期后的重置。 */
     @Test
     void realRedisCounterIsAtomicAndHttpLimitExpires() throws Exception {
         Account learner = newAccount("STUDENT");
@@ -372,6 +383,7 @@ class RealStackIT {
         System.out.println("PASS Redis 10 atomic concurrent increments, TTL, real HTTP 429 and expired-window reset");
     }
 
+    /** 消息与缓存可靠性：验证 RabbitMQ 确认与重复投递收敛、Redis 状态回填、Mongo 幂等写入与诊断脱敏。 */
     @Test
     void realWorkerRabbitAckRedisRefillAndMongoIdempotency() throws Exception {
         Account learner = newAccount("STUDENT");
@@ -438,6 +450,7 @@ class RealStackIT {
                 before, after, id, job);
     }
 
+    /** 查询 RabbitMQ 管理接口获取队列累计 ACK 数，用于确认消息已被消费确认。 */
     private long acknowledgements() {
         String auth = System.getenv("OJ_IT_RABBIT_USER") + ":" + System.getenv("OJ_IT_RABBIT_PASSWORD");
         var request = HttpRequest.newBuilder(URI.create("http://" + System.getenv("OJ_IT_RABBIT")
@@ -457,10 +470,12 @@ class RealStackIT {
         }
     }
 
+    /** 执行带参数的 COUNT 查询并返回数值结果。 */
     private long count(String query, Object... params) {
         return db.queryForObject(query, Long.class, params);
     }
 
+    /** 创建指定角色的随机测试账号并返回账号 ID 与用户名。 */
     private Account newAccount(String role) {
         String name = "verify-" + suffix();
         db.update("INSERT INTO app_user(username,password_hash,display_name,role,status) VALUES(?,?,?,?, 'ACTIVE')",
@@ -468,18 +483,22 @@ class RealStackIT {
         return new Account(db.queryForObject("SELECT id FROM app_user WHERE username=?", Long.class, name), name);
     }
 
+    /** 测试账号信息（ID 与用户名）。 */
     private record Account(long id, String username) {}
 
+    /** 生成 8 位随机后缀，避免测试数据名称冲突。 */
     private static String suffix() {
         return UUID.randomUUID().toString().substring(0, 8);
     }
 
+    /** 构造包含样例与隐藏用例的题目请求体。 */
     private Map<String, Object> problem(String title, String visibility) {
         return Map.of("title", title, "statement", "输入两整数，输出其和", "visibility", visibility, "difficulty", 1,
                 "tags", List.of("JUnit"), "samples", List.of(Map.of("input", "1 2", "output", "3")),
                 "hiddenTestCases", List.of(Map.of("input", "51 2", "output", "53")));
     }
 
+    /** 提交代码并断言初始状态为 PENDING，返回提交 ID。 */
     private long submit(String token, long problem, Long assignment, String code) throws Exception {
         Map<String, Object> body = new java.util.LinkedHashMap<>(Map.of("problemId", problem, "code", code));
         if (assignment != null) body.put("assignmentId", assignment);
@@ -488,6 +507,7 @@ class RealStackIT {
         return item.path("id").asLong();
     }
 
+    /** 轮询等待提交进入终态并断言判题结果，同时确认诊断 Outbox 事件已发送。 */
     private JsonNode waitForVerdict(String token, long id, String verdict) {
         JsonNode detail = await("terminal submission " + id, () -> {
             try {
@@ -503,6 +523,7 @@ class RealStackIT {
         return detail;
     }
 
+    /** 在超时时间内轮询数据源直到满足条件，超时则抛出断言错误。 */
     private <T> T await(String purpose, Supplier<T> source, Predicate<T> ready) {
         long deadline = System.nanoTime() + Duration.ofSeconds(40).toNanos();
         T value;
@@ -519,32 +540,39 @@ class RealStackIT {
         throw new AssertionError(purpose + " timed out: " + value);
     }
 
+    /** 使用默认测试密码登录并返回访问令牌。 */
     private String login(String username) throws Exception {
         return data(mvc.perform(post("/api/auth/login").contentType("application/json")
                 .content(json.writeValueAsString(Map.of("username", username, "password", "123456"))))).path("token").asText();
     }
 
+    /** 将访问令牌拼装为 Bearer 认证头。 */
     private String bearer(String token) {
         return "Bearer " + token;
     }
 
+    /** 发送带 JSON 请求体和 Bearer 认证的 POST 请求。 */
     private ResultActions postJson(String path, String token, Map<String, ?> body) throws Exception {
         return mvc.perform(post(path).header("Authorization", bearer(token)).contentType("application/json")
                 .content(json.writeValueAsString(body)));
     }
 
+    /** 发送带 Bearer 认证的 GET 请求。 */
     private ResultActions getJson(String path, String token) throws Exception {
         return mvc.perform(get(path).header("Authorization", bearer(token)));
     }
 
+    /** 断言响应状态码与统一 code 包装字段（200 对应 code=0）。 */
     private ResultActions response(ResultActions response, int code) throws Exception {
         return response.andExpect(status().is(code)).andExpect(jsonPath("$.code").value(code == 200 ? 0 : code));
     }
 
+    /** 断言响应成功并提取标准响应中的 data 字段。 */
     private JsonNode data(ResultActions response) throws Exception {
         return json.readTree(response(response, 200).andReturn().getResponse().getContentAsByteArray()).path("data");
     }
 
+    /** 发送 GET 请求并提取标准响应中的 data 字段。 */
     private JsonNode getData(String path, String token) throws Exception {
         return data(getJson(path, token));
     }

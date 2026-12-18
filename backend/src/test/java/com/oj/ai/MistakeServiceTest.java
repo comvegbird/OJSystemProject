@@ -19,10 +19,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+/**
+ * 错题本统计服务测试：使用 Mock Mapper 校验统计项补齐与统计天数范围校验。
+ */
 class MistakeServiceTest {
     private final MistakeMapper mistakes = mock(MistakeMapper.class);
     private final MistakeService service = new MistakeService(mistakes, null, null, null, null, null, new ObjectMapper());
 
+    /** 统计结果应补齐缺失判题类型与日期，并正确汇总错题、纠正、提交和知识点数据。 */
     @Test
     void statsFillMissingVerdictsAndDays() {
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
@@ -54,6 +58,7 @@ class MistakeServiceTest {
         assertThat(stats.knowledgePoints().getFirst().corrected()).isEqualTo(1L);
     }
 
+    /** 统计天数超出支持范围（0 或 366）时应抛出业务异常且不访问 Mapper。 */
     @Test
     void statsRejectDaysOutsideTheSupportedRange() {
         assertThatThrownBy(() -> service.stats(7L, 0)).isInstanceOf(ApiException.class);
