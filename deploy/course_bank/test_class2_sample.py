@@ -15,7 +15,10 @@ def fixture():
 
 
 class Class2SampleTest(unittest.TestCase):
+    """校验二班教学样本矩阵、提交时间与 SQL 转义的离线测试。"""
+
     def test_matrix_is_repeatable_and_has_expected_totals(self):
+        """任务计划应可重复生成，总数 297 且 AC/WA/TLE/RE 分布符合设计。"""
         first = fixture()
         second = fixture()
         self.assertEqual([task['slot'] for task in first], [task['slot'] for task in second])
@@ -25,6 +28,7 @@ class Class2SampleTest(unittest.TestCase):
         class2.validate_plan(first)
 
     def test_student_totals_and_open_mistakes(self):
+        """校验各学生任务量分布、开放错题数，以及无任务学生编号区间。"""
         tasks = fixture()
         totals = Counter(task['user'] for task in tasks)
         self.assertEqual([totals[user] for user in range(3)], [29, 28, 27])
@@ -44,6 +48,7 @@ class Class2SampleTest(unittest.TestCase):
         self.assertTrue(all(not totals[user] for user in range(12, 25)))
 
     def test_assignment_progress_matches_comparison_design(self):
+        """三次作业的完成/部分完成人数分布应与对比设计一致。"""
         tasks = fixture()
         expected = {1: (7, 5), 2: (6, 6), 3: (7, 5)}
         for assignment, distribution in expected.items():
@@ -56,6 +61,7 @@ class Class2SampleTest(unittest.TestCase):
             self.assertEqual((full, partial), distribution)
 
     def test_submission_times_are_before_deadline_and_corrections_are_ordered(self):
+        """提交时间应早于作业截止时间，且错误尝试应排在最终 AC 之前。"""
         tasks = fixture()
         assignments = [{'id': index, 'classId': 2} for index in range(1, 4)]
         stamps, deadlines = class2.plan_stamps(assignments, tasks, datetime(2026, 12, 16, tzinfo=timezone.utc))
@@ -72,6 +78,7 @@ class Class2SampleTest(unittest.TestCase):
                 self.assertLess(max(wrong), min(correct))
 
     def test_correction_failures_use_wa_variants(self):
+        """27 条纠错失败记录均应使用 WA 变体代码。"""
         tasks = fixture()
         failures = [task for task in tasks if task['kind'] == 'wrong']
         self.assertEqual(len(failures), 27)
@@ -80,6 +87,7 @@ class Class2SampleTest(unittest.TestCase):
                             for task in failures))
 
     def test_sql_literals_are_quoted(self):
+        """SQL 字符串字面量应正确加引号并转义单引号。"""
         self.assertEqual(sql_string("计算机 2 班"), "'计算机 2 班'")
         self.assertEqual(sql_string("a'b"), "'a''b'")
 

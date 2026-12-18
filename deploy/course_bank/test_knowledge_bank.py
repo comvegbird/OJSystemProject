@@ -1,3 +1,4 @@
+"""生成的题库文件与知识点映射一致性测试。"""
 import json
 import unittest
 from pathlib import Path
@@ -9,8 +10,11 @@ BANK = ROOT / 'generated' / 'bank.json'
 
 
 class KnowledgeBankTest(unittest.TestCase):
+    """校验 bank.json 中每道题的知识点数据。"""
+
     @unittest.skipUnless(BANK.exists(), 'bank.json 尚未生成')
     def test_every_problem_has_knowledge_points(self):
+        """每道题应有 1~3 个知识点，且编码和名称与定义一致。"""
         bank = json.loads(BANK.read_text(encoding='utf-8'))
         names = {code: name for code, name, _ in knowledge.KNOWLEDGE_POINTS}
         for problem in bank:

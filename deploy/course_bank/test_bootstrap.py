@@ -35,7 +35,10 @@ def exercise():
 
 
 class ImportSafetyTest(unittest.TestCase):
+    """题库导入预检安全性测试：确保冲突检测、复用与不覆盖已有题目。"""
+
     def test_private_title_collision_is_detected_before_any_write(self):
+        """教师账号下存在同名隐藏题时应报标题冲突，且不执行任何写操作。"""
         bank, detail = exercise()
         detail['createdBy']['id'] = 999
         admin = FakeApi({'id': 123, 'title': bank[0]['title'], 'visibility': 'hidden'}, detail)
@@ -46,6 +49,7 @@ class ImportSafetyTest(unittest.TestCase):
         self.assertTrue(all(method == 'GET' for method, _ in admin.calls))
 
     def test_existing_unchanged_exercise_is_reused(self):
+        """已存在且内容一致的题目应直接复用原 ID，不触发创建请求。"""
         bank, detail = exercise()
         admin = FakeApi({'id': 123, 'title': bank[0]['title']}, detail)
         teacher = FakeApi({}, {})
@@ -55,6 +59,7 @@ class ImportSafetyTest(unittest.TestCase):
         self.assertEqual(teacher.calls, [])
 
     def test_changed_existing_exercise_is_never_overwritten(self):
+        """已存在但内容有差异的题目应拒绝导入，避免覆盖已有数据。"""
         bank, detail = exercise()
         detail['hiddenTestCaseCount'] = 0
         admin = FakeApi({'id': 123, 'title': bank[0]['title']}, detail)

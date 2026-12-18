@@ -9,7 +9,10 @@ from publish_lessons import SLOW
 
 
 class TeachingCodeTest(unittest.TestCase):
+    """校验题解教学替代解法在小规模用例上的输出正确性。"""
+
     def test_each_teaching_alternative_on_all_small_cases(self):
+        """对每题所有非 large 用例执行替代解法，输出应与独立标准答案一致。"""
         checked = 0
         for key, (source, _, _, _) in SLOW.items():
             for category, input_data in make_cases(key):
