@@ -1,4 +1,4 @@
-"""Focused safety checks for the import preflight."""
+"""Python 集成测试：校验题库导入预检流程的冲突检测、复用与不覆盖已有题目。"""
 import contextlib
 import io
 import unittest
@@ -35,7 +35,7 @@ def exercise():
 
 
 class ImportSafetyTest(unittest.TestCase):
-    """题库导入预检安全性测试：确保冲突检测、复用与不覆盖已有题目。"""
+    """Python 集成测试用例：模拟导入接口交互，验证题库导入预检安全性。"""
 
     def test_private_title_collision_is_detected_before_any_write(self):
         """教师账号下存在同名隐藏题时应报标题冲突，且不执行任何写操作。"""

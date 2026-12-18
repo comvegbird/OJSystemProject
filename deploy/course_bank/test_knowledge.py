@@ -1,4 +1,4 @@
-"""知识点体系与推荐算法单元测试。"""
+"""Python 集成测试：校验知识点体系、题目映射与推荐算法约束。"""
 import unittest
 
 import knowledge
@@ -8,7 +8,7 @@ KP_CODES = [code for code, _, _ in knowledge.KNOWLEDGE_POINTS]
 
 
 class KnowledgeTest(unittest.TestCase):
-    """校验知识点分类、题目映射及推荐候选的约束。"""
+    """Python 集成测试用例：联合题库、知识点分类和推荐逻辑进行校验。"""
 
     def test_taxonomy_size(self):
         """知识点数量应在 35~45 之间，且编码唯一。"""

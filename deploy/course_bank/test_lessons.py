@@ -1,4 +1,4 @@
-"""Check the small-input teaching alternatives against independent oracles."""
+"""Python 集成测试：用独立标准答案校验题解教学替代解法在小规模用例上的输出。"""
 import subprocess
 import sys
 import unittest
@@ -9,7 +9,7 @@ from publish_lessons import SLOW
 
 
 class TeachingCodeTest(unittest.TestCase):
-    """校验题解教学替代解法在小规模用例上的输出正确性。"""
+    """Python 集成测试用例：调用题库用例生成、题解代码与标准答案执行比对。"""
 
     def test_each_teaching_alternative_on_all_small_cases(self):
         """对每题所有非 large 用例执行替代解法，输出应与独立标准答案一致。"""

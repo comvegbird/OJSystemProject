@@ -1,4 +1,4 @@
-"""生成的题库文件与知识点映射一致性测试。"""
+"""Python 集成测试：校验生成的题库文件与知识点映射一致性。"""
 import json
 import unittest
 from pathlib import Path
@@ -10,7 +10,7 @@ BANK = ROOT / 'generated' / 'bank.json'
 
 
 class KnowledgeBankTest(unittest.TestCase):
-    """校验 bank.json 中每道题的知识点数据。"""
+    """Python 集成测试用例：读取 bank.json 校验每道题的知识点数据。"""
 
     @unittest.skipUnless(BANK.exists(), 'bank.json 尚未生成')
     def test_every_problem_has_knowledge_points(self):

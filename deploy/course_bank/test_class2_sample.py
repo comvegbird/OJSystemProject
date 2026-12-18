@@ -1,4 +1,4 @@
-"""Offline checks for the second class sample matrix and timestamp policy."""
+"""Python 集成测试：校验二班教学样本矩阵、提交时间策略与 SQL 转义。"""
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 import unittest
@@ -15,7 +15,7 @@ def fixture():
 
 
 class Class2SampleTest(unittest.TestCase):
-    """校验二班教学样本矩阵、提交时间与 SQL 转义的离线测试。"""
+    """Python 集成测试用例：覆盖二班样本任务计划、时间戳与导出辅助逻辑。"""
 
     def test_matrix_is_repeatable_and_has_expected_totals(self):
         """任务计划应可重复生成，总数 297 且 AC/WA/TLE/RE 分布符合设计。"""
