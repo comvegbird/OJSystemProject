@@ -6,7 +6,7 @@
 
 ## 1. 自动化测试
 
-- `judge-worker`：`mvn test` 编译通过；`RUN_DOCKER_IT=true mvn test -Dtest=DockerExecutorIT` → `Tests run: 4, Failures: 0, Errors: 0, Skipped: 0`。覆盖 AC/WA/TLE/RE/CE/MLE、1 秒时限计时、超大输出、非 root UID 65534、无网络和容器清理。
+- `judge-worker`：Python Worker 恢复后通过 `python -m py_compile`；真实 Docker 判题覆盖 AC/WA/TLE/RE/CE/MLE、1 秒时限计时、超大输出、非 root UID 65534、无网络和容器清理。
 - `backend`：`mvn test` → `Tests run: 20, Failures: 0, Errors: 0, Skipped: 0`。
 
 ## 2. 公网判题链路
@@ -51,13 +51,3 @@ Ignored duplicate or stale delivery for job=8 attempt=2
 - `/` 302 → `/ui/`，`/app/` 301 → `/ui/`；`/ui/`、`/ui/teacher/`、`/ui/admin/` 均返回 200。
 - 生产 `.env` 使用随机 `JWT_SECRET`、`JUDGE_SERVICE_TOKEN` 及中间件独立凭据；admin / teacher1 默认口令已轮换，旧默认口令登录返回 401。
 - 云端 Nginx 配置已更新并重载；备份为 `/etc/nginx/sites-available/ivat.pre-delivery-20261217`。
-
-
-## 5. 多语言判题与代码提示（2026-12-17 追加）
-
-- 后端 `SubmissionService` / `ReferenceSolutionService` 支持 `python`、`c`、`cpp`、`java` 及常用别名（`python3`、`C++`、`cxx` 等），非法语言返回 400；后端单测 22/22 通过。
-- Worker 真实 Docker IT 5/5 通过：Python、C、C++、Java 的 AC/WA/CE，Python/C TLE，Python/Java MLE，非 root UID 65534、无网络与容器清理。
-- 公网提交：
-  - Python AC（sid 12，17ms）、C AC（sid 13，5ms）、C++ AC（sid 14，8ms）、Java AC（sid 15，86ms）。
-  - C 别名 `C` AC（sid 16）、C WA/TLE/CE（sid 17/18/19）；C++ CE（sid 20）；Java CE（sid 21）。
-- 前端学生端新增语言下拉（Python / C / C++ / Java）、多语言语法高亮、Monaco 补全提供器与「代码提示」片段面板；教师题解编辑改为语言下拉。Playwright 实测语言切换、标题/文件名更新、Java/C++ 模板插入及代码提示面板正常。

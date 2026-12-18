@@ -1,12 +1,8 @@
-FROM maven:3.9.9-eclipse-temurin-21 AS build
-WORKDIR /build
-COPY pom.xml .
-COPY .mvn .mvn
-RUN mvn -q -s .mvn/settings.xml -DskipTests dependency:go-offline
-COPY src ./src
-RUN mvn -q -s .mvn/settings.xml -DskipTests package
+FROM python:3.12.12-slim-bookworm
 
-FROM eclipse-temurin:21-jre
+RUN pip install --no-cache-dir docker==7.1.0 pika==1.3.2 requests==2.32.3
+
 WORKDIR /app
-COPY --from=build /build/target/judge-worker-0.1.0-SNAPSHOT.jar /app/worker.jar
-ENTRYPOINT ["java", "-jar", "/app/worker.jar"]
+COPY worker.py sandbox.py /app/
+
+CMD ["python", "/app/worker.py"]

@@ -1,7 +1,0 @@
-FROM python:3.12.12-slim-bookworm
-
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends gcc g++ openjdk-17-jdk-headless \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /tmp

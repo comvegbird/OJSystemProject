@@ -11,7 +11,7 @@
 
 ## 2. 密钥与账号
 
-- 后端启动强制校验 `JUDGE_SERVICE_TOKEN` 为非空且至少 32 字符；后端与 Java Worker 共用。
+- 后端启动强制校验 `JUDGE_SERVICE_TOKEN` 为非空且至少 32 字符；后端与判题 Worker 共用。
 - 生产私有 `.env`（0600）使用独立随机凭据：MySQL 应用/root、Redis 密码、MongoDB 管理员/应用账号、RabbitMQ 管理员/应用账号、`JWT_SECRET`、`JUDGE_SERVICE_TOKEN`。
 - MongoDB 应用账号权限限定为目标库 `readWrite`；RabbitMQ 运行账号为独立无管理员标签账号。
 - `admin`、`teacher1` 已轮换强口令；默认口令登录返回 401。新库初始化后需重复执行口令轮换。

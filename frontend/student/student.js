@@ -879,12 +879,6 @@ async function renderProblem(id, params, get, signal) {
     /^#(?:problems(?:\?|$)|chapter\/\d+\?course=\d+)/.test(back) ? back : '#problems';
   const closed = Boolean(assignment && isClosed(assignment));
   const key = 'oj:draft:' + state.user.id + ':' + (assignmentId || 'practice') + ':' + id;
-  const languageKey = key + ':language';
-  let language = 'python';
-  try {
-    const storedLanguage = localStorage.getItem(languageKey);
-    if (storedLanguage && languageId(storedLanguage)) language = normalizeLanguage(storedLanguage);
-  } catch { /* localStorage unavailable */ }
   const input = element('textarea', {id: 'source', name: 'code', spellcheck: 'false', maxlength: 200000,
     required: '', placeholder: '在这里输入 Python 代码'});
   const saved = element('span', {class: 'muted small', role: 'status'});
@@ -893,7 +887,6 @@ async function renderProblem(id, params, get, signal) {
     try {
       if (input.value) localStorage.setItem(key, input.value);
       else localStorage.removeItem(key);
-      localStorage.setItem(languageKey, language);
       saved.textContent = input.value ? '草稿已保存在此浏览器' : '';
     } catch { saved.textContent = '本地草稿保存失败，请在离开前复制代码。'; }
   }
@@ -907,32 +900,11 @@ async function renderProblem(id, params, get, signal) {
     focusButton.textContent = focused ? '显示题面' : '专注编码';
     focusButton.setAttribute('aria-pressed', String(focused));
   }, 'button focus-button');
-  const languageTitle = element('span', {id: 'editor-language-label'}, languageMeta(language).label);
-  const languageFile = element('span', {class: 'muted small'}, '  /  ' + languageMeta(language).filename);
-  const languageSelect = element('select', {id: 'language-select', class: 'language-select', 'aria-label': '编程语言'},
-    SUPPORTED_LANGUAGES.map(item => element('option', {value: item.id}, item.label)));
-  languageSelect.value = language;
-  const languagePicker = element('label', {class: 'language-picker', for: 'language-select'},
-    element('span', {class: 'language-picker-label'}, '编程语言'), languageSelect);
   const toolbar = element('div', {class: 'row between studio-toolbar'},
-    element('h2', {}, languageTitle, languageFile),
-    element('div', {class: 'row editor-actions'}, languagePicker, saved, focusButton, button));
-  const studio = studioEditor(input, form, signal, saveDraft, language);
-  function applyLanguage(next) {
-    language = normalizeLanguage(next);
-    const meta = languageMeta(language);
-    languageSelect.value = language;
-    languageTitle.textContent = meta.label;
-    languageFile.textContent = '  /  ' + meta.filename;
-    input.placeholder = '在这里输入 ' + meta.label + ' 代码';
-    input.setAttribute('aria-label', meta.label + ' 源代码');
-    if (typeof studio.setLanguage === 'function') studio.setLanguage(language);
-  }
-  languageSelect.addEventListener('change', () => {
-    applyLanguage(languageSelect.value);
-    alert.hidden = true;
-    saveDraft();
-  });
+    element('h2', {}, 'Python', element('span', {class: 'muted small'}, '  /  main.py')),
+    element('div', {class: 'row editor-actions'}, saved, focusButton, button));
+  input.setAttribute('aria-label', 'Python 源代码');
+  const studio = studioEditor(input, form, signal, saveDraft);
   form.append(toolbar, studio,
     element('p', {class: 'muted small editor-hint'},
       'Tab 缩进   ·   Shift + Tab 取消缩进   ·   Ctrl + Enter 提交'), alert);
@@ -965,7 +937,6 @@ async function renderProblem(id, params, get, signal) {
       form.requestSubmit();
     }
   });
-  applyLanguage(language);
   const existing = positive(params.get('submission'));
   if (existing) follow(existing);
   refreshButton();
@@ -976,7 +947,7 @@ async function renderProblem(id, params, get, signal) {
     if (!input.value.trim()) {
       alert.hidden = false;
       alert.className = 'notice error';
-      alert.textContent = '请先输入 ' + languageMeta(language).label + ' 代码。';
+      alert.textContent = '请先输入 Python 代码。';
       return;
     }
     if (input.value.length > 200000) {
@@ -987,7 +958,7 @@ async function renderProblem(id, params, get, signal) {
     alert.hidden = true;
     busy = true;
     const request = api('/submissions', {method: 'POST', json: {
-      problemId: id, assignmentId: assignmentId || undefined, language, code: input.value,
+      problemId: id, assignmentId: assignmentId || undefined, language: 'python', code: input.value,
       practice: Boolean(assignment && isClosed(assignment))
     }});
     // Resolve the shared guard regardless of the HTTP outcome.
@@ -1079,7 +1050,7 @@ async function renderSolution(id, params, get) {
     element('h2', {}, '复杂度分析'),
     element('dl', {}, element('dt', {}, '时间复杂度'), element('dd', {}, text(summary.timeComplexity, 'text')),
       element('dt', {}, '空间复杂度'), element('dd', {}, text(summary.spaceComplexity, 'text')))),
-    panel(element('div', {class: 'row between'}, element('h2', {}, '参考代码'), badge(languageLabel(detail.language))),
+    panel(element('div', {class: 'row between'}, element('h2', {}, '参考代码'), badge(detail.language)),
       codeWithCopy(codeBlock(detail.referenceCode, detail.language))),
     detail.teacherComment ? panel(element('h2', {}, '教师点评'), text(detail.teacherComment, 'text')) : null
   ];
@@ -1147,7 +1118,7 @@ async function renderSubmission(id, get, signal) {
     element('div', {class: 'grid submission-detail'},
       panel(result),
       panel(element('div', {class: 'row'}, element('h2', {}, '提交代码'),
-        submission.language ? badge(languageLabel(submission.language)) : null),
+        submission.language ? badge(submission.language === 'python' ? 'Python' : submission.language) : null),
         codeWithCopy(codeBlock(submission.code || '', submission.language)))),
     share
   ];

@@ -5,10 +5,10 @@
 
 ## 1. 容器内存上限
 
-| 服务 | `mem_limit` | JVM / 进程参数 |
+| 服务 | `mem_limit` | 运行时参数 |
 | --- | --- | --- |
 | backend | 1280m | `-Xms128m -Xmx768m -XX:+ExitOnOutOfMemoryError` |
-| judge-worker | 768m | `-Xms64m -Xmx384m -XX:+ExitOnOutOfMemoryError` |
+| judge-worker | 768m | Python Worker（Docker SDK），受容器 `mem_limit` 约束 |
 | mysql | 768m | `--innodb-buffer-pool-size=256M --max-connections=100` |
 | mongodb | 768m | `--wiredTigerCacheSizeGB 0.25` |
 | rabbitmq | 512m | 默认 Erlang VM |

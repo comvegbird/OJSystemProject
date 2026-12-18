@@ -1,6 +1,6 @@
 # OJ 在线评测系统 · W2
 
-> 交付分支：`rcf_w2`（默认分支）。判题 Worker 为 Java 21 / Spring Boot / Maven，支持 Python、C、C++、Java 四种语言，学生代码在独立 Docker 容器中编译/执行，学生端内置代码提示与多语言高亮编辑。
+> 交付分支：`rcf_w2`（默认分支）。判题 Worker 为 Python，学生 Python 代码在独立 Docker 容器中隔离执行，学生端保留 Python 语法高亮与 Monaco 自动补全。
 
 W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，并接入 MySQL、Redis、MongoDB、RabbitMQ 与独立 Docker 判题 Worker。
 
@@ -9,7 +9,7 @@ W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，�
 | 目录 | 内容 |
 |---|---|
 | `backend/` | Java 21 / Spring Boot 3 / MyBatis / Flyway 后端 |
-| `judge-worker/` | Java 21 + Spring Boot + RabbitMQ + Docker 独立判题 Worker，含多语言判题镜像 `judge-image/` |
+| `judge-worker/` | Python + RabbitMQ + Docker SDK 独立判题 Worker |
 | `frontend/student/` | 学生端页面 |
 | `frontend/teacher/` | 教师课程、班级、录题、作业及学情工作区 |
 | `frontend/admin/` | 管理员用户权限、判题诊断、课程分配工作区 |
@@ -56,8 +56,8 @@ docker compose up -d --build --wait
 - 登录、题目列表/详情、代码提交、提交查询
 - Redis 状态缓存与提交限流
 - RabbitMQ Outbox 发布与 Worker 消费
-- Docker 隔离编译/执行 Python、C、C++、Java 学生代码
-- 学生端多语言切换、语法高亮、代码提示（Monaco 补全 + 片段面板）
+- Docker 隔离执行 Python 学生代码
+- 学生端 Python 语法高亮与 Monaco 自动补全
 - MySQL 正式结果、MongoDB 诊断报告持久化
 - 学生端真实提交与状态轮询
 - 真实 AC / WA 全链路验证
