@@ -39,7 +39,7 @@ function action(label, callback, cls = 'button') {
 
 function heading(title, subtitle, back, backText) {
   return element('header', {class: 'page-head'},
-    back ? link('← ' + backText, back, 'crumb') : null,
+    back ? link(backText, back, 'crumb') : null,
     element('h1', {}, title), subtitle ? text(subtitle, 'muted text') : null);
 }
 
@@ -463,22 +463,16 @@ async function renderHome(get) {
     layout)];
 }
 async function renderCourse(id, get) {
-  const [courses, groups, chapters, assignments] = await Promise.all([
-    get('/courses'), get('/classes'), get('/courses/' + id + '/chapters'), get('/assignments')
+  const [courses, chapters] = await Promise.all([
+    get('/courses'), get('/courses/' + id + '/chapters')
   ]);
   const course = courses.find((item) => item.id === id);
   if (!course) throw new Error('当前账号无法查看此课程。');
-  const classes = groups.filter((item) => item.courseId === id);
-  const classIds = new Set(classes.map(({id: classId}) => classId));
-  const chapterList = chapters.length ? element('ul', {class: 'list'}, chapters.map((chapter) =>
+  const outline = chapters.length ? element('ol', {class: 'course-outline'}, chapters.map(chapter =>
     element('li', {}, link(chapter.title, route('chapter/' + chapter.id, {course: id}))))) : empty('暂无章节。');
   return [
-    heading(course.title, course.description, '#courses', '我的课程'),
-    element('div', {class: 'grid'},
-      panel(element('h2', {}, '课程章节'), chapterList),
-      panel(element('h2', {}, '所属班级与作业'),
-        text(classes.map(({name}) => name).join('、') || '未加入班级', 'muted'),
-        assignmentList(assignments.filter((item) => classIds.has(item.classId)), chapters, classes)))
+    heading(course.title, null, '#courses', '返回我的课程'),
+    panel(element('h2', {class: 'outline-title'}, '课程大纲'), outline)
   ];
 }
 
@@ -524,11 +518,13 @@ async function renderAssignments(get) {
   return [heading('作业', '查看已发布作业、截止时间和个人完成进度。'), panel(assignmentList(assignments, chapters, classes))];
 }
 
-function classSolutions(id,posts) {
+function classSolutions({id, problems}, posts) {
+  const order = new Map(problems.map((problem, index) => [problem.id, index]));
+  const rank = post => order.get(post.problemId) ?? problems.length;
   const section=panel(element('h2',{},'班级优秀题解'));
   const stateLabel={PENDING:'待审核',APPROVED:'已精选',DECLINED:'未采纳'};
   section.append(text('在本次作业的正式 AC 提交详情中可以自愿投稿。教师精选后，作业截止才向本班开放。','muted'));
-  for(const item of posts) {
+  for (const item of [...posts].sort((a, b) => rank(a) - rank(b))) {
     const message=text('','muted');
     const withdraw=action('撤回投稿',async()=>{
       if(!confirm('撤回后该题解会从班级和贡献榜移除，同一提交不能再次投稿。确认撤回？')) return;
@@ -569,28 +565,35 @@ function offerSolution(submission) {
     element('div',{class:'row'},send,link('查看作业与投稿','#assignment/'+submission.assignmentId)),status);
 }
 
+function difficultyBadge(level) {
+  return badge(DIFFICULTY[level] || '—', 'difficulty difficulty-' + level);
+}
+
+function progressTone(status) {
+  if (!status || status === 'UNSTARTED') return 'unstarted';
+  return status === 'AC' ? 'pass' : 'wait';
+}
+
 async function renderAssignment(id, get) {
-  const [assignment, classes] = await Promise.all([get('/assignments/' + id), get('/classes')]);
-  const group = classes.find((item) => item.id === assignment.classId);
-  const chapters = group ? await get('/courses/' + group.courseId + '/chapters') : [];
-  const chapter = chapters.find((item) => item.id === assignment.chapterId);
+  const assignment = await get('/assignments/' + id);
   const closed = isClosed(assignment);
-  const rows = assignment.problems.map((problem) => [
-    '#' + problem.id, link(problem.title, route('problem/' + problem.id, {assignment: assignment.id})),
-    DIFFICULTY[problem.difficulty] || '—', verdictBadge(assignment.problemProgress?.[problem.id] || 'UNSTARTED')
-  ]);
+  const rows = assignment.problems.map(problem => {
+    const status = assignment.problemProgress?.[problem.id] || 'UNSTARTED';
+    return [
+      '#' + problem.id, link(problem.title, route('problem/' + problem.id, {assignment: assignment.id})),
+      difficultyBadge(problem.difficulty), badge(STATUS[status] || '状态未知', progressTone(status))
+    ];
+  });
   return [
-    heading(assignment.title, assignment.description, '#assignments', '返回作业'),
+    heading(assignment.title, null, '#assignments', '返回作业'),
     panel(element('div', {class: 'row between'}, element('h2', {}, '作业进度'),
       badge(assignmentProgress(assignment).total > 0 && assignmentProgress(assignment).completed === assignmentProgress(assignment).total ? '已完成' : closed ? '已截止' : '待完成', assignmentProgress(assignment).total > 0 && assignmentProgress(assignment).completed === assignmentProgress(assignment).total ? 'pass' : closed ? 'fail' : 'wait')),
-      text([group?.name, chapter?.title, assignment.deadline ? '截止 ' + formatDate(assignment.deadline) :
-        '无截止时间'].filter(Boolean).join(' · '), 'muted'),
-      progressLine(assignment),
-      closed ? text('作业已截止，继续练习的提交单独记录。', 'notice wait') : null),
+      text(assignment.deadline ? '截止 ' + formatDate(assignment.deadline) : '无截止时间', 'muted'),
+      progressLine(assignment)),
     panel(element('div', {class: 'row between'}, element('h2', {}, '作业题目'),
       link('查看本作业提交', route('records', {assignment: id}))),
       rows.length ? table(['题号', '题目', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。')),
-    assignment.deadline ? classSolutions(id,await get('/assignments/'+id+'/showcase')) : null
+    assignment.deadline ? classSolutions(assignment, await get('/assignments/' + id + '/showcase')) : null
   ];
 }
 
@@ -600,15 +603,20 @@ function problemTable(problems, back, progress, filters) {
   if (progress) headers.unshift('进度');
   return table(headers, problems.map(problem => {
     const status = progress?.get(problem.id);
+    const href = route('problem/' + problem.id, {back});
     const row = [
       '#' + problem.id,
-      link(problem.title, route('problem/' + problem.id, {back})),
-      badge(DIFFICULTY[problem.difficulty] || '—', 'difficulty difficulty-' + problem.difficulty),
+      link(problem.title, href),
+      difficultyBadge(problem.difficulty),
       element('div', {class: 'row'}, problem.tags.map(tag => filters ?
         link(tag, route('problems', {...filters, tag}), 'badge topic') : badge(tag)))
     ];
-    if (progress) row.unshift(status === 'AC' ? badge('✓ 已通过', 'pass') :
-      status ? badge('已尝试', 'wait') : element('span', {class: 'muted small'}, progress.partial ? '无近期记录' : '未尝试'));
+    if (progress) {
+      const label = status === 'AC' ? '✓ 已通过' : status ? '已尝试' : progress.partial ? '无近期记录' : '未尝试';
+      const entry = link(label, href, 'badge problem-progress ' + progressTone(status));
+      entry.setAttribute('aria-label', label + '，打开' + problem.title);
+      row.unshift(entry);
+    }
     return row;
   }));
 }
@@ -659,13 +667,18 @@ async function renderProblems(params, get) {
     (progress.partial ? '进度仅统计最近 100 次提交' : '进度包含作业和自主练习') : '个人进度暂不可用')), content];
 }
 
+function sampleBlock(label, value) {
+  const block = codeWithCopy(element('pre', {}, value), '复制');
+  block.prepend(element('span', {class: 'muted small'}, label));
+  return block;
+}
+
 function problemStatement(problem) {
   const samples = problem.samples || [];
   const sections = samples.map(sample => element('details', {open: ''},
     element('summary', {}, '样例 ' + sample.caseNo),
     element('div', {class: 'samples'},
-      element('div', {}, text('输入', 'muted small'), codeWithCopy(element('pre', {}, sample.input), '复制')),
-      element('div', {}, text('输出', 'muted small'), codeWithCopy(element('pre', {}, sample.output), '复制'))),
+      sampleBlock('输入', sample.input), sampleBlock('输出', sample.output)),
     sample.explanation && sample.explanation !== '公开样例' ? text(sample.explanation, 'muted text') : null));
   const statement = problem.statement.replace(/^【算法课程题库 v1\/[\w-]+】\s*/, '');
   const parts = statement.split(/^(输入(?:格式)?|输出(?:格式)?|(?:数据)?范围)[：:]/m);
@@ -673,7 +686,14 @@ function problemStatement(problem) {
   for (let i = 1; i < parts.length; i += 2) {
     body.push(element('h3', {}, parts[i]), text(parts[i + 1].trim(), 'text'));
   }
-  const view = panel(element('h2', {}, '题目描述'), ...body,
+  const memory = problem.memoryLimitKb;
+  const view = panel(element('div', {class: 'statement-head'},
+    element('h2', {}, '题目描述'),
+    badge(DIFFICULTY[problem.difficulty] || '难度未知', 'difficulty difficulty-' + problem.difficulty),
+    element('div', {class: 'row muted small'},
+      element('span', {}, '时间限制 ' + problem.timeLimitMs + ' ms'),
+      element('span', {}, '内存限制 ' + (memory % 1024 === 0 ? memory / 1024 + ' MB' : memory + ' KB')))),
+    ...body,
     element('h3', {}, '公开样例'), sections.length ? sections : empty('暂无公开样例。'));
   view.classList.add('statement');
   view.tabIndex = 0;
@@ -969,9 +989,7 @@ async function renderProblem(id, params, get, signal) {
   });
   const title = heading(problem.title, null, returnPath, fromMistake ? '返回错题复盘' : assignment ? '返回作业' : '返回题目列表');
   title.append(element('div', {class: 'row meta'},
-    badge('#' + problem.id), badge(assignment ? '作业 · ' + assignment.title : '自主练习'),
-    badge(DIFFICULTY[problem.difficulty] || '难度未知', 'difficulty difficulty-' + problem.difficulty), badge(problem.timeLimitMs + ' ms'),
-    badge(problem.memoryLimitKb + ' KB'), link('本题提交记录', route('records', {problem: id, assignment: assignmentId})),
+    link('本题提交记录', route('records', {problem: id, assignment: assignmentId})),
     !assignment || problem.visibility === 'class'
       ? link('优秀题解', route('solutions/' + id, {assignment: assignmentId})) : null));
   return [title,
@@ -1150,7 +1168,7 @@ async function render() {
     else if (name === 'mistakes') content = await renderMistakes(params, get);
     else if (name === 'mistake' && id) content = await renderMistake(id, params, get, signal);
     else if (name === 'submission' && id) content = await renderSubmission(id, get, signal);
-    else content = [heading('页面不存在', null, '#courses', '我的课程')];
+    else content = [heading('页面不存在', null, '#courses', '返回我的课程')];
     if (signal.aborted) return;
     workspace.replaceChildren(...content.filter(Boolean));
     workspace.focus({preventScroll: true});

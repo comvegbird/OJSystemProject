@@ -40,12 +40,12 @@ function commonErrors(stats) {
     labels.append(element('a', {href, title: detail, 'aria-label': '筛选' + detail},
       element('i', {class: 'swatch', style: 'background:' + color}), STATUS[status], element('b', {}, count)));
   }
-  return element('section', {}, chartHeading('错误分布', total + ' 次失败提交'), bar, labels);
+  return element('section', {}, chartHeading('错误分布'), bar, labels);
 }
 
 function pendingTopics(topics) {
   const top = topics.slice(0, 3);
-  return element('section', {}, chartHeading('待订正知识点', '按题数排序'),
+  return element('section', {}, chartHeading('待订正知识点'),
     element('div', {class: 'topic-rank'}, top.map(item =>
       element('a', {href: route('mistakes', {state: 'OPEN', knowledgePointId: item.id}),
         title: '筛选待订正 · ' + item.title},
@@ -68,7 +68,7 @@ function reviewAdvice(totals, topic, values) {
 }
 
 function chartHeading(title, note) {
-  return element('header', {class: 'chart-heading'}, element('h2', {}, title), element('span', {}, note));
+  return element('header', {class: 'chart-heading'}, element('h2', {}, title), note ? element('span', {}, note) : null);
 }
 
 function chartSvg(tag, attributes) {
@@ -303,7 +303,7 @@ async function renderMistake(id, params, get, signal) {
   ]);
   const path = 'mistake/' + id;
   const back = route(path, {attempt});
-  const title = heading(mistake.title, null, '#mistakes', '智能错题本');
+  const title = heading(mistake.title, null, '#mistakes', '返回错题本');
   title.append(element('div', {class: 'row meta'}, mistakeState(mistake.state),
     mistake.knowledgePoints.map(({title: name}) => badge(name)),
     link('查看题目', route('problem/' + id, {assignment: mistake.assignmentId, back}))));
