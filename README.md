@@ -1,6 +1,6 @@
 # OJ 在线评测系统 · W2
 
-> 交付分支：`rcf_w2`（默认分支）。判题 Worker 为 Python，学生 Python 代码在独立 Docker 容器中隔离执行，学生端保留 Python 语法高亮与 Monaco 自动补全。
+> 交付分支为 `rcf_w2`。Python Worker 在独立 Docker 容器中判定 Python、C、C++、Java 提交。首次启动请使用 `docker compose up -d --build --wait` 构建编译环境，详见[多语言判题](docs/W2/multi-language-judge.md)。
 
 W2 将第一周 FastAPI 参考实现迁移为 Java Spring Boot Maven 工程，并接入 MySQL、Redis、MongoDB、RabbitMQ 与独立 Docker 判题 Worker。
 
@@ -56,8 +56,8 @@ docker compose up -d --build --wait
 - 登录、题目列表/详情、代码提交、提交查询
 - Redis 状态缓存与提交限流
 - RabbitMQ Outbox 发布与 Worker 消费
-- Docker 隔离执行 Python 学生代码
-- 学生端 Python 语法高亮与 Monaco 自动补全
+- Docker 隔离执行 Python 3.12、C17、C++17、Java 17 学生代码
+- 学生端四种语言的语法高亮与 Monaco 自动补全
 - MySQL 正式结果、MongoDB 诊断报告持久化
 - 学生端真实提交与状态轮询
 - 真实 AC / WA 全链路验证

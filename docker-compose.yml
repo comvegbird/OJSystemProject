@@ -100,6 +100,13 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  judge-runtime:
+    build: ./judge-worker/judge-image
+    image: ${JUDGE_COMPILED_IMAGE:-oj-judge-runtime:1.0}
+    pull_policy: never
+    command: ["true"]
+    network_mode: none
+
   judge-worker:
     build: ./judge-worker
     environment:
@@ -109,10 +116,13 @@ services:
       RABBITMQ_PASSWORD: ${OJ_RABBITMQ_PASSWORD:-ojpass}
       JUDGE_SERVICE_TOKEN: ${JUDGE_SERVICE_TOKEN:?Set a private random JUDGE_SERVICE_TOKEN of at least 32 characters}
       JUDGE_IMAGE: ${JUDGE_IMAGE:-python:3.12.12-slim-bookworm}
+      JUDGE_COMPILED_IMAGE: ${JUDGE_COMPILED_IMAGE:-oj-judge-runtime:1.0}
       JUDGE_SANDBOX_SCOPE: ${COMPOSE_PROJECT_NAME:-oj}
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
     depends_on:
+      judge-runtime:
+        condition: service_completed_successfully
       backend:
         condition: service_healthy
       rabbitmq:

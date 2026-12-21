@@ -426,7 +426,7 @@ function problemInsights(assignment,students,attempts,params,navigate) {
         ...errors.map(([label,n])=>el('div',{className:'err-bar'},label,
           el('progress',{value:n,max:errors[0][1],'aria-label':label}),n+' 次')),
         passed.length?table(['语言','用时最短','内存最少'],[...new Set(passed.map(r=>r.language))].map(lang=>[
-          lang,best('ms','timeId',' ms',lang),best('kb','memoryId',' KB',lang)])):attempted?hint('暂无正式通过提交'):null,
+          languageLabel(lang),best('ms','timeId',' ms',lang),best('kb','memoryId',' KB',lang)])):attempted?hint('暂无正式通过提交'):null,
         jump('#solutions/'+p.id+'?assignment='+assignment.id,'管理本题题解 →'),reviewAdvice(assignment.id,p.id));
     }
     return [focus,distribution(ac,attempted,students.length,['通过','未通过','未尝试']),percent(ac,students.length)];

@@ -2,6 +2,7 @@ import io
 import json
 import logging
 import os
+import re
 import tarfile
 import threading
 import time
@@ -19,6 +20,8 @@ from docker.types import LogConfig, Mount
 BACKEND = os.getenv('BACKEND_URL', 'http://backend:8080/api')
 HEADERS = {'X-Judge-Token': os.getenv('JUDGE_SERVICE_TOKEN', '')}
 JUDGE_IMAGE = os.getenv('JUDGE_IMAGE', 'python:3.12.12-slim-bookworm')
+COMPILED_IMAGE = os.getenv('JUDGE_COMPILED_IMAGE', 'oj-judge-runtime:1.0')
+SOURCE_NAMES = {'python': 'main.py', 'c': 'main.c', 'cpp': 'main.cpp', 'java': 'Main.java'}
 SANDBOX = Path(__file__).with_name('sandbox.py').read_text(encoding='utf-8')
 SANDBOX_SCOPE = os.getenv('JUDGE_SANDBOX_SCOPE', 'oj')
 PROFILE = os.getenv('JUDGE_PROFILE') == '1'
@@ -33,10 +36,19 @@ def api(method, path, **kwargs):
     return response.json()['data']
 
 
-def copy_case(container, code, stdin):
+def source_name(language, code):
+    if language == 'java':
+        # Only an identifier may become the archive filename.
+        declaration = re.search(r'\bpublic\s+(?:(?:final|abstract|strictfp)\s+)*class\s+([A-Za-z_$][\w$]{0,120})\b', code, re.ASCII)
+        if declaration:
+            return declaration.group(1) + '.java'
+    return SOURCE_NAMES[language]
+
+
+def copy_case(container, code, stdin, language):
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode='w') as tar:
-        for name, content in (('main.py', code), ('input.txt', stdin)):
+        for name, content in ((source_name(language, code), code), ('input.txt', stdin)):
             data = content.encode('utf-8')
             info = tarfile.TarInfo(name)
             info.mode = 0o444
@@ -75,15 +87,22 @@ def elapsed_ms(started):
     return round((time.perf_counter() - started) * 1000, 3)
 
 
-def execute_case(client, code, case, time_limit_ms, memory_limit_kb, timing=None):
+def execute_case(client, code, case, time_limit_ms, memory_limit_kb, timing=None, language='python'):
     seconds = time_limit_ms / 1000
     memory = memory_limit_kb * 1024
+    compiled = language != 'python'
+    # Compilers need headroom. The student program gets the problem limit in sandbox.py.
+    container_memory = max(memory, (384 if language == 'java' else 256) * 1024**2) if compiled else memory
+    tmpfs = {'/tmp': 'rw,noexec,nosuid,nodev,size=16m'}
+    if compiled:
+        tmpfs['/run/judge'] = 'rw,exec,nosuid,nodev,size=64m,uid=65534,gid=65534,mode=0700'
     started = time.perf_counter()
     container = client.containers.create(
-        JUDGE_IMAGE, ['python', '-I', '-B', '-c', SANDBOX, str(seconds), str(memory)],
+        COMPILED_IMAGE if compiled else JUDGE_IMAGE,
+        ['python', '-I', '-B', '-c', SANDBOX, language, str(seconds), str(memory)],
         user='65534:65534', working_dir='/work', mounts=[Mount('/work', None, type='volume')],
-        read_only=True, tmpfs={'/tmp': 'rw,noexec,nosuid,nodev,size=16m'},
-        network_mode='none', mem_limit=memory, memswap_limit=memory, nano_cpus=1_000_000_000,
+        read_only=True, tmpfs=tmpfs,
+        network_mode='none', mem_limit=container_memory, memswap_limit=container_memory, nano_cpus=1_000_000_000,
         pids_limit=32, cap_drop=['ALL'], security_opt=['no-new-privileges'],
         log_config=LogConfig(type='json-file', config={'max-size': '1m', 'max-file': '1'}),
         labels={SCOPE_LABEL: SANDBOX_SCOPE, EXPIRATION_LABEL: str(int(time.time() + seconds + 120))},
@@ -92,7 +111,7 @@ def execute_case(client, code, case, time_limit_ms, memory_limit_kb, timing=None
         if timing is not None:
             timing['create_ms'] = elapsed_ms(started)
         started = time.perf_counter()
-        copy_case(container, code, case['input'])
+        copy_case(container, code, case['input'], language)
         if timing is not None:
             timing['copy_ms'] = elapsed_ms(started)
         started = time.perf_counter()
@@ -100,7 +119,7 @@ def execute_case(client, code, case, time_limit_ms, memory_limit_kb, timing=None
         if timing is not None:
             timing['start_ms'] = elapsed_ms(started)
         started = time.perf_counter()
-        waited = container.wait(timeout=seconds + 10)
+        waited = container.wait(timeout=seconds + (30 if compiled else 10))
         if timing is not None:
             timing['wait_ms'] = elapsed_ms(started)
         started = time.perf_counter()
@@ -140,7 +159,7 @@ def heartbeat_loop(stop, lost_lease, path, token, lease_seconds):
 
 
 def judge(task, lost_lease, publish_progress, timing=None):
-    if task['language'] != 'python' or not task['testCases']:
+    if task['language'] not in SOURCE_NAMES or not task['testCases']:
         raise RuntimeError('Judge task has no supported language or test cases')
     times = []
     memory = []
@@ -150,17 +169,21 @@ def judge(task, lost_lease, publish_progress, timing=None):
     started = time.perf_counter()
     with closing(docker.from_env(timeout=15)) as client:
         clean_expired_sandboxes(client)
-        try:
-            client.images.get(JUDGE_IMAGE)
-        except ImageNotFound:
-            client.images.pull(JUDGE_IMAGE)
+        if task['language'] == 'python':
+            try:
+                client.images.get(JUDGE_IMAGE)
+            except ImageNotFound:
+                client.images.pull(JUDGE_IMAGE)
+        else:
+            client.images.get(COMPILED_IMAGE)
         if timing is not None:
             timing['docker_setup_ms'] = elapsed_ms(started)
         for case in task['testCases']:
             if lost_lease.is_set():
                 return None
             case_timing = {} if timing is not None else None
-            result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'], case_timing)
+            result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'],
+                                  case_timing, task['language'])
             if timing is not None:
                 timing['cases'].append(case_timing)
             status = result['status']

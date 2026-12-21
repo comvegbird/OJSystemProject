@@ -21,6 +21,7 @@
 
 ## 提交
 
+- 学生提交与教师题解使用 `python`、`c`、`cpp` 或 `java`。支持的别名见[多语言判题](multi-language-judge.md)。
 - `POST /api/submissions` body `{problemId, code, language, assignmentId?, practice?}` -> `{id, status, createdAt}`
 - `GET /api/submissions/{id}` -> 提交详情（本人/授权教师/管理员）
 - `GET /api/me/submissions?page=1&pageSize=20&status=&problemId=&assignmentId=`

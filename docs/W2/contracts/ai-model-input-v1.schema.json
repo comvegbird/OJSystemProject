@@ -138,7 +138,7 @@
       ],
       "properties": {
         "language": {
-          "const": "python"
+          "enum": ["python", "c", "cpp", "java"]
         },
         "code": {
           "type": "string",
