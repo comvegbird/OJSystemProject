@@ -9,6 +9,9 @@ import org.springframework.transaction.support.TransactionTemplate;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
 
@@ -36,6 +39,35 @@ public class TeachingReview {
     public record Method(String name,String idea,String complexity) {}
     public record Review(List<Method> methods,String advice) {}
 
+    record ReviewRequest(String input, String fingerprint, Set<String> compatibleFingerprints) {}
+
+    ReviewRequest prepare(String statement, String title, List<Map<String,Object>> stats) {
+        // 旧版 Map.of 的迭代顺序随 JVM 重启变化。写入固定顺序，读取兼容旧版三字段的六种排列。
+        var fields = Map.of("statement", statement, "title", title, "results", stats);
+        var keys = List.of("statement", "title", "results");
+        var fingerprints = new LinkedHashSet<String>();
+        String input = null;
+        try {
+            var digest = MessageDigest.getInstance("SHA-256");
+            for (String first : keys) {
+                for (String second : keys) {
+                    if (first.equals(second)) continue;
+                    var ordered = new LinkedHashMap<String,Object>();
+                    ordered.put(first, fields.get(first));
+                    ordered.put(second, fields.get(second));
+                    ordered.putAll(fields);
+                    String payload = json.writeValueAsString(ordered);
+                    if (input == null) input = payload;
+                    String identity = config.provider() + config.model() + INSTRUCTIONS + payload;
+                    fingerprints.add(HexFormat.of().formatHex(digest.digest(identity.getBytes(StandardCharsets.UTF_8))));
+                }
+            }
+        } catch (Exception e) {
+            throw new ApiException(500,"无法准备题面");
+        }
+        return new ReviewRequest(input, fingerprints.getFirst(), Set.copyOf(fingerprints));
+    }
+
     public Review generate(long teacher,long aid,long pid) {
         var problem=teaching.assignmentProblem(aid,pid,teacher,"TEACHER");
         if(!config.available()) throw new ApiException(503,"服务未启用 AI 讲评");
@@ -46,14 +78,9 @@ public class TeachingReview {
             WHERE a.id=:aid AND s.problem_id=:pid AND s.is_practice=0 AND (a.deadline IS NULL OR s.created_at<a.deadline)
             GROUP BY s.status ORDER BY s.status
             """).param("aid",aid).param("pid",pid).query().listOfRows();
-        String input,hash;
-        try {
-            String statement=problem.statement();
-            input=json.writeValueAsString(Map.of("statement",statement.substring(0,Math.min(statement.length(),2000)),
-                    "title",problem.title(),"results",stats));
-            hash=HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(
-                    (config.provider()+config.model()+INSTRUCTIONS+input).getBytes(StandardCharsets.UTF_8)));
-        } catch(Exception e) { throw new ApiException(500,"无法准备题面"); }
+        String statement=problem.statement();
+        var request=prepare(statement.substring(0,Math.min(statement.length(),2000)),problem.title(),stats);
+        String input=request.input(), hash=request.fingerprint();
         if(context.containsPrivateText(input)) throw new ApiException(422,"题面含疑似敏感信息，请核对后再试");
         if(ModelClient.byteLength(input)>ModelClient.MAX_MESSAGE_BYTES) throw new ApiException(400,"题面过长");
         String cached=tx.execute(status->{
@@ -64,7 +91,7 @@ public class TeachingReview {
                 SELECT fingerprint,content,requested_at>UTC_TIMESTAMP(3)-INTERVAL 130 SECOND busy
                 FROM teaching_review WHERE assignment_id=:aid AND problem_id=:pid FOR UPDATE
                 """).param("aid",aid).param("pid",pid).query().singleRow();
-            if(hash.equals(row.get("fingerprint")) && row.get("content")!=null) return row.get("content").toString();
+            if(request.compatibleFingerprints().contains(row.get("fingerprint")) && row.get("content")!=null) return row.get("content").toString();
             if(row.get("content")==null && ((Number)row.get("busy")).intValue()==1)
                 throw new ApiException(429,"本题正在分析，请稍后再试");
             if(db.sql("UPDATE ai_call_budget SET attempts=attempts+1 WHERE scope=:scope AND attempts<:limit")
