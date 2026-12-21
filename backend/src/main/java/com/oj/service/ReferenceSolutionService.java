@@ -87,6 +87,7 @@ public class ReferenceSolutionService {
             sourceId = requireRevision(solution, solution.getLatestRevision()).getSourceSubmissionId();
         }
         validateSource(solution, sourceId, teacherId);
+        // 编辑只追加版本，学生仍然看到上次发布的版本。
         int revision = solution.getLatestRevision() + 1;
         saveRevision(id, revision, request, sourceId);
         solutions.advance(id, revision);
@@ -107,6 +108,7 @@ public class ReferenceSolutionService {
         if ("PUBLISHED".equals(solution.getState()) && request.revision().equals(solution.getPublishedRevisionId())) {
             return managedDetail(solution, request.revision());
         }
+        // 候选提交仅供备课参考，关联学生提交的版本在授权确认前不能发布。
         Revision content = requireRevision(solution, request.revision());
         if (content.getSourceSubmissionId() != null) {
             throw new ApiException(409, "学生提交的题解发布授权尚未确认");
@@ -120,6 +122,7 @@ public class ReferenceSolutionService {
             throw new ApiException(400, "开放时间超出支持的范围");
         }
         if (assignment != null && available.isBefore(assignment.getDeadline())) {
+            // 班级题解最早在作业截止时开放，即使教师设置了更早的时间。
             available = assignment.getDeadline();
         }
         solutions.publish(id, request.revision(), available.truncatedTo(ChronoUnit.MILLIS), now);
@@ -162,6 +165,7 @@ public class ReferenceSolutionService {
     public Detail publishedDetail(Long id, Long assignmentId, Long studentId) {
         ReferenceSolution solution = solutions.find(id);
         LocalDateTime now = now();
+        // 直接访问详情也要核对作业范围和开放条件，防止绕过列表筛选。
         if (solution == null || !Objects.equals(solution.getAssignmentId(), assignmentId)
                 || !isOpenScope(solution.getProblemId(), assignmentId, studentId, now)) {
             throw missing();

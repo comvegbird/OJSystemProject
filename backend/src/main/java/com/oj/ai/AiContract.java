@@ -63,6 +63,7 @@ public class AiContract {
         resolved.set("knowledgeLabels", json.valueToTree(context.knowledgeLabels()));
         var rows = resolved.putArray("recommendations");
         var seen = new HashSet<String>();
+        // 模型只能从本次候选列表中选择，真实题号和作业 ID 由服务端根据引用还原。
         for (JsonNode recommendation : recommendations) {
             String ref = recommendation.get("candidateRef").asText();
             var candidate = context.candidates().get(ref);

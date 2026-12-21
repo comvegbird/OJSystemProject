@@ -41,6 +41,7 @@ public class AiAnalysisStore {
     @Transactional
     public Job enqueue(long userId, long submissionId, String hash, String version, String configHash) {
         db.sql("SELECT id FROM app_user WHERE id = :user FOR UPDATE").param("user", userId).query(Long.class).single();
+        // 持有用户行锁时先去重再限流，避免同一学生的并发请求重复入队或绕过频率限制。
         Job existing = byInput(submissionId, hash, version);
         if (existing != null && !"UNAVAILABLE".equals(existing.state())) return existing;
         Job latest = latest(submissionId, version);
@@ -50,6 +51,7 @@ public class AiAnalysisStore {
                 WHERE s.user_id = :user AND a.created_at > UTC_TIMESTAMP(3) - INTERVAL 1 MINUTE
                 """).param("user", userId).query(Long.class).single();
         if (recent >= 3) throw new AiRateLimitException();
+        // 只有 UNAVAILABLE 任务会走到这里，冷却期结束后复用原记录重试。
         if (existing != null) {
             int requeued = db.sql("""
                     UPDATE ai_mistake_analysis SET state = 'QUEUED', failure_code = NULL,
@@ -93,6 +95,7 @@ public class AiAnalysisStore {
                 """).param("config", configHash).param("version", version).update();
     }
 
+    // 仅当前持有租约的执行者可以回写，防止超时任务的迟到结果覆盖重试结果。
     void finish(Job job, String result, String failureCode) {
         db.sql("""
                 UPDATE ai_mistake_analysis SET state = :state, result = :result, failure_code = :failure,

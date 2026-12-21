@@ -18,6 +18,7 @@ public class ClassShowcase {
         this.db=db;
     }
 
+    // 投稿和展示共用资格条件。学生必须仍在班内，且提交必须是作业截止前的正式 AC。
     private static final String ELIGIBLE = """
         FROM submission s JOIN assignment a ON a.id=s.assignment_id
         JOIN assignment_problem ap ON ap.assignment_id=a.id AND ap.problem_id=s.problem_id
@@ -50,6 +51,7 @@ public class ClassShowcase {
 
     public void review(long aid,long sid,long teacher,boolean approve) {
         teaching.requireAssignmentManagement(aid,teacher,"TEACHER");
+        // 把原状态写进更新条件。学生先撤回后，教师即使在旧页面点击通过，也无法重新公开这份投稿。
         int n=db.sql("""
             UPDATE class_showcase x JOIN submission s ON s.id=x.submission_id
             JOIN assignment a ON a.id=s.assignment_id JOIN class_student cs ON cs.class_id=a.class_id AND cs.student_id=s.user_id
@@ -64,6 +66,7 @@ public class ClassShowcase {
         teaching.requireAssignmentAccess(aid,user,role);
         boolean teacher="TEACHER".equals(role);
         String from=ELIGIBLE.replace("FROM submission s","FROM submission s JOIN class_showcase x ON x.submission_id=s.id");
+        // 教师和投稿人可提前查看，其他同学要等作业截止且审核通过后才能看到代码。
         return db.sql("""
             SELECT IF(:staff OR s.user_id=:uid,s.id,NULL) submissionId,s.problem_id problemId,
                 p.title,x.explanation,x.state,s.user_id=:uid mine,

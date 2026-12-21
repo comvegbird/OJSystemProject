@@ -60,6 +60,7 @@ public class MistakeService {
     @Transactional(readOnly = true)
     public Stats stats(long userId, int days) {
         if (days < 1 || days > 365) throw new ApiException(400, "统计天数无效");
+        // 错误类型按失败提交次数统计，错题总数按题目去重。days 只限制下方的每日趋势。
         var counts = new LinkedHashMap<String, Long>();
         VERDICTS.forEach(status -> counts.put(status, 0L));
         mistakes.failureCounts(userId).forEach(row -> counts.merge(row.status(), row.total(), Long::sum));
@@ -95,9 +96,11 @@ public class MistakeService {
         var rows = mistakes.mistakes(userId, problemId, null, null, null, 1, 0);
         if (rows.isEmpty()) throw new ApiException(404, "错题不存在");
         Mistake mistake = toMistake(rows.getFirst());
+        // 即使最近一次提交已通过，详情仍默认展示最近一次失败，也允许回看指定的历史失败。
         Long latestFailure = mistakes.latestFailure(userId, problemId);
         var failure = requireFailure(userId, failureId == null ? latestFailure : failureId);
         if (!failure.getProblemId().equals(problemId)) throw new ApiException(404, "该提交不属于此错题");
+        // 用所选失败之后的第一次 AC 对比代码，避免把后续多轮修改混在一起。
         var correction = mistakes.correction(userId, problemId, failure.getCreatedAt(), failure.getId());
         var attempts = toAttempts(mistakes.timeline(userId, problemId, pageSize, offset));
         return new Detail(mistake, latestFailure, failure.getId(), correction == null ? null : correction.getId(), attempts,
@@ -111,12 +114,14 @@ public class MistakeService {
 
     public Analysis request(long userId, long submissionId) {
         var attempt = requireFailure(userId, submissionId);
+        // 停用模型后仍允许读取已有报告，但不再创建分析任务。
         if (!settings.available()) {
             var existing = store.latest(submissionId, AiContract.VERSION);
             return existing != null && "READY".equals(existing.state()) ? toAnalysis(userId, existing)
                     : new Analysis("UNAVAILABLE", false, "DISABLED", null, null, List.of(), null);
         }
         var prepared = context.prepare(attempt, requireVisibleProblem(userId, attempt.getProblemId()));
+        // 请求只负责入队或复用已有任务，模型调用由 AiMistakeWorker 异步执行。
         var job = store.enqueue(userId, submissionId, prepared.hash(), AiContract.VERSION, context.configHash());
         return toAnalysis(userId, job);
     }
@@ -145,6 +150,7 @@ public class MistakeService {
         try {
             var result = json.readTree(job.result());
             var recommendations = new ArrayList<Recommendation>();
+            // 报告生成后权限可能变化。读取时重新检查每道推荐题，并只关联报告生成以来同一作业上下文的提交。
             for (var row : result.path("recommendations")) {
                 long id = row.path("problemId").asLong();
                 Long assignmentId = row.hasNonNull("assignmentId") ? row.get("assignmentId").asLong() : null;

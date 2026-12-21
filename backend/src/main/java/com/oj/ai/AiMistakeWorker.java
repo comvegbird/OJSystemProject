@@ -49,6 +49,7 @@ public class AiMistakeWorker {
 
     private void process(AiAnalysisStore.Job job) {
         try {
+            // 排队期间账号权限或题目内容可能变化，调用模型前重新鉴权并核对输入摘要。
             var storedAttempt = submissions.findById(job.submissionId());
             var user = users.findById(storedAttempt.getUserId());
             if (user == null || !"ACTIVE".equals(user.getStatus()) || !"STUDENT".equals(user.getRole())) {
@@ -63,6 +64,7 @@ public class AiMistakeWorker {
             }
             String status = "BUDGET_EXHAUSTED";
             for (int i = 0; i <= settings.maxRetries(); i++) {
+                // 每次重试也会消耗预算，必须先预留额度才能调用模型。
                 var call = store.reserveCall(job, settings);
                 if (call == null) {
                     status = "BUDGET_EXHAUSTED";

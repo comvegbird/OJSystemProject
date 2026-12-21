@@ -96,6 +96,7 @@ function chartLegend(items) {
 }
 
 function classCompletionChart(groups,tasks) {
+  // 按作业累计人次。同一名学生有两份作业，就在分母中计两次。
   const items=groups.map(group=>{
     const rows=tasks.filter(a=>a.classId===group.id);
     return {group,rows,n:totalOf(rows,'students'),t:totalOf(rows,'attempted'),d:totalOf(rows,'completed')};
@@ -304,6 +305,7 @@ async function analyticsDashboard(groups,courses,published,params) {
   selection.onchange=()=>{location.hash='analytics?'+selection.value;};
   const visible=groups.filter(g=>(!group||g.id===group)&&(!course||g.courseId===course));
   const available=published.filter(a=>visible.some(g=>g.id===a.classId));
+  // 各班复用作业后 ID 不同，这里按标题合并选项，便于对比同名作业。
   const titles=[...new Set(available.map(a=>a.title))];
   const selected=titles.includes(params.get('task'))?params.get('task'):titles[0]||'';
   const filtered=available.filter(a=>a.title===selected);
@@ -322,13 +324,12 @@ async function analyticsDashboard(groups,courses,published,params) {
     titleBar('学情分析',label('统计范围',selection)),
     el('section',{className:'analytics-context'},el('div',{},hint('当前分析作业'),el('h2',{},selected||'暂无已发布作业')),
       el('div',{className:'analytics-summary'},el('span',{},filtered.length+' 个教学班次'),el('span',{},questionGroups(data.questions||[]).length+' 道题目'),
-        el('span',{},totalOf(trend,'submissions')+' 次提交'))),
+        el('span',{},totalOf(trend,'submissions')+' 次提交')),el('div',{className:'actions'},picker)),
     el('details',{className:'rules'},el('summary',{},'统计口径'),
       el('p',{},'按当前班级名单统计截止前正式提交，不含补练。最终通过率按每题至少一次 AC 的学生数计算；用时与内存按每次 AC 提交给出分布，浅色带为最快到最慢区间、折线为平均值、圆点为单次提交；趋势按提交日期聚合。')),
     loadError?el('p',{className:'error',role:'alert'},'详细图表加载失败：'+loadError):null,
     panel('各班提交状态',classCompletionChart(visible,filtered)),
-    el('section',{className:'panel'},el('div',{className:'panel-head'},el('h2',{},'当前作业 · 题目最终正确率'),
-      el('div',{className:'actions'},picker)),
+    el('section',{className:'panel'},el('div',{className:'panel-head'},el('h2',{},'当前作业 · 题目最终正确率')),
       hint('每根柱子表示一个班级中最终通过该题的学生比例；全部未通过时也会保留 0% 柱位。'),accuracyChart(data.questions||[])),
     el('div',{className:'analytics-two-column'},
       panel('各题用时分布',hint('单位：毫秒（ms），不同颜色代表不同班级。浅色带为最快到最慢区间，折线为平均值，圆点为每一次 AC 提交。'),

@@ -22,6 +22,7 @@ public interface MistakeMapper {
             """;
     String VISIBLE = "(p.visibility = 'public' OR (p.visibility = 'class' AND (" + CLASS_ASSIGNMENT + ") IS NOT NULL))";
     String ASSIGNMENT_ID = "CASE WHEN p.visibility = 'class' THEN (" + CLASS_ASSIGNMENT + ") END";
+    // 错题从提交记录实时汇总。同一题按时间倒序排列，时间相同时用提交 ID 区分先后。
     String TIMELINE = """
             WITH ranked AS (
                 SELECT s.id, s.problem_id, s.status, s.created_at,
@@ -35,6 +36,7 @@ public interface MistakeMapper {
                 <if test="problemId != null">AND s.problem_id = #{problemId}</if>
             )
             """;
+    // 只看最近一次有效判题结果，订正后再次失败会重新变为待订正。
     String STATE = "CASE WHEN r.status = 'AC' THEN 'CORRECTED' ELSE 'OPEN' END";
     String RANKED = """
             WITH ranked AS (
@@ -48,6 +50,7 @@ public interface MistakeMapper {
             """ + TERMINAL + """
             )
             """;
+    // 每题只保留最新一行且历史上至少失败过一次。错误类型匹配整个提交历史，因此已订正的题也能命中。
     String FILTER = """
             FROM ranked r JOIN problem p ON p.id = r.problem_id
             WHERE r.position_no = 1 AND r.failed_count > 0 AND
@@ -133,6 +136,7 @@ public interface MistakeMapper {
             """)
     Submission correction(long userId, long problemId, LocalDateTime createdAt, long id);
 
+    // 候选题须共享知识点且难度相差不超过一级，优先推荐尚未通过的题。
     @Select("""
             SELECT p.id, p.title, p.difficulty,
             """ + ASSIGNMENT_ID + " FROM problem p WHERE " + VISIBLE + """

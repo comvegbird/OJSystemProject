@@ -29,6 +29,7 @@ class MistakeServiceTest {
     /** 统计结果应补齐缺失判题类型与日期，并正确汇总错题、纠正、提交和知识点数据。 */
     @Test
     void statsFillMissingVerdictsAndDays() {
+        // 模拟数据库只返回有记录的日期和错误类型，验证前端图表需要的空位是否补零。
         LocalDate today = LocalDate.now(ZoneOffset.UTC);
         when(mistakes.failureCounts(7L)).thenReturn(List.of(new MistakeMapper.VerdictRow("WA", 3L)));
         when(mistakes.dailyCounts(eq(7L), any())).thenReturn(List.of(new MistakeMapper.DayRow(today.toString(), 2L, 1L)));
@@ -61,6 +62,7 @@ class MistakeServiceTest {
     /** 统计天数超出支持范围（0 或 366）时应抛出业务异常且不访问 Mapper。 */
     @Test
     void statsRejectDaysOutsideTheSupportedRange() {
+        // 非法统计范围应在查询数据库前被拦截，避免无效的历史扫描。
         assertThatThrownBy(() -> service.stats(7L, 0)).isInstanceOf(ApiException.class);
         assertThatThrownBy(() -> service.stats(7L, 366)).isInstanceOf(ApiException.class);
         verifyNoInteractions(mistakes);

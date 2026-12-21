@@ -41,6 +41,7 @@ async function leaderboard(params, get = api) {
   function show([key,,caption,unit]) {
     sort = key;
     [...tabs.children].forEach((tab,i) => tab.setAttribute('aria-pressed',String(order[i][0] === sort)));
+    // 切换榜单时复用同一份数据，排除该项为零的学生，同分时取首次出现的名次。
     const rows = list.filter(r=>r[key]>0).sort((a,b)=>b[key]-a[key]);
     const me = rows.find(r=>r.mine);
     results.replaceChildren(node('div','rank-note',caption+' · '+rows.length+' 人上榜'+

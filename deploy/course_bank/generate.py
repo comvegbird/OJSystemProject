@@ -29,6 +29,7 @@ def build():
                                  input=input_data, text=True, encoding='utf-8', capture_output=True, timeout=30, check=True)
             output = run.stdout.strip()
             assert len(output) <= 10000, (problem.key, category, len(output))
+            # 用独立算法核对参考程序的输出，大规模用例单独计算，结果一致才写入题库。
             if category != 'large':
                 actual = expected(problem.key, input_data)
                 if output != actual:

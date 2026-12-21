@@ -11,6 +11,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -104,6 +105,13 @@ public class TeachingController {
     public ApiResponse<Void> addStudent(@PathVariable Long id, @Valid @RequestBody AddStudentRequest request) {
         teachingService.addStudent(id, request, userId(), role());
         return ApiResponse.ok(null);
+    }
+
+    @PostMapping("/classes/{id}/students/import")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<TeachingService.ImportResult> importStudents(@PathVariable Long id,
+                                                                  @RequestParam("file") MultipartFile file) {
+        return ApiResponse.ok(teachingService.importStudents(id, file, userId(), role()));
     }
 
     @DeleteMapping("/classes/{id}/students/{studentId}")

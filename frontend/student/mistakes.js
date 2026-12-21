@@ -316,6 +316,7 @@ async function renderMistake(id, params, get, signal) {
     item.status === 'AC' ? '—' : item.id === selectedFailureId ? selectedState : ANALYSIS_STATES[item.analysisState]
   ]));
   const report = element('div', {'aria-live': 'polite'}, text('正在读取分析状态…', 'empty'));
+  // 分析绑定所选失败提交，异步加载报告，让学生可以先查看代码和提交历史。
   void mistakeAnalysis(report, selectedState, selectedFailureId, mistake, back, get, signal);
   const compare = wrong.code != null && correction?.code != null &&
     wrong.code.length + correction.code.length <= 30_000;
@@ -323,8 +324,88 @@ async function renderMistake(id, params, get, signal) {
   return [title,
     element('div', {class: 'grid mistake-codes'}, mistakeCode('错误代码', wrong, before),
       mistakeCode('订正代码', correction, after)),
+    mistakeQuiz(wrong.status, mistake.knowledgePoints),
     panel(element('details', {}, element('summary', {}, '历史提交'), history, pagination(detail, path, {attempt}))),
     element('section', {class: 'panel ai-panel'}, element('h2', {}, '✦ AI 错误分析'), text('AI 分析仅供复盘参考，正式判题结果以提交记录为准。', 'analysis-note'), report)];
+}
+
+// 每行依次为题干、正确项、两个干扰项、解析。展示时打乱选项，判分仍使用原始索引。
+const verdictQuestions = {
+  WA: [
+    ['求非空数组最大值，初值为 0。哪组数据会出错？', '[-4, -2]', '[0, -1]', '[3, 2]', '全负数组的最大值小于 0，应以首元素初始化。'],
+    ['题目要求统计不小于 60 的分数，代码写成 > 60。哪个输入能暴露错误？', '60', '59', '61', '不小于包含等号，临界值恰好能区分两种条件。'],
+    ['两数均可达 10⁹，乘积最大需要哪种整数类型？', '有符号 64 位', '有符号 32 位', '无符号 32 位', '10¹⁸ 超过 32 位范围，乘法前就要扩展类型。']
+  ],
+  TLE: [
+    ['n 翻倍时，平方级算法的主要运算量约变为几倍？', '4 倍', '2 倍', '8 倍', '(2n)² = 4n²。'],
+    ['静态数组需要大量区间求和，怎样做到每次 O(1)？', '预处理前缀和', '逐项累加', '先排序再逐项求和', '两个前缀和相减即可得到区间和。'],
+    ['闭区间二分中，若 l = 3、r = 4，向下取整后令 l = mid 会怎样？', '区间可能不再缩小', '区间变为空', '左端变为 4', 'mid 仍为 3，排除中点时应更新为 mid + 1。']
+  ],
+  MLE: [
+    ['一千万个 4 字节整数的原始数据约占多少空间？', '40 MB', '4 MB', '400 MB', '元素个数乘以每个元素的字节数得到 4000 万字节。'],
+    ['只依赖上一行且只求最终值的动态规划，怎样节省空间？', '交替使用两行', '保存所有历史行', '复制整张表', '当前行算完后，更早的行就可以复用。'],
+    ['顶点很多、边很少的图通常怎样存储更省空间？', '邻接表', '邻接矩阵', '全点对距离矩阵', '邻接表的空间随顶点数和边数线性增长。']
+  ],
+  RE: [
+    ['从 0 编号的长度为 5 的数组，哪个下标越界？', '5', '4', '0', '合法范围是 0 到 4。'],
+    ['计算整数 a % b 前必须排除哪种情况？', 'b 为 0', 'a 为 0 且 b 为 1', 'b 为 1', '除数为零时取余没有定义。'],
+    ['递归深度持续增加且无法到达出口，最可能出现什么问题？', '调用栈溢出', '编译失败', '输入自动截断', '未返回的递归调用通常持续消耗栈空间。']
+  ],
+  CE: [
+    ['编译器同时报告多处语法错误，通常先检查哪里？', '第一处报错及其前一行', '最大测试数据', '程序运行时间', '缺少一个括号就可能引发后续多条报错。'],
+    ['编译器提示变量未声明，先检查什么？', '拼写和作用域', '数组长度', '输出精度', '变量名必须在使用位置可见。'],
+    ['本地编译通过，平台提示不支持某语法，先核对什么？', '提交语言和编译标准', '样例结果', '内存限制', '不同编译标准支持的语法可能不同。']
+  ]
+};
+
+const topicQuestions = [
+  [/前缀和/, 'S[i] 为前 i 项之和，从 1 编号的闭区间 [l,r] 的和为？', 'S[r] − S[l−1]', 'S[r] − S[l]', 'S[r−1] − S[l]', '只需减去第 l 项之前的部分。'],
+  [/二分/, '在升序数组找第一个 ≥ x 的位置，若中点值 < x，可排除哪部分？', '中点及左侧', '仅中点右侧', '中点及右侧', '左侧所有值也都小于 x。'],
+  [/递归|分治/, '递归计算非负整数阶乘，0! 应返回什么？', '1', '0', '继续递归到 −1', '0! = 1 是阶乘递推的边界。'],
+  [/栈|深度优先/, '空栈依次压入 2、5、7，先弹出哪个？', '7', '2', '5', '栈遵循后进先出。'],
+  [/队列|广度优先/, '普通队列依次加入 2、5、7，先取出哪个？', '2', '5', '7', '普通队列遵循先进先出。'],
+  [/背包|动态规划/, '一维 0/1 背包按物品外层循环时，容量通常如何枚举？', '从大到小', '从小到大', '只枚举最大容量', '倒序确保读到上一轮状态，避免重复选同一件物品。'],
+  [/哈希|计数/, '频次表初始为空，依次记录 a、b、a 后，a 的频次为？', '2', '1', '3', '同一个键每出现一次就增加一次计数。'],
+  [/遍历|循环|枚举/, '从 i = 0 开始，每次加 2，条件为 i < 7，循环执行几次？', '4', '3', '7', '进入循环时 i 依次为 0、2、4、6。']
+];
+
+function mistakeQuiz(status, points) {
+  const questions = [...verdictQuestions[status]];
+  const topic = topicQuestions.find(([pattern]) => points.some(p => pattern.test(p.title)));
+  if (topic) questions[2] = topic.slice(1);
+  const form = element('form', {class: 'mistake-quiz'});
+  const result = element('p', {role: 'status'});
+  const submit = element('button', {type: 'submit', class: 'button primary'}, '提交答案');
+  function reset() {
+    result.textContent = '';
+    form.replaceChildren(...questions.map(([prompt, ...options], i) => {
+      const order = [0, 1, 2];
+      for (let j = 2; j > 0; j--) {
+        const k = Math.floor(Math.random() * (j + 1));
+        [order[j], order[k]] = [order[k], order[j]];
+      }
+      return element('fieldset', {}, element('legend', {}, (i + 1) + '. ' + prompt),
+        order.map(index => element('label', {},
+          element('input', {type: 'radio', required: '', name: 'q' + i, value: index}), options[index])));
+    }), result, submit);
+  }
+  form.onsubmit = event => {
+    event.preventDefault();
+    const answers = new FormData(form);
+    let score = 0;
+    form.querySelectorAll('fieldset').forEach((field, i) => {
+      const correct = answers.get('q' + i) === '0';
+      if (correct) score++;
+      field.disabled = true;
+      field.append(text((correct ? '答对了。' : '答错了。正确答案为「' + questions[i][1] + '」。') +
+        questions[i][4], correct ? 'muted' : 'notice error'));
+    });
+    result.textContent = score + '/3 · ' + (score === 3 ? '本次自测通过，试试独立重写原题。' : '请看解析，复习后再试。');
+    submit.replaceWith(action('重新自测', reset));
+  };
+  reset();
+  return panel(element('h2', {}, '错题自测 · ' + status),
+    text('共 3 道单选题，全对即通过。自测不改变订正状态。', 'muted'), form);
 }
 
 function mistakeCode(title, submission, diff) {
@@ -341,6 +422,7 @@ async function mistakeAnalysis(container, selectedState, id, mistake, back, get,
   async function run(request = false) {
     container.replaceChildren(text(request ? '正在提交分析请求…' : '正在读取分析状态…', 'empty'));
     try {
+      // 只有主动发起分析才用 POST。首次打开和后续轮询都用 GET，离开页面时停止轮询。
       let data = request ? await api(path, {method: 'POST', signal, cache: 'no-store'}) : await get(path);
       while (!signal.aborted && data.available && status.has(data.state)) {
         selectedState.textContent = ANALYSIS_STATES[data.state];

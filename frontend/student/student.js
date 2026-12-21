@@ -957,6 +957,7 @@ async function renderProblem(id, params, get, signal) {
     }
     alert.hidden = true;
     busy = true;
+    // 作业截止后仍保留作业关联，标记为课后练习。后端会再次校验提交时间。
     const request = api('/submissions', {method: 'POST', json: {
       problemId: id, assignmentId: assignmentId || undefined, language: 'python', code: input.value,
       practice: Boolean(assignment && isClosed(assignment))
@@ -967,6 +968,7 @@ async function renderProblem(id, params, get, signal) {
     try {
       const created = await request;
       if (signal.aborted) return;
+      // 保存提交编号，刷新页面后可继续跟踪本次判题。
       history.replaceState(null, '', route('problem/' + id, {assignment: assignmentId, back: params.get('back'), submission: created.id}));
       follow(created.id, created);
       reveal(result);
@@ -1090,6 +1092,7 @@ async function renderSubmission(id, get, signal) {
     (submission.assignmentId ? '?assignmentId=' + submission.assignmentId : '')).catch(() => null);
   const share=element('div',{hidden:true});
   const summary = current => {
+    // 只有带截止时间的作业才提供投稿入口，课后练习即使通过也不能投稿。
     if(current.status==='AC' && current.assignmentId && !current.isPractice) {
       get('/assignments/'+current.assignmentId).then(assignment=>{
         if(!signal.aborted && assignment.deadline) {

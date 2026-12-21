@@ -205,3 +205,13 @@
   .course-preview { animation: rise .3s var(--ease) both; transition: border-color .2s; }
   .course-preview:hover { border-color: var(--accent); }
 }
+
+/* Narrow-viewport audit: keep titles, verdicts, and actions readable. */
+.study-home .dashboard-submission-list {grid-template-columns:minmax(0,1fr)}
+.study-home .dashboard-submission {min-width:0}
+@media(max-width:420px){
+ .study-home .dashboard-submission-list {grid-auto-rows:auto}
+ .study-home .dashboard-submission {flex-direction:column;align-items:start;gap:4px}
+ .study-home .dashboard-submission-main {max-width:100%}
+ .study-home .dashboard-submission-main a {white-space:normal;overflow-wrap:anywhere}
+}

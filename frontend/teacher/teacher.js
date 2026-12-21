@@ -63,13 +63,46 @@ async function classView(classId,section) {
   const students = await api(path);
   const add = () => modalForm('添加学生', [textField('学生用户名', 'username', '', 64)],
     data => save(path, 'POST', {username: data.get('username')}), '学生已加入班级。', '添加');
-  return el('div', {}, trail,tabs,actions(btn('添加学生',add,'primary')),
+  return el('div', {}, trail,tabs,actions(btn('添加学生',add,'primary'),
+    btn('Excel 导入', () => importStudents(path, group.name))),
     panel('班级成员', table(['编号', '姓名', '用户名', '学情','操作'], students.map(student => [
       '#' + student.id, student.displayName, student.username, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), moreActions(btn('移除', () => {
         modalForm('移除班级成员', [el('p', {}, '将 ' + student.displayName + ' 移出本班？')],
           () => save(path + '/' + student.id, 'DELETE'), '已移除班级成员。', '确认移除');
       }, 'danger'))
     ]))));
+}
+
+function importStudents(path, className) {
+  const file = el('input', {type: 'file', name: 'file', accept: '.xlsx,.xls', required: true});
+  const submit = el('button', {type: 'submit', className: 'primary'}, '确认导入');
+  const status = el('p', {role: 'status'});
+  const form = el('form', {},
+    el('p', {}, '首张工作表第一行需有“用户名”列，每行填写一个已注册的学生用户名。建议将该列设为文本，保留开头的 0。'),
+    hint('支持 .xlsx 和 .xls，最多 500 行、1 MB。有效账号将直接加入班级，重复账号会跳过。'),
+    label('选择 Excel 名单', file), status, submit);
+  form.onsubmit = async event => {
+    event.preventDefault();
+    if (file.files[0].size > 1024 * 1024) {
+      status.textContent = '文件不能超过 1 MB。';
+      return;
+    }
+    submit.disabled = true;
+    status.textContent = '正在导入…';
+    try {
+      const {added, skipped, failed, details} = await api(path + '/import', {method: 'POST', body: new FormData(form)});
+      const summary = '新增 ' + added + ' 人，跳过 ' + skipped + ' 行，失败 ' + failed + ' 行。';
+      if (form.isConnected && staffDialog.open) {
+        openDialog(className + ' · 导入结果', el('div', {}, el('strong', {}, summary),
+          el('ul', {}, details.map(line => el('li', {}, line)))));
+      } else notify(summary);
+      await refreshStaff();
+    } catch (error) {
+      status.textContent = error.message;
+      submit.disabled = false;
+    }
+  };
+  openDialog(className + ' · Excel 导入', form);
 }
 
 function testRows(caption, initial, hidden) {
@@ -380,6 +413,7 @@ function editSolution(problemId, assignmentId, existing, candidateId) {
     textField('题解标签（用逗号分隔）', 'tags', content.tags?.join('，'), 588, false)
   ], data => save(id ? '/solutions/' + id : '/solutions', id ? 'PUT' : 'POST', {
     ...Object.fromEntries(data), tags: data.get('tags').split(/[,，]/).map(tag => tag.trim()).filter(Boolean),
+    // 编辑时带上打开表单时的版本号，避免旧页面覆盖其他窗口保存的新版本。
     ...(id ? {expectedRevision: existing.solution.latestRevision} : {problemId, assignmentId}),
     sourceSubmissionId: sourceId
   }), '题解草稿已保存。', '保存题解草稿');

@@ -20,6 +20,7 @@ public class TeachingInsights {
 
     // Same roster and deadline semantics as TeachingMapper.countAcceptedStudents.
     public List<Map<String,Object>> overview(long teacher) {
+        // 先按学生统计每份作业通过的不同题数，再与作业总题数比较。重复 AC 不能抵掉未通过的题。
         return db.sql("""
             WITH tasks AS (
               SELECT a.id, a.class_id, a.title, a.deadline, a.status, a.created_at, COUNT(ap.problem_id) total
@@ -50,6 +51,8 @@ public class TeachingInsights {
     }
 
     public Map<String,Object> analytics(long teacher,long group,long course,String task) {
+        // 同名作业可以跨班比较。先按班级和题目去重，再左连接统计结果，保留无人提交的题目。
+        // 通过人数按学生去重，耗时和内存按每次 AC 统计，错误次数按每次失败的类型累计。
         List<Map<String,Object>> questions = db.sql("""
             WITH tasks AS (
               SELECT a.id,a.class_id,a.deadline
@@ -98,6 +101,7 @@ public class TeachingInsights {
             ORDER BY q.sort_order,q.problem_id,q.class_id
             """).param("teacher",teacher).param("gid",group).param("cid",course).param("task",task)
                 .query().listOfRows();
+        // 趋势按提交次数统计，同一学生当天多次尝试都会计入。
         List<Map<String,Object>> trend = db.sql("""
             WITH tasks AS (
               SELECT a.id,a.class_id,a.deadline
@@ -143,6 +147,7 @@ public class TeachingInsights {
 
     public List<Map<String,Object>> attempts(long teacher,long assignment) {
         teaching.requireAssignmentManagement(assignment,teacher,"TEACHER");
+        // 先按学生和题目给提交编号，再按语言汇总。换语言重试不会重新获得首次通过的机会。
         return db.sql("""
             WITH attempts AS (
               SELECT s.id,s.user_id,s.problem_id,s.status,s.language,s.time_used_ms,s.memory_kb,
@@ -196,6 +201,7 @@ public class TeachingInsights {
         };
         // Whole-school practice only counts public problems. Class/course scopes also include
         // unassigned practice on public problems mapped to the relevant syllabus.
+        // 先在所选范围的全部历史提交中编号，再筛选周期内的 AC，避免把本周首次通过当成首次尝试就通过。
         return db.sql("""
             WITH roster AS (
               SELECT DISTINCT cs.student_id uid,g.course_id FROM class_student cs JOIN class_group g ON g.id=cs.class_id

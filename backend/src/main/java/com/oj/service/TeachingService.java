@@ -11,6 +11,8 @@ import com.oj.mapper.UserMapper;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+import java.util.ArrayList;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
@@ -124,6 +126,7 @@ public class TeachingService {
     public void setProblemKnowledgePoints(Long problemId, List<Long> ids, Long userId, String role) {
         problemService.requireManagedProblem(problemMapper.lockProblem(problemId), userId, role);
         var previous = new HashSet<>(teachingMapper.listProblemKnowledgePointIds(problemId));
+        // 只检查新增和移除的知识点。解除绑定也需要对应章节的管理权限。
         var next = new HashSet<>(ids);
         var changed = new HashSet<>(previous);
         changed.addAll(next);
@@ -173,6 +176,39 @@ public class TeachingService {
         requireClassManage(classId, userId, role);
         return teachingMapper.listStudents(classId).stream()
                 .map(u -> new StudentDto(u.getId(), u.getUsername(), u.getDisplayName())).toList();
+    }
+
+    public record ImportResult(int added, int skipped, int failed, List<String> details) {}
+
+    @Transactional
+    public ImportResult importStudents(Long classId, MultipartFile file, Long userId, String role) {
+        requireClassManage(classId, userId, role);
+        var rows = StudentRoster.read(file);
+        var details = new ArrayList<String>();
+        var seen = new HashSet<String>();
+        int added = 0, skipped = 0, failed = 0;
+        for (var row : rows) {
+            String prefix = "第 " + row.number() + " 行 · ";
+            String name = row.username();
+            if (name.isEmpty() || name.length() > 64) {
+                failed++;
+                details.add(prefix + "请填写 1–64 个字符的用户名，不支持公式");
+            } else if (!seen.add(name)) {
+                skipped++;
+                details.add(prefix + "表内重复");
+            } else {
+                try {
+                    addStudent(classId, new AddStudentRequest(null, name), userId, role);
+                    added++;
+                } catch (AuthService.ApiException e) {
+                    if (e.getStatus() == 409) skipped++;
+                    else if (e.getStatus() == 400) failed++;
+                    else throw e;
+                    details.add(prefix + e.getMessage());
+                }
+            }
+        }
+        return new ImportResult(added, skipped, failed, details);
     }
 
     @Transactional
@@ -273,6 +309,7 @@ public class TeachingService {
         requireClassManage(assignment.getClassId(), userId, role);
         if ("PUBLISHED".equals(assignment.getStatus())) return toAssignmentDto(assignment, userId, role);
         if (!"DRAFT".equals(assignment.getStatus())) throw new AuthService.ApiException(409, "作业已关闭");
+        // 草稿保存后题目可能被隐藏，发布时要按学生的可见范围重新检查。
         List<Problem> problems = teachingMapper.listAssignmentProblems(id);
         if (problems.isEmpty() || problems.stream().anyMatch(p -> !visibleInAssignment(p, "STUDENT"))) {
             throw new AuthService.ApiException(400, "作业须包含可见题目");
@@ -341,6 +378,7 @@ public class TeachingService {
         if (teachingMapper.isClassStudent(assignment.getClassId(), userId) == 0) {
             throw new AuthService.ApiException(403, "不属于该作业班级");
         }
+        // 截止时刻起只允许课后练习，防止补交改变正式作业统计。
         boolean closed = "CLOSED".equals(assignment.getStatus()) || assignment.getDeadline() != null
                 && !assignment.getDeadline().isAfter(submittedAt);
         if (closed && !practice) {

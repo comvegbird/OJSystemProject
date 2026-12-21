@@ -251,3 +251,8 @@ summary {cursor:pointer}
   .analytics-point { transition:r .15s ease; }
   .analytics-point:hover { r:6; }
 }
+
+/* Narrow-viewport audit: keep titles, verdicts, and actions readable. */
+.analytics-context {flex-wrap:wrap}
+.analytics-context .actions {flex:none}
+@media(max-width:640px){.analytics-context {gap:9px}}
