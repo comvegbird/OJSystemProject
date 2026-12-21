@@ -249,7 +249,7 @@ async function renderCourses(get) {
       element('img', {src: '/ui/course-graph.png', alt: '', loading: 'lazy'}),
       element('div', {class: 'course-info'},
         element('div', {class: 'course-meta'}, course.code || '课程',
-          badge(groups.map(group => group.name).join('、') || '暂未分班')),
+          badge(groups.map(group => group.name + (group.archived ? '（已归档）' : '')).join('、') || '暂未分班')),
         element('h2', {}, link(course.title, href)),
         course.description ? text(course.description, 'muted') : null,
         element('div', {class: 'course-completion'},
@@ -454,6 +454,10 @@ async function renderHome(get) {
             link('查看错题', '#mistakes', 'button'),
           link('自由练习', '#problems', next ? 'button' : 'button primary'))),
       element('img', {src: '/ui/home-algorithms.png', alt: ''})),
+    classes.filter(group => !group.archived && group.announcement).map(group =>
+      element('section', {class:'panel class-notice'},
+        element('div', {class:'row'}, badge('班级公告'), link(group.name, route('course/' + group.courseId))),
+        text(group.announcement, 'class-message'))),
     element('section', {class: 'dashboard-metrics', 'aria-label': '学习概览'},
       tile('我的课程', courses.length, '门', 'course', '#courses'),
       tile('待完成作业', pendingAssignments.length, '项', 'task', '#assignments'),
@@ -463,8 +467,8 @@ async function renderHome(get) {
     layout)];
 }
 async function renderCourse(id, get) {
-  const [courses, chapters] = await Promise.all([
-    get('/courses'), get('/courses/' + id + '/chapters')
+  const [courses, chapters, classes] = await Promise.all([
+    get('/courses'), get('/courses/' + id + '/chapters'), get('/classes')
   ]);
   const course = courses.find((item) => item.id === id);
   if (!course) throw new Error('当前账号无法查看此课程。');
@@ -472,6 +476,12 @@ async function renderCourse(id, get) {
     element('li', {}, link(chapter.title, route('chapter/' + chapter.id, {course: id}))))) : empty('暂无章节。');
   return [
     heading(course.title, null, '#courses', '返回我的课程'),
+    ...classes.filter(group => group.courseId === id).map(group => panel(
+      element('div', {class:'row'}, element('h2', {}, group.name),
+        group.semester ? badge(group.semester) : null, group.archived ? badge('已归档') : null),
+      group.description ? text(group.description, 'class-message muted') : null,
+      group.announcement ? element('div', {class:'class-notice'},
+        element('strong', {}, '班级公告'), text(group.announcement, 'class-message')) : null)),
     panel(element('h2', {class: 'outline-title'}, '课程大纲'), outline)
   ];
 }

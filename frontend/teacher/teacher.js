@@ -33,12 +33,35 @@ async function courseView(courseId) {
 }
 
 function editClass(courses, group) {
-  const courseChoice = select('courseId', courses.map(course => [course.id, course.title]), courses[0]?.id, {required: true});
-  modalForm(group ? '编辑班级' : '新建班级', [
-    group ? null : label('课程', courseChoice),
-    textField('班级名称', 'name', group?.name, 128)
-  ], data => save(group ? '/classes/' + group.id : '/classes', group ? 'PUT' : 'POST',
-    group ? {name: data.get('name')} : {courseId: Number(data.get('courseId')), name: data.get('name')}), '班级已保存。');
+  const course = group
+    ? input('course', courses.find(c => c.id === group.courseId)?.title || '课程 #' + group.courseId, {readOnly:true})
+    : select('courseId', courses.map(c => [c.id, c.title]), courses[0]?.id, {required:true});
+  const notice = box('announcement', group?.announcement ?? '', {
+    rows:3, maxLength:2000, placeholder:'填写上课提醒、作业要求等信息'
+  });
+  const counter = el('small');
+  const updateCount = () => { counter.textContent = notice.value.length + ' / 2000'; };
+  notice.oninput = updateCount;
+  updateCount();
+  const archived = input('archived','yes',{type:'checkbox',checked:Boolean(group?.archived)});
+  const lifecycle = group ? el('div',{className:'class-lifecycle'},
+    el('label',{},archived,'归档班级'),
+    hint('归档后保留成员、作业和学情，暂停成员变更和作业编发。已发布作业仍按原截止时间执行。取消勾选并保存即可恢复。')) : null;
+  modalForm(group ? '班级设置' : '新建班级', [
+    el('div',{className:'class-fields'}, label('所属课程', course),
+      textField('班级名称','name',group?.name ?? '',128)),
+    label('开课学期',input('semester',group?.semester ?? '',{maxLength:64,placeholder:'例如 2026—2027 学年第一学期'})),
+    label('班级简介',box('description',group?.description ?? '',{rows:2,maxLength:1000,placeholder:'介绍班级、学习目标或课程安排'})),
+    el('div',{},label('班级公告',notice),
+      el('div',{className:'announcement-help'},hint('保存后在本班学生首页和课程详情展示，清空后撤下。'),counter)),
+    lifecycle
+  ], data => {
+    const fields = Object.fromEntries(data);
+    delete fields.course;
+    if (group) fields.archived = archived.checked;
+    else fields.courseId = Number(fields.courseId);
+    return save(group ? '/classes/'+group.id : '/classes',group ? 'PUT' : 'POST',fields);
+  }, group ? '班级设置已保存。' : '班级已创建。', group ? '保存设置' : '创建班级');
 }
 
 async function classView(classId,section) {
@@ -46,7 +69,10 @@ async function classView(classId,section) {
   const group = classes.find(item => item.id === classId);
   if (!group) throw new Error('找不到可管理的班级。');
   const base='#classes/'+classId;
-  const trail=titleBar(group.name,jump('#classes','全部班级'),section==='members'?null:btn('布置作业',()=>editAssignment([group]),'primary'));
+  const trail=titleBar(group.name,jump('#classes','全部班级','staff-secondary'),
+    btn('班级设置',()=>editClass(courses,group),group.archived?'primary':''),
+    group.archived ? null : btn('布置作业',()=>editAssignment([group]),'primary'));
+  const archiveHint = group.archived ? el('p',{className:'class-archive-note'},'已归档 · 如需调整成员或布置作业，请在班级设置中恢复。') : null;
   const tabs=el('nav',{className:'class-tabs','aria-label':'班级功能'},
     jump(base,'班级作业',section?'':'selected'),jump(base+'/members','班级成员',section==='members'?'selected':''),
     jump('#analytics?classId='+classId,'班级学情'),jump('#board?classId='+classId,'班级排行'));
@@ -54,7 +80,7 @@ async function classView(classId,section) {
     const rows=(await api('/teaching/overview')).filter(r=>r.classId===classId);
     const tasks=rows.filter(a=>a.assignmentId);
     const formal=tasks.filter(a=>a.status!=='DRAFT');
-    return el('div',{},trail,hint(courses.find(c=>c.id===group.courseId)?.title),tabs,
+    return el('div',{},trail,archiveHint,tabs,
       numbers([['学生人数',rows[0]?.students||0],['已发布',formal.length],['草稿',tasks.length-formal.length],
         ['累计完成率',percent(totalOf(formal,'completed'),totalOf(formal,'students'))]]),
       panel('班级作业',taskList(tasks,classes)));
@@ -63,10 +89,10 @@ async function classView(classId,section) {
   const students = await api(path);
   const add = () => modalForm('添加学生', [textField('学生用户名', 'username', '', 64)],
     data => save(path, 'POST', {username: data.get('username')}), '学生已加入班级。', '添加');
-  return el('div', {}, trail,tabs,actions(btn('添加学生',add,'primary'),
+  return el('div', {}, trail,archiveHint,tabs,group.archived ? null : actions(btn('添加学生',add,'primary'),
     btn('Excel 导入', () => importStudents(path, group.name))),
     panel('班级成员', table(['编号', '姓名', '用户名', '学情','操作'], students.map(student => [
-      '#' + student.id, student.displayName, student.username, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), moreActions(btn('移除', () => {
+      '#' + student.id, student.displayName, student.username, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), group.archived ? '—' : moreActions(btn('移除', () => {
         modalForm('移除班级成员', [el('p', {}, '将 ' + student.displayName + ' 移出本班？')],
           () => save(path + '/' + student.id, 'DELETE'), '已移除班级成员。', '确认移除');
       }, 'danger'))
@@ -246,6 +272,7 @@ function deadlineInput(value) {
 
 function editAssignment(classes, assignment, source) {
   return operateDialog(async () => {
+    classes = classes.filter(group => !group.archived);
     const groups = new Map(classes.map(group => [group.id, group]));
     const courseIds = [...new Set(classes.map(group => group.courseId))];
     const chapters = new Map(await Promise.all(courseIds.map(async id => [id, await api('/courses/' + id + '/chapters')])));
@@ -342,6 +369,7 @@ function editAssignment(classes, assignment, source) {
 
 function assignmentEditActions(classes, assignment) {
   if (assignment.status !== 'DRAFT') return null;
+  if (classes.some(group=>group.id===assignment.classId && group.archived)) return hint('班级已归档，恢复后可编辑或发布草稿。');
   return actions(btn('编辑草稿', () => editAssignment(classes, assignment)),
     btn('发布作业', () => modalForm('发布作业', [el('p', {}, '发布后本班学生可查看并提交。作业题目和截止时间将锁定。')],
       () => save('/assignments/' + assignment.id + '/publish', 'POST'), '作业已发布。', '确认发布'), 'primary'));
@@ -351,7 +379,26 @@ async function assignmentView(id, params) {
   const classes = await api('/classes');
   if (!id) {
     const tasks=(await api('/teaching/overview')).filter(a=>a.assignmentId);
-    return el('div',{},titleBar('全部作业',jump('#classes','返回班级')),panel(null,taskList(tasks,classes,true)));
+    const group = select('classId', [['','全部班级'], ...classes.map(c=>[c.id,c.name])]);
+    const status = select('status', [['','全部状态'],['active','进行中'],['closed','已截止'],['draft','草稿']]);
+    const keyword = input('keyword','',{type:'search',placeholder:'搜索作业名称'});
+    const count = el('small',{role:'status'});
+    const list = el('div');
+    function filterTasks() {
+      const term = keyword.value.trim().toLowerCase();
+      const matches = tasks.filter(task=>{
+        const state = task.status==='DRAFT'?'draft':closedTask(task)?'closed':'active';
+        return (!group.value || String(task.classId)===group.value) &&
+          (!status.value || state===status.value) && task.title.toLowerCase().includes(term);
+      });
+      count.textContent = '共 '+matches.length+' 份';
+      list.replaceChildren(taskList(matches,classes,true));
+    }
+    const filters = el('div',{className:'assignment-search',oninput:filterTasks},
+      label('班级',group),label('作业状态',status),label('作业名称',keyword),count);
+    filterTasks();
+    return el('div',{},titleBar('全部作业',jump('#home','教学首页','staff-secondary'),
+      jump('#classes','我的班级','staff-secondary')),panel(null,filters,list));
   }
   const path = '/assignments/' + id;
   const filters = {page: Number(params.get('page')) || 1, studentId: params.get('studentId'),

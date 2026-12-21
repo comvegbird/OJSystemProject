@@ -25,7 +25,7 @@ class StudentRosterTest {
         // 即使文件无效，也应先拒绝其他班级的老师，且不查询学生账号。
         var group = new ClassGroup();
         group.setTeacherId(2L);
-        when(classes.findClass(1L)).thenReturn(group);
+        when(classes.lockClass(1L)).thenReturn(group);
         assertThatThrownBy(() -> service.importStudents(1L, null, 3L, "TEACHER"))
                 .isInstanceOf(AuthService.ApiException.class).hasMessage("无权管理该班级");
         verifyNoInteractions(users);
@@ -35,7 +35,7 @@ class StudentRosterTest {
     void importsValidStudentsAndReportsOriginalRowNumbers() throws IOException {
         var group = new ClassGroup();
         group.setTeacherId(2L);
-        when(classes.findClass(1L)).thenReturn(group);
+        when(classes.lockClass(1L)).thenReturn(group);
         when(users.lockUserByUsername("007")).thenReturn(student(7L));
         when(users.lockUserByUsername("old")).thenReturn(student(8L));
         // 区分数据库里已存在的成员和本次表格内的重复记录。

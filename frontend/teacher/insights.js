@@ -27,37 +27,41 @@ function taskList(tasks,groups,showClass=false) {
   if(!tasks.length) return el('p',{className:'empty'},'暂无作业。');
   return el('div',{className:'tasks'},tasks.map(a=>{
     const draft=a.status==='DRAFT',url='#assignments/'+a.assignmentId;
-    const late=closedTask(a)&&a.students>a.attempted;
     return el('div',{className:'task-row'},
       el('div',{},jump(url,a.title,'task-name'),
         hint([showClass?a.className:null,a.total+' 题',a.deadline?date(a.deadline)+' 截止':'无截止时间'].filter(Boolean).join(' · '))),
       taskBadge(a),draft?hint('尚未发布'):distribution(a.completed,a.attempted,a.students),
-      actions(jump(url+(late?'?pending=1':''),draft?'查看草稿':late?'查看未完成':'查看学情',late?'main-link':''),
-        !draft&&!late&&a.students>a.completed?jump(url+'?pending=1','未完成名单'):null,
-        btn('复用',()=>operateDialog(async()=>editAssignment(groups.filter(g=>g.courseId===a.courseId),null,await api('/assignments/'+a.assignmentId))))));
+      actions(jump(url,draft?'查看草稿':'查看学情','main-link'),
+        !draft&&a.students>a.completed?jump(url+'?pending=1','未完成名单','main-link pending-link'):null,
+        groups.some(g=>!g.archived && g.courseId===a.courseId) ? btn('复用',()=>operateDialog(async()=>editAssignment(groups.filter(g=>g.courseId===a.courseId),null,await api('/assignments/'+a.assignmentId)))) : null));
   }));
 }
 
 async function teachingPage(tab,params) {
   const [all,groups,courses]=await Promise.all([api('/teaching/overview'),api('/classes'),api('/courses')]);
   const byClass=new Map(groups.map(g=>[g.id,all.filter(a=>a.classId===g.id)]));
-  const tasks=all.filter(a=>a.assignmentId);
+  const activeGroups=groups.filter(group=>!group.archived);
+  const activeIds=new Set(activeGroups.map(group=>group.id));
+  const tasks=all.filter(a=>a.assignmentId && (tab!=='home' || activeIds.has(a.classId)));
   const published=tasks.filter(a=>a.status!=='DRAFT');
   const create=btn('新建班级',()=>editClass(courses),'primary');
   create.disabled=!courses.length;
   if(tab==='classes') {
-    return el('div',{},titleBar('我的班级',jump('#assignments','全部作业'),create),
-      groups.length?el('div',{className:'class-grid'},groups.map(group=>{
+    const archived=groups.filter(group=>group.archived);
+    const grid=items=>el('div',{className:'class-grid'},items.map(group=>{
         const rows=byClass.get(group.id);
         const list=rows.filter(a=>a.assignmentId && a.status!=='DRAFT');
-        const last=list[0];
-        return el('article',{className:'panel class-tile'},
-          hint(rows[0]?.courseName),el('h2',{},jump('#classes/'+group.id,group.name)),
-          el('p',{},(rows[0]?.students||0)+' 名学生　'+list.length+' 份已发布作业'),
-          el('div',{className:'latest'},last?[hint('最近作业 · '+last.title),distribution(last.completed,last.attempted,last.students)]:hint('暂无已发布作业')),
-          actions(btn('布置作业',()=>editAssignment([group]),'primary'),
-            btn('编辑班级',()=>editClass(courses,group))));
-      })):panel(null,el('p',{className:'empty'},courses.length?'先创建一个班级。':'请联系管理员分配课程。')));
+        return el('a',{className:'panel class-tile',href:'#classes/'+group.id},
+          hint([rows[0]?.courseName,group.semester].filter(Boolean).join(' · ')),el('h2',{},group.name),
+          el('div',{className:'class-summary'},
+            el('span',{},el('strong',{},rows[0]?.students||0),' 名学生'),
+            el('span',{},el('strong',{},list.length),' 份已发布作业')));
+    }));
+    return el('div',{},titleBar('我的班级',jump('#assignments','全部作业','staff-secondary'),create),
+      activeGroups.length ? grid(activeGroups) : panel(null,el('p',{className:'empty'},
+        archived.length?'暂无使用中的班级。':courses.length?'先创建一个班级。':'请联系管理员分配课程。')),
+      archived.length ? el('details',{className:'archived-classes'},
+        el('summary',{},'已归档（'+archived.length+'）'),grid(archived)) : null);
   }
   if(tab==='analytics') return analyticsDashboard(groups,courses,published,params);
   const current=published.filter(a=>!closedTask(a));
@@ -67,13 +71,17 @@ async function teachingPage(tab,params) {
   const drafts=tasks.length-published.length;
   const priority=a=>a.status==='DRAFT'?2:closedTask(a)&&a.attempted<a.students?0:!closedTask(a)?1:3;
   const ordered=[...tasks].sort((a,b)=>priority(a)-priority(b));
-  return el('div',{},titleBar('教学首页',jump('#assignments','全部作业'),
-      groups.length?btn('布置作业',()=>editAssignment(groups),'primary'):create),
+  return el('div',{},titleBar('教学首页',
+      activeGroups.length?btn('布置作业',()=>editAssignment(activeGroups),'primary'):create),
     el('section',{className:'teaching-focus'},
       el('div',{},el('h2',{},missing?'已截止 · '+missing+' 人次未交':current.length?'进行中 · '+current.length+' 份作业':'教学概览'),
-        el('p',{},groups.length+' 个班级　'+current.length+' 份进行中'+(drafts?'　'+drafts+' 份草稿':''))),
+        el('p',{},activeGroups.length+' 个班级　'+current.length+' 份进行中'+(drafts?'　'+drafts+' 份草稿':''))),
       el('div',{},el('strong',{},partial+' 人次'),el('div',{},'进行中作业已交未全对'))),
-    panel('作业进度',taskList(ordered.slice(0,6),groups,true),ordered.length>6?jump('#assignments','查看全部作业'):null));
+    panel(null,el('header',{className:'progress-heading'},
+      el('h2',{},'作业进度'),
+      el('a',{href:'#assignments',className:'staff-secondary'},'全部作业',
+        el('span',{className:'assignment-count'},ordered.length),el('span',{'aria-hidden':'true'},'→'))),
+      taskList(ordered.slice(0,6),groups,true)));
 }
 
 const chartPalette = ['var(--chart-1)','var(--chart-2)','var(--chart-3)','var(--chart-4)','var(--chart-5)','var(--chart-6)',

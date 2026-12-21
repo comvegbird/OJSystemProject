@@ -77,11 +77,20 @@ public interface TeachingMapper {
     @Select("SELECT * FROM class_group WHERE id = #{id}")
     ClassGroup findClass(@Param("id") Long id);
 
-    @Insert("INSERT INTO class_group(course_id, name, teacher_id, created_at) VALUES(#{courseId}, #{name}, #{teacherId}, #{createdAt})")
+    @Select("SELECT * FROM class_group WHERE id = #{id} FOR UPDATE")
+    ClassGroup lockClass(@Param("id") Long id);
+
+    @Insert("""
+            INSERT INTO class_group(course_id, name, teacher_id, created_at, description, semester, announcement)
+            VALUES(#{courseId}, #{name}, #{teacherId}, #{createdAt}, #{description}, #{semester}, #{announcement})
+            """)
     @Options(useGeneratedKeys = true, keyProperty = "id")
     int insertClass(ClassGroup classGroup);
 
-    @Update("UPDATE class_group SET name=#{name} WHERE id=#{id}")
+    @Update("""
+            UPDATE class_group SET name=#{name}, description=#{description}, semester=#{semester},
+                announcement=#{announcement}, archived=#{archived} WHERE id=#{id}
+            """)
     int updateClass(ClassGroup classGroup);
 
     @Select("SELECT u.* FROM app_user u JOIN class_student cs ON cs.student_id = u.id WHERE cs.class_id = #{classId} ORDER BY u.id")

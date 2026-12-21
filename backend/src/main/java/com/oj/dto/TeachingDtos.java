@@ -12,7 +12,8 @@ public final class TeachingDtos {
     public record CourseDto(Long id, String code, String title, String description, Long teacherId, LocalDateTime createdAt) {}
     public record ChapterDto(Long id, Long courseId, String title, Integer sortOrder, LocalDateTime createdAt) {}
     public record KnowledgePointDto(Long id, Long chapterId, String title, String description, LocalDateTime createdAt) {}
-    public record ClassDto(Long id, Long courseId, String name, Long teacherId, LocalDateTime createdAt) {}
+    public record ClassDto(Long id, Long courseId, String name, Long teacherId, LocalDateTime createdAt,
+                           String description, String semester, String announcement, boolean archived) {}
     public record StudentDto(Long id, String username, String displayName) {}
     public record AssignmentDto(Long id, Long classId, Long chapterId, String title, String description,
                                 String status, LocalDateTime deadline, Long createdBy,
@@ -26,7 +27,9 @@ public final class TeachingDtos {
     public record ChapterUpdateRequest(@NotBlank @Size(max = 200) String title, Integer sortOrder) {}
     public record KnowledgePointUpdateRequest(@NotBlank @Size(max = 200) String title,
                                               @Size(max = 2000) String description) {}
-    public record ClassUpdateRequest(@NotBlank @Size(max = 128) String name) {}
+    public record ClassUpdateRequest(@NotBlank @Size(max = 128) String name,
+                                     @Size(max = 1000) String description, @Size(max = 64) String semester,
+                                     @Size(max = 2000) String announcement, Boolean archived) {}
     public record AssignmentUpdateRequest(
             @Positive Long chapterId,
             @NotBlank @Size(max = 200) String title,
@@ -49,7 +52,9 @@ public final class TeachingDtos {
 
     public record CreateClassRequest(
             @NotNull Long courseId,
-            @NotBlank @Size(max = 128) String name
+            @NotBlank @Size(max = 128) String name,
+            @Size(max = 1000) String description, @Size(max = 64) String semester,
+            @Size(max = 2000) String announcement
     ) {}
 
     public record AddStudentRequest(@Positive Long studentId, @Size(max = 64) String username) {}

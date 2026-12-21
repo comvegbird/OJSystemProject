@@ -151,6 +151,7 @@ public class TeachingService {
         ClassGroup group = new ClassGroup();
         group.setCourseId(request.courseId());
         group.setName(request.name().trim());
+        applySettings(group, request.description(), request.semester(), request.announcement());
         group.setTeacherId(course.getTeacherId());
         group.setCreatedAt(LocalDateTime.now());
         try {
@@ -161,8 +162,18 @@ public class TeachingService {
         return toClassDto(group);
     }
 
+    // 兼容只提交名称的旧客户端。省略字段保留原值，提交空字符串则清空。
+    private void applySettings(ClassGroup group, String description, String semester, String announcement) {
+        if (description != null) group.setDescription(description.strip());
+        if (semester != null) group.setSemester(semester.strip());
+        if (announcement != null) group.setAnnouncement(announcement.strip());
+    }
+
+    @Transactional
     public ClassDto updateClass(Long id, ClassUpdateRequest request, Long userId, String role) {
-        ClassGroup group = requireClassManage(id, userId, role);
+        ClassGroup group = checkManager(teachingMapper.lockClass(id), userId, role);
+        applySettings(group, request.description(), request.semester(), request.announcement());
+        if (request.archived() != null) group.setArchived(request.archived());
         group.setName(request.name().trim());
         try {
             teachingMapper.updateClass(group);
@@ -182,7 +193,7 @@ public class TeachingService {
 
     @Transactional
     public ImportResult importStudents(Long classId, MultipartFile file, Long userId, String role) {
-        requireClassManage(classId, userId, role);
+        requireActiveClass(classId, userId, role);
         var rows = StudentRoster.read(file);
         var details = new ArrayList<String>();
         var seen = new HashSet<String>();
@@ -213,7 +224,7 @@ public class TeachingService {
 
     @Transactional
     public void addStudent(Long classId, AddStudentRequest request, Long userId, String role) {
-        requireClassManage(classId, userId, role);
+        requireActiveClass(classId, userId, role);
         String username = request.username() == null ? "" : request.username().trim();
         if ((request.studentId() == null) == username.isEmpty()) {
             throw new AuthService.ApiException(400, "请提供学生编号或用户名之一");
@@ -232,7 +243,7 @@ public class TeachingService {
 
     @Transactional
     public void removeStudent(Long classId, Long studentId, Long userId, String role) {
-        requireClassManage(classId, userId, role);
+        requireActiveClass(classId, userId, role);
         teachingMapper.removeStudent(classId, studentId);
     }
 
@@ -242,7 +253,7 @@ public class TeachingService {
 
     @Transactional
     public AssignmentDto createAssignment(CreateAssignmentRequest request, Long userId, String role) {
-        ClassGroup group = requireClassManage(request.classId(), userId, role);
+        ClassGroup group = requireActiveClass(request.classId(), userId, role);
         validateAssignmentContent(group, request.chapterId(), request.problemIds(), userId, role);
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         Assignment assignment = new Assignment();
@@ -263,7 +274,7 @@ public class TeachingService {
     @Transactional
     public AssignmentDto updateAssignment(Long id, AssignmentUpdateRequest request, Long userId, String role) {
         Assignment assignment = lockAssignment(id);
-        ClassGroup group = requireClassManage(assignment.getClassId(), userId, role);
+        ClassGroup group = requireActiveClass(assignment.getClassId(), userId, role);
         if (!"DRAFT".equals(assignment.getStatus())) throw new AuthService.ApiException(409, "只有草稿作业可编辑");
         validateAssignmentContent(group, request.chapterId(), request.problemIds(), userId, role);
         assignment.setChapterId(request.chapterId());
@@ -306,7 +317,7 @@ public class TeachingService {
     @Transactional
     public AssignmentDto publishAssignment(Long id, Long userId, String role) {
         Assignment assignment = lockAssignment(id);
-        requireClassManage(assignment.getClassId(), userId, role);
+        requireActiveClass(assignment.getClassId(), userId, role);
         if ("PUBLISHED".equals(assignment.getStatus())) return toAssignmentDto(assignment, userId, role);
         if (!"DRAFT".equals(assignment.getStatus())) throw new AuthService.ApiException(409, "作业已关闭");
         // 草稿保存后题目可能被隐藏，发布时要按学生的可见范围重新检查。
@@ -462,7 +473,16 @@ public class TeachingService {
     }
 
     private ClassGroup requireClassManage(Long classId, Long userId, String role) {
-        ClassGroup group = teachingMapper.findClass(classId);
+        return checkManager(teachingMapper.findClass(classId), userId, role);
+    }
+
+    private ClassGroup requireActiveClass(Long classId, Long userId, String role) {
+        ClassGroup group = checkManager(teachingMapper.lockClass(classId), userId, role);
+        if (group.isArchived()) throw new AuthService.ApiException(409, "班级已归档，请先在班级设置中恢复");
+        return group;
+    }
+
+    private ClassGroup checkManager(ClassGroup group, Long userId, String role) {
         if (group == null) throw new AuthService.ApiException(404, "班级不存在");
         if (!"ADMIN".equals(role) && !("TEACHER".equals(role) && group.getTeacherId().equals(userId))) {
             throw new AuthService.ApiException(403, "无权管理该班级");
@@ -483,6 +503,7 @@ public class TeachingService {
     }
 
     private ClassDto toClassDto(ClassGroup c) {
-        return new ClassDto(c.getId(), c.getCourseId(), c.getName(), c.getTeacherId(), c.getCreatedAt());
+        return new ClassDto(c.getId(), c.getCourseId(), c.getName(), c.getTeacherId(), c.getCreatedAt(),
+                c.getDescription(), c.getSemester(), c.getAnnouncement(), c.isArchived());
     }
 }

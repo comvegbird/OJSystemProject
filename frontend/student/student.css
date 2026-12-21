@@ -951,3 +951,7 @@ progress::-moz-progress-bar { background: var(--accent); border-radius: 999px; }
  .table-wrap[aria-label^="提交编号、题目"] tbody td:nth-child(4){grid-area:2/3}
  .table-wrap[aria-label^="提交编号、题目"] tbody td:nth-child(5){grid-area:3/1/4/4;color:var(--muted);font-size:13px}
 }
+
+.class-notice { border-left:4px solid var(--accent); padding:14px 18px; }
+.class-message { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; margin:.45rem 0 0; }
+.class-notice .class-message { max-height:12rem; overflow:auto; }
