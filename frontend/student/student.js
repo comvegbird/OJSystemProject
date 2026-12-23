@@ -37,9 +37,31 @@ function action(label, callback, cls = 'button') {
   return button;
 }
 
+function decorateStudyHeader(name) {
+  const themes = new Map([
+    ['courses','courses'], ['course','courses'], ['chapter','courses'],
+    ['assignments','assignments'], ['assignment','assignments'], ['problems','problems'],
+    ['solutions','solutions'], ['solution','solutions'], ['records','records'],
+    ['mistakes','mistakes'], ['board','board']
+  ]);
+  const theme = themes.get(name);
+  if (!theme) return;
+  const header = workspace.querySelector('.page-head, .rank-head');
+  if (!header) return;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS(svg.namespaceURI, 'use');
+  use.setAttribute('href', '/assets/section-art.svg#' + theme);
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('viewBox', '0 0 260 96');
+  svg.classList.add('study-art');
+  svg.append(use);
+  header.classList.add('study-heading');
+  header.append(svg);
+}
+
 function heading(title, subtitle, back, backText) {
   return element('header', {class: 'page-head'},
-    back ? link(backText, back, 'crumb') : null,
+    back ? element('a', {class: 'crumb', href: back, 'aria-label': backText || '返回上一页', title: backText || '返回上一页'}) : null,
     element('h1', {}, title), subtitle ? text(subtitle, 'muted text') : null);
 }
 
@@ -104,7 +126,7 @@ function pagination(data, path, filters) {
 function field(label, name, value, choices, options = {}) {
   const control = choices
     ? element('select', {name}, choices.map(([key, title]) => element('option', {value: key}, title)))
-    : element('input', {name, type: options.type || 'search', min: options.min, maxlength: options.maxlength || 100});
+    : element('input', {name, type: options.type || 'search', min: options.min, maxlength: options.maxlength || 100, placeholder: options.placeholder});
   control.value = value ?? '';
   return element('label', {class: options.wide ? 'wide' : null}, label, control);
 }
@@ -531,25 +553,68 @@ async function renderAssignments(get) {
 function classSolutions({id, problems}, posts) {
   const order = new Map(problems.map((problem, index) => [problem.id, index]));
   const rank = post => order.get(post.problemId) ?? problems.length;
-  const section=panel(element('h2',{},'班级优秀题解'));
-  const stateLabel={PENDING:'待审核',APPROVED:'已精选',DECLINED:'未采纳'};
-  section.append(text('在本次作业的正式 AC 提交详情中可以自愿投稿。教师精选后，作业截止才向本班开放。','muted'));
-  for (const item of [...posts].sort((a, b) => rank(a) - rank(b))) {
-    const message=text('','muted');
-    const withdraw=action('撤回投稿',async()=>{
-      if(!confirm('撤回后该题解会从班级和贡献榜移除，同一提交不能再次投稿。确认撤回？')) return;
-      withdraw.disabled=true;
-      try {
-        await api('/assignments/'+id+'/showcase/'+item.submissionId,{method:'DELETE'});
-        await render();
-      } catch(e) { message.textContent=e.message; withdraw.disabled=false; }
-    });
-    section.append(element('details',{class:'student-solution'},
-      element('summary',{},item.title+(item.mine?' · 我的投稿 · '+stateLabel[item.state]:'')),
-      text(item.explanation),codeBlock(item.code,item.language),
-      item.mine && item.state!=='DECLINED'?withdraw:null,message));
+  const sorted = [...posts].sort((a, b) => rank(a) - rank(b));
+  const stateLabel = {PENDING: '待审核', APPROVED: '已精选', DECLINED: '未采纳'};
+  const stateTone = {PENDING: 'wait', APPROVED: 'pass', DECLINED: 'fail'};
+  const wrap = element('div', {class: 'showcase-body'},
+    text('在本次作业的正式 AC 提交详情中可以自愿投稿。教师精选后，作业截止才向本班开放。', 'showcase-hint'));
+  if (!sorted.length) {
+    wrap.append(empty('暂未开放班级优秀题解。完成作业并提交 AC 后，可在提交详情页自愿投稿。'));
+    return wrap;
   }
-  return section;
+  const nav = element('div', {class: 'showcase-nav', role: 'tablist', 'aria-label': '优秀题解题目列表'});
+  const viewer = element('article', {class: 'showcase-viewer', role: 'tabpanel'});
+  let activeIndex = 0;
+
+  function selectSolution(index) {
+    activeIndex = index;
+    const item = sorted[index];
+    [...nav.children].forEach((btn, i) => btn.setAttribute('aria-selected', String(i === index)));
+    const message = text('', 'muted small');
+    const withdraw = item.mine && item.state !== 'DECLINED'
+      ? action('撤回投稿', async () => {
+          if (!confirm('撤回后该题解会从班级和贡献榜移除，同一提交不能再次投稿。确认撤回？')) return;
+          withdraw.disabled = true;
+          try {
+            await api('/assignments/' + id + '/showcase/' + item.submissionId, {method: 'DELETE'});
+            await render();
+          } catch (e) { message.textContent = e.message; withdraw.disabled = false; }
+        }, 'button plain')
+      : null;
+    const headMeta = element('div', {class: 'row'},
+      item.language ? badge(languageLabel(item.language)) : null,
+      item.mine ? badge('我的投稿 · ' + (stateLabel[item.state] || item.state), stateTone[item.state] || '') : null,
+      withdraw);
+    viewer.replaceChildren(
+      element('div', {class: 'showcase-head'},
+        element('h3', {}, item.title), headMeta),
+      element('div', {class: 'showcase-block'},
+        element('h4', {}, '解题思路'),
+        element('p', {class: 'showcase-note text'}, item.explanation || '暂无文字说明。')),
+      element('div', {class: 'showcase-block'},
+        element('h4', {}, '参考代码'),
+        codeWithCopy(codeBlock(item.code || '', item.language))),
+      message);
+  }
+
+  sorted.forEach((item, index) => {
+    const num = String(index + 1).padStart(2, '0');
+    const btn = element('button', {
+      type: 'button',
+      class: 'showcase-item',
+      role: 'tab',
+      'aria-selected': String(index === 0)
+    },
+      element('span', {class: 'showcase-index'}, num),
+      element('span', {class: 'showcase-title'}, item.title),
+      item.mine ? badge(stateLabel[item.state] || item.state, stateTone[item.state] || '') : null);
+    btn.addEventListener('click', () => selectSolution(index));
+    nav.append(btn);
+  });
+
+  selectSolution(0);
+  wrap.append(element('div', {class: 'showcase-layout'}, nav, viewer));
+  return wrap;
 }
 
 function offerSolution(submission) {
@@ -586,6 +651,7 @@ function progressTone(status) {
 
 async function renderAssignment(id, get) {
   const assignment = await get('/assignments/' + id);
+  const posts = assignment.deadline ? await get('/assignments/' + id + '/showcase') : null;
   const closed = isClosed(assignment);
   const rows = assignment.problems.map(problem => {
     const status = assignment.problemProgress?.[problem.id] || 'UNSTARTED';
@@ -594,16 +660,48 @@ async function renderAssignment(id, get) {
       difficultyBadge(problem.difficulty), badge(STATUS[status] || '状态未知', progressTone(status))
     ];
   });
+  const problemsPane = element('div', {class: 'assignment-pane', role: 'tabpanel'},
+    rows.length ? table(['题号', '题目', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。'));
+  const solutionsPane = posts ? element('div', {class: 'assignment-pane', role: 'tabpanel', hidden: true},
+    classSolutions(assignment, posts)) : null;
+
+  const tabBar = element('div', {class: 'assignment-tabs', role: 'tablist', 'aria-label': '作业内容切换'});
+  const problemsTab = element('button', {type: 'button', class: 'assignment-tab', role: 'tab', 'aria-selected': 'true'},
+    '作业题目', element('span', {class: 'tab-count'}, String(rows.length)));
+  tabBar.append(problemsTab);
+
+  let solutionsTab = null;
+  if (solutionsPane) {
+    solutionsTab = element('button', {type: 'button', class: 'assignment-tab', role: 'tab', 'aria-selected': 'false'},
+      '班级优秀题解', element('span', {class: 'tab-count'}, String(posts.length)));
+    tabBar.append(solutionsTab);
+  }
+
+  const switchTab = (target) => {
+    const showSolutions = Boolean(target === 'solutions' && solutionsPane);
+    problemsTab.setAttribute('aria-selected', String(!showSolutions));
+    problemsPane.hidden = showSolutions;
+    if (solutionsTab && solutionsPane) {
+      solutionsTab.setAttribute('aria-selected', String(showSolutions));
+      solutionsPane.hidden = !showSolutions;
+    }
+  };
+  problemsTab.addEventListener('click', () => switchTab('problems'));
+  if (solutionsTab) solutionsTab.addEventListener('click', () => switchTab('solutions'));
+
+  const tabsHead = element('div', {class: 'assignment-tabs-bar'},
+    tabBar,
+    link('查看本作业提交', route('records', {assignment: id}), 'assignment-records-link'));
+
+  const {total, completed} = assignmentProgress(assignment);
   return [
     heading(assignment.title, null, '#assignments', '返回作业'),
     panel(element('div', {class: 'row between'}, element('h2', {}, '作业进度'),
-      badge(assignmentProgress(assignment).total > 0 && assignmentProgress(assignment).completed === assignmentProgress(assignment).total ? '已完成' : closed ? '已截止' : '待完成', assignmentProgress(assignment).total > 0 && assignmentProgress(assignment).completed === assignmentProgress(assignment).total ? 'pass' : closed ? 'fail' : 'wait')),
+      badge(total > 0 && completed === total ? '已完成' : closed ? '已截止' : '待完成',
+        total > 0 && completed === total ? 'pass' : closed ? 'fail' : 'wait')),
       text(assignment.deadline ? '截止 ' + formatDate(assignment.deadline) : '无截止时间', 'muted'),
       progressLine(assignment)),
-    panel(element('div', {class: 'row between'}, element('h2', {}, '作业题目'),
-      link('查看本作业提交', route('records', {assignment: id}))),
-      rows.length ? table(['题号', '题目', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。')),
-    assignment.deadline ? classSolutions(assignment, await get('/assignments/' + id + '/showcase')) : null
+    panel(tabsHead, problemsPane, solutionsPane)
   ];
 }
 
@@ -1117,7 +1215,7 @@ async function renderRecords(params, get) {
   return [heading('提交记录', '查看历史代码、正式评测结果和诊断。'),
     panel(filtersForm('records', [
       field('状态', 'status', status, [['', '全部状态'], ...Object.entries(STATUS).slice(0, 9).map(([key, title]) => [key, key + ' · ' + title])]),
-      field('题号', 'problem', problem, null, {type: 'number', min: 1}),
+      field('题号', 'problem', problem, null, {type: 'number', min: 1, placeholder: '输入题号'}),
       field('作业', 'assignment', assignment, [['', '全部'], ...assignments.map(({id, title}) => [id, title])])
     ]), rows.length ? table(['提交编号', '题目', '提交来源', '状态', '提交时间'], rows) : empty('没有符合条件的提交。'),
     pagination(records, 'records', {status, problem, assignment}))];
@@ -1198,7 +1296,7 @@ async function render() {
   try {
     let content;
     if (name === 'home') content = await renderHome(get);
-    else if (name === 'board') content = [await leaderboard(params,get)];
+    else if (name === 'board') content = [await leaderboard(params,get,{showMine:true})];
     else if (name === 'courses') content = await renderCourses(get);
     else if (name === 'course' && id) content = await renderCourse(id, get);
     else if (name === 'chapter' && id) content = await renderChapter(id, params, get);
@@ -1215,6 +1313,7 @@ async function render() {
     else content = [heading('页面不存在', null, '#courses', '返回我的课程')];
     if (signal.aborted) return;
     workspace.replaceChildren(...content.filter(Boolean));
+    decorateStudyHeader(name);
     workspace.focus({preventScroll: true});
     window.scrollTo(0, 0);
   } catch (error) {

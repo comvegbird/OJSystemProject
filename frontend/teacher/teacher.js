@@ -27,8 +27,7 @@ async function courseView(courseId) {
         jump('#problems?chapter='+ch.id+'&point='+p.id,'关联题目','outline-link')))));
   }));
   return el('div',{className:'course-outline'},
-    titleBar(course.title),el('p',{className:'course-intro'},course.description||'按章节查看知识点与配套练习。'),
-    el('div',{className:'course-meta'},el('span',{},course.code),el('span',{},chapters.length+' 个章节')),
+    titleBar(course.title),
     sections.length?sections:panel(null,hint('课程大纲待管理员配置。')));
 }
 
@@ -89,7 +88,7 @@ async function classView(classId,section) {
   const students = await api(path);
   const add = () => modalForm('添加学生', [textField('学生用户名', 'username', '', 64)],
     data => save(path, 'POST', {username: data.get('username')}), '学生已加入班级。', '添加');
-  return el('div', {}, trail,archiveHint,tabs,group.archived ? null : actions(btn('添加学生',add,'primary'),
+  return el('div', {}, trail,archiveHint,tabs,group.archived ? null : el('div',{className:'actions member-actions'},btn('添加学生',add,'primary'),
     btn('Excel 导入', () => importStudents(path, group.name))),
     panel('班级成员', table(['编号', '姓名', '用户名', '学情','操作'], students.map(student => [
       '#' + student.id, student.displayName, student.username, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), group.archived ? '—' : moreActions(btn('移除', () => {
@@ -240,26 +239,49 @@ function moreActions(...items) {
   return menu;
 }
 
+function problemActions(problem) {
+  const menu=el('div',{className:'bank-menu',popover:'auto',role:'group','aria-label':'题目操作'},
+    btn('关联知识点',()=>relatePoints(problem)),jump('#solutions/'+problem.id,'管理题解'));
+  const toggle=el('button',{type:'button',className:'bank-toggle',popoverTargetElement:menu},'更多');
+  menu.onclick=()=>menu.hidePopover();
+  menu.onbeforetoggle=event=>{
+    if(event.newState!=='open') return;
+    const rect=toggle.getBoundingClientRect();
+    menu.style.right=Math.max(8,innerWidth-rect.right)+'px';
+    const above=innerHeight-rect.bottom<120 && rect.top>innerHeight-rect.bottom;
+    menu.style.top=above?'auto':rect.bottom+6+'px';
+    menu.style.bottom=above?innerHeight-rect.top+6+'px':'auto';
+    const close=()=>menu.hidePopover();
+    const controller=new AbortController();
+    const options={capture:true,signal:controller.signal};
+    window.addEventListener('scroll',close,options);
+    window.addEventListener('resize',close,options);
+    menu.addEventListener('beforetoggle',()=>controller.abort(),{once:true});
+  };
+  return el('div',{className:'bank-options'},toggle,menu);
+}
+
 async function problemView(params) {
   const visibility=params.get('visibility')||'';
   const difficulty=params.get('difficulty')||'';
 
   const keyword = params.get('keyword') ?? '';
   const page = Number(params.get('page')) || 1;
-  const chapter=Number(params.get('chapter')), point=Number(params.get('point'));
+  const chapter=Number(params.get('chapter')), point=Number(params.get('point')) || null;
   const data = chapter ? await api('/chapters/'+chapter+'/problems?'+query({knowledgePointId:point,page}))
     : await api('/problems?' + query({page, keyword,difficulty,visibility}));
-  const {form: filter, navigate} = listFilters('problems', data.total, [
+  const {form: filter, navigate} = listFilters('problems', null, [
     label('范围',select('visibility',[['','全部范围'],...Object.entries(visibilityNames)],visibility)),
     label('难度',select('difficulty',[['','全部难度'],...difficultyNames.map((name,i)=>[i+1,name])],difficulty)),
     label('搜索题目', input('keyword', keyword, {maxLength: 100, placeholder: '输入题目关键词'}))
   ], '搜索');
   const topic=point?(await api('/chapters/'+chapter+'/knowledge-points')).find(x=>x.id===point):null;
-  return el('div', {}, titleBar('题库', btn('新建题目', () => editProblem(), 'primary')),
-    panel(null, chapter?actions(hint((topic?.title||"知识点关联题目")+" · 共 "+data.total+" 道"),jump("#problems","全部题目")):filter, table(['编号', '题目', '可见范围', '难度', '操作'], data.items.map(problem => [
-      '#' + problem.id, problem.canManage?btn(problem.title,()=>openProblemEdit(problem),'problem-title'):problem.title, visibilityNames[problem.visibility], difficultyNames[problem.difficulty - 1],
+  return el('div', {className:'problem-bank'}, titleBar('题库', btn('新建题目', () => editProblem(), 'primary')),
+    panel(null, chapter?actions(hint(topic?.title||"本章题目"),jump("#problems","全部题目")):filter, table(['编号', '题目', '可见范围', '难度', '操作'], data.items.map(problem => [
+      '#' + problem.id, problem.canManage?btn(problem.title,()=>openProblemEdit(problem),'problem-title'):problem.title, visibilityNames[problem.visibility],
+      el('span',{className:'bank-level level-'+problem.difficulty},difficultyNames[problem.difficulty - 1]),
       problem.canManage ? actions(btn('测试用例', () => openProblemEdit(problem, true)),
-        moreActions(btn('关联知识点', () => relatePoints(problem)),jump('#solutions/'+problem.id,'管理题解'))) : '供教学选用'
+        problemActions(problem)) : '供教学选用'
     ]),'bank-list'), pager(data, page => navigate(chapter?{page,chapter,point}:{page,keyword,difficulty,visibility}))));
 }
 
@@ -375,9 +397,9 @@ function assignmentEditActions(classes, assignment) {
       () => save('/assignments/' + assignment.id + '/publish', 'POST'), '作业已发布。', '确认发布'), 'primary'));
 }
 
-async function assignmentView(id, params) {
-  const classes = await api('/classes');
+async function assignmentView(id, params, section) {
   if (!id) {
+    const classes = await api('/classes');
     const tasks=(await api('/teaching/overview')).filter(a=>a.assignmentId);
     const group = select('classId', [['','全部班级'], ...classes.map(c=>[c.id,c.name])]);
     const status = select('status', [['','全部状态'],['active','进行中'],['closed','已截止'],['draft','草稿']]);
@@ -401,42 +423,60 @@ async function assignmentView(id, params) {
       jump('#classes','我的班级','staff-secondary')),panel(null,filters,list));
   }
   const path = '/assignments/' + id;
-  const filters = {page: Number(params.get('page')) || 1, studentId: params.get('studentId'),
-    status: params.get('status'), problemId: params.get('problemId')};
-  const [assignment, stats, students, submissions, attempts, posts] = await Promise.all([
-    api(path), api(path + '/statistics'), api(path + '/students'), api(path + '/submissions?' + query(filters)),api(path+'/insights'),api(path+'/showcase')
-  ]);
-  const {form: filter, navigate} = listFilters('assignments/' + id, submissions.total, [
-    label('学生', select('studentId', [['', '全部学生'], ...students.map(s => [s.studentId, s.displayName + ' · ' + s.username])], filters.studentId ?? '')),
-    label('判定', select('status', verdicts, filters.status ?? '')),
-    label('题目', select('problemId', [['', '全部题目'], ...assignment.problems.map(p => [p.id, p.title])], filters.problemId ?? ''))
-  ]);
-  if (assignment.status==='DRAFT') return el('div',{},titleBar(assignment.title,jump('#classes/'+assignment.classId,'返回班级'),assignmentEditActions(classes,assignment)),
+  const assignment = await api(path);
+  if (assignment.status==='DRAFT') return el('div',{},titleBar(assignment.title,jump('#classes/'+assignment.classId,'返回班级'),assignmentEditActions(await api('/classes'),assignment)),
     panel('草稿作业',actions(badge(assignment.status),hint(assignment.deadline?date(assignment.deadline)+' 截止':'无截止时间')),
       el('p',{},assignment.description||''),el('ol',{},assignment.problems.map(p=>el('li',{},p.title)))));
+
+  // 兼容旧版的未完成名单和按学生筛查的链接。
+  const pending = params.get('pending')==='1';
+  const legacyResults = params.get('focus')==='results' || params.has('studentId') || params.has('status');
+  const active = section || (legacyResults ? 'submissions' : pending ? 'students' : 'topics');
+  const root = '#assignments/'+id;
+  const rosterUrl = root+'/students'+(pending?'?pending=1':'');
+  const tabs = [['topics','逐题学情',root],['showcase','班级题解投稿',root+'/showcase'],
+    ['students','学生完成情况',rosterUrl],['submissions','作业提交',root+'/submissions']];
+  const nav = el('nav',{className:'assignment-tabs','aria-label':'作业导航'},
+    tabs.map(([key,title,href])=>el('a',{href,'aria-current':key===active?'page':null},title)));
+  const page = (...content)=>el('div',{},
+    titleBar(assignment.title, jump('#classes/'+assignment.classId,'返回班级','staff-secondary'), btn('刷新数据', refreshStaff)),
+    nav,content);
+
+  if (active==='showcase') {
+    return page(assignment.deadline ? showcasePanel(id,await api(path+'/showcase')) :
+      assignmentPanel('班级题解投稿','0 份',null,el('p',{className:'empty'},'本作业未设置截止时间，不开放题解投稿。')));
+  }
+  if (active==='students') {
+    const students=await api(path+'/students');
+    const visible=students.filter(s=>!pending || s.acceptedProblems<s.totalProblems);
+    return page(assignmentPanel(pending?'未完成人员':'学生完成情况',visible.length+' 人',
+      jump(root+'/students'+(pending?'':'?pending=1'),pending?'查看全班':'只看未完成','staff-secondary'),
+      visible.length?table(['学生','通过题目','完成状态','操作'],visible.map(student=>[
+        ...studentProgress(student),
+        btn('筛查该生提交',()=>{ location.hash=root+'/submissions?'+query({studentId:student.studentId,pending:pending?'1':''}); },'assignment-view')
+      ]),'progress-roster'):el('p',{className:'empty'},pending&&students.length?'全班已完成这份作业。':'暂无学生。')));
+  }
+  if (active==='submissions') {
+    const filters = {page:Number(params.get('page'))||1,studentId:params.get('studentId'),
+      status:params.get('status'),problemId:params.get('problemId')};
+    const [students,submissions] = await Promise.all([api(path+'/students'),api(path+'/submissions?'+query(filters))]);
+    const {form,navigate} = listFilters('assignments/'+id+'/submissions', submissions.total, [
+      label('学生',select('studentId',[['','全部学生'],...students.map(s=>[s.studentId,s.displayName+' · '+s.username])],filters.studentId??'')),
+      label('判定',select('status',verdicts,filters.status??'')),
+      label('题目',select('problemId',[['','全部题目'],...assignment.problems.map(p=>[p.id,p.title])],filters.problemId??''))
+    ]);
+    form.querySelector('.result-count').remove();
+    return page(assignmentPanel('作业提交',submissions.total+' 条',
+      jump(rosterUrl,'返回名单','staff-secondary'),form,submissionTable(submissions.items,false),
+      pager(submissions,n=>navigate({...filters,page:n}))));
+  }
+  const [stats,students,attempts]=await Promise.all([api(path+'/statistics'),api(path+'/students'),api(path+'/insights')]);
   const metrics=[['整份全对',stats.acceptedStudents+'/'+stats.studentCount],
     ['尝试后无人通过',assignment.problems.filter(p=>attempts.some(a=>a.problemId===p.id)&&!attempts.some(a=>a.problemId===p.id&&a.passed)).length+' 题'],
     ['历史提交',String(stats.submissionCount)]];
-  const pendingOnly=params.get('pending')==='1';
-  const roster=panel(pendingOnly?'未完成人员':'学生完成情况',
-    jump('#assignments/'+id+(pendingOnly?'':'?pending=1'),pendingOnly?'查看全班':'只看未完成'),
-    table(['学生', '通过题目', '操作'], students.filter(s=>!pendingOnly || s.acceptedProblems<s.totalProblems).map(student => [
-      student.displayName + ' · ' + student.username, student.acceptedProblems + '/' + student.totalProblems,
-      btn('筛查该生提交', () => navigate({...filters,page:1,studentId:student.studentId,pending:pendingOnly?'1':'',focus:'results'}))
-    ]), 'progress-roster'));
-  const links=el('ol', {className:'assignment-problems'}, assignment.problems.map(problem =>
-    el('li', {}, problem.title, jump('#solutions/'+problem.id+'?assignment='+id,'管理本题题解'))));
-  return el('div', {},
-    titleBar(assignment.title, jump('#classes/'+assignment.classId,'返回班级'), btn('刷新数据', refreshStaff)),
-    panel(null, actions(taskBadge(assignment), el('p', {}, assignment.deadline?'截止 ' + date(assignment.deadline):'无截止时间')),
-      assignment.description ? el('p', {}, assignment.description) : null,
-      links.children.length>0 ? el('details',{className:'outline'},el('summary',{},'全部题目与题解 · '+links.children.length+' 题'),links) : links),
-    numbers(metrics),pendingOnly?roster:null,
-    problemInsights(assignment,students,attempts,params,next=>navigate({...filters,page:1,pending:params.get('pending'),order:params.get('order'),...next})),
-    assignment.deadline?showcasePanel(id,posts):null,
-    pendingOnly?null:roster,
-    panel('作业提交',btn('返回名单',()=>focusTeacherSection('.progress-roster')),filter, submissionTable(submissions.items, false),
-      pager(submissions, page => navigate({...filters, page}))));
+  return page(numbers(metrics),problemInsights(assignment,students,attempts,params,next=>{
+    location.hash=root+'?'+query(next);
+  }));
 }
 
 const solutionKinds = {TEACHING_COMPARISON: '教学参考', ACCEPTED_REFERENCE: '通过型参考'};
@@ -555,18 +595,32 @@ function focusTeacherSection(selector) {
   node.scrollIntoView({block:'start'});
 }
 
-startStaff(async path => {
+async function teacherRoute(path) {
   const [segments, search = ''] = path.split('?');
   const [tab = 'courses', first, second] = segments.split('/');
   const params = new URLSearchParams(search);
   if (!tab || tab==='home') return {tab:'home',view:await teachingPage('home',params)};
   if (tab==='analytics') return {tab,view:await teachingPage(tab,params)};
-  if (tab==='board') return {tab,view:await leaderboard(params)};
+  if (tab==='board') return {tab,view:await leaderboard(params,api)};
   if (tab === 'classes') return {tab, view: first?await classView(Number(first),second):await teachingPage(tab,params)};
   if (tab === 'problems') return {tab, view: await problemView(params)};
-  if (tab === 'assignments') return {tab:"classes", view: await assignmentView(Number(first), params)};
+  if (tab === 'assignments') return {tab:"classes", view: await assignmentView(Number(first), params, second)};
   if (tab === 'solutions' && Number(first)) {
     return {tab: params.has('assignment') ? 'classes' : 'problems', view: await solutionView(Number(first), params)};
   }
   return {tab: 'courses', view: await courseView(Number(first), Number(second))};
+}
+
+startStaff(async path => {
+  const result=await teacherRoute(path);
+  const section=path.split(/[/?]/)[0];
+  if (['classes','assignments','problems','analytics','board','solutions'].includes(section)) {
+    const header=result.view.querySelector('.view-heading,.rank-head');
+    if (header) {
+      header.classList.add('illustrated-heading');
+      header.querySelector('h1').after(svgNode('svg',{class:'section-art',viewBox:'0 0 260 96','aria-hidden':'true'},
+        svgNode('use',{href:'/assets/section-art.svg#'+section})));
+    }
+  }
+  return result;
 });

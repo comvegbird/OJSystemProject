@@ -1,7 +1,8 @@
 'use strict';
 
 // Both roles read the same aggregates. Render names as text, never as markup.
-async function leaderboard(params, get = api) {
+async function leaderboard(params, get = api, {showMine=false} = {}) {
+  const limit=5;
   const node = (tag, cls, ...children) => {
     const n = document.createElement(tag);
     n.className = cls;
@@ -43,18 +44,35 @@ async function leaderboard(params, get = api) {
     [...tabs.children].forEach((tab,i) => tab.setAttribute('aria-pressed',String(order[i][0] === sort)));
     // 切换榜单时复用同一份数据，排除该项为零的学生，同分时取首次出现的名次。
     const rows = list.filter(r=>r[key]>0).sort((a,b)=>b[key]-a[key]);
-    const me = rows.find(r=>r.mine);
-    results.replaceChildren(node('div','rank-note',caption+' · '+rows.length+' 人上榜'+
-      (me?'　我的排名 #'+(1+rows.findIndex(r=>r[key]===me[key])):'')));
+    results.replaceChildren();
+    results.setAttribute('aria-label',caption);
     if (!rows.length) results.append(node('p','rank-note','本期暂无符合条件的记录。'));
+    const stage=node('div','rank-stage');
+    const rest=node('div','rank-list');
+    if (rows.length) results.append(stage);
     let place=0;
-    for (const [i,r] of rows.slice(0,50).entries()) {
+    for (const [i,r] of rows.slice(0,limit).entries()) {
       if (!i || r[key] !== rows[i-1][key]) place=i+1;
+      if (i<3) {
+        const [name,code]=r.nickname.split(' · ');
+        const medal=node('b','rank-medal',String(place));
+        medal.setAttribute('aria-hidden','true');
+        const entry=node('div','rank-winner place-'+place+(r.mine?' mine':''),
+          medal,node('strong','winner-name',name+(r.mine?'（我）':'')),code?node('small','winner-code',code):'',
+          node('div','rank-step',node('strong','',String(r[key])),node('span','',unit)));
+        entry.setAttribute('role','img');
+        entry.setAttribute('aria-label','第 '+place+' 名，'+(r.mine?'我，':'')+r.nickname+'，'+r[key]+unit);
+        stage.append(entry);
+        continue;
+      }
+      const [name,code]=r.nickname.split(' · ');
+      const label=node('span','rank-user',name+(r.mine?'（我）':''),...(code?[node('small','rank-user-code',code)]:[]));
       const meter = node('progress','');
       meter.max=rows[0][key]; meter.value=r[key]; meter.setAttribute('aria-hidden','true');
-      results.append(node('div','rank-row'+(r.mine?' mine':''),
-        node('b','','#'+place),node('span','',r.nickname+(r.mine?'（我）':'')),meter,node('strong','',r[key]+' '+unit)));
+      rest.append(node('div','rank-row'+(r.mine?' mine':''),
+        node('b','','#'+place),label,meter,node('strong','',r[key]+' '+unit)));
     }
+    if (rest.childElementCount) results.append(rest);
   }
   for (const item of order) {
     const button = node('button','',item[1]);
@@ -64,5 +82,5 @@ async function leaderboard(params, get = api) {
   }
   show(order.find(r=>r[0]===sort) || order[0]);
   return node('div','rank-page',node('div','rank-head',node('h1','','风云榜'),filters),tabs,results,
-    node('details','rank-note',node('summary','','排名规则'),node('p','','按北京时间统计，展示前 50 人，同分并列。全校仅计公开题，课程与班级统计相应作业及关联公开题的自主练习。题解按审核时间计入，撤回后移除。')));
+    node('details','rank-note',node('summary','','排名规则'),node('p','','按北京时间统计，展示前 '+limit+' 人，同分并列。全校仅计公开题，课程与班级统计相应作业及关联公开题的自主练习。题解按审核时间计入，撤回后移除。')));
 }

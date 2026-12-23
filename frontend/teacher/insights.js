@@ -32,7 +32,7 @@ function taskList(tasks,groups,showClass=false) {
         hint([showClass?a.className:null,a.total+' 题',a.deadline?date(a.deadline)+' 截止':'无截止时间'].filter(Boolean).join(' · '))),
       taskBadge(a),draft?hint('尚未发布'):distribution(a.completed,a.attempted,a.students),
       actions(jump(url,draft?'查看草稿':'查看学情','main-link'),
-        !draft&&a.students>a.completed?jump(url+'?pending=1','未完成名单','main-link pending-link'):null,
+        !draft&&a.students>a.completed?jump(url+'/students?pending=1','未完成名单','main-link pending-link'):null,
         groups.some(g=>!g.archived && g.courseId===a.courseId) ? btn('复用',()=>operateDialog(async()=>editAssignment(groups.filter(g=>g.courseId===a.courseId),null,await api('/assignments/'+a.assignmentId)))) : null));
   }));
 }
@@ -64,24 +64,7 @@ async function teachingPage(tab,params) {
         el('summary',{},'已归档（'+archived.length+'）'),grid(archived)) : null);
   }
   if(tab==='analytics') return analyticsDashboard(groups,courses,published,params);
-  const current=published.filter(a=>!closedTask(a));
-  const late=published.filter(closedTask);
-  const missing=totalOf(late,'students')-totalOf(late,'attempted');
-  const partial=totalOf(current,'attempted')-totalOf(current,'completed');
-  const drafts=tasks.length-published.length;
-  const priority=a=>a.status==='DRAFT'?2:closedTask(a)&&a.attempted<a.students?0:!closedTask(a)?1:3;
-  const ordered=[...tasks].sort((a,b)=>priority(a)-priority(b));
-  return el('div',{},titleBar('教学首页',
-      activeGroups.length?btn('布置作业',()=>editAssignment(activeGroups),'primary'):create),
-    el('section',{className:'teaching-focus'},
-      el('div',{},el('h2',{},missing?'已截止 · '+missing+' 人次未交':current.length?'进行中 · '+current.length+' 份作业':'教学概览'),
-        el('p',{},activeGroups.length+' 个班级　'+current.length+' 份进行中'+(drafts?'　'+drafts+' 份草稿':''))),
-      el('div',{},el('strong',{},partial+' 人次'),el('div',{},'进行中作业已交未全对'))),
-    panel(null,el('header',{className:'progress-heading'},
-      el('h2',{},'作业进度'),
-      el('a',{href:'#assignments',className:'staff-secondary'},'全部作业',
-        el('span',{className:'assignment-count'},ordered.length),el('span',{'aria-hidden':'true'},'→'))),
-      taskList(ordered.slice(0,6),groups,true)));
+  return teacherHome(activeGroups,published,create);
 }
 
 const chartPalette = ['var(--chart-1)','var(--chart-2)','var(--chart-3)','var(--chart-4)','var(--chart-5)','var(--chart-6)',
@@ -95,7 +78,7 @@ function classColor(index) {
   return 'hsl('+((index*137.508)%360).toFixed(1)+' 55% var(--chart-l))';
 }
 function errorColor(index) {
-  return 'hsl('+((18+index*68)%360).toFixed(1)+' 58% var(--chart-l))';
+  return 'var(--verdict-'+errorNames[index][0]+')';
 }
 
 function chartLegend(items) {
@@ -330,11 +313,7 @@ async function analyticsDashboard(groups,courses,published,params) {
     {label:'AC 次数',values:trend.map(r=>Number(r.accepted))}],' 次',(selected||'当前范围')+' 的每日提交与 AC 趋势');
   return el('div',{className:'analytics-dashboard'},
     titleBar('学情分析',label('统计范围',selection)),
-    el('section',{className:'analytics-context'},el('div',{},hint('当前分析作业'),el('h2',{},selected||'暂无已发布作业')),
-      el('div',{className:'analytics-summary'},el('span',{},filtered.length+' 个教学班次'),el('span',{},questionGroups(data.questions||[]).length+' 道题目'),
-        el('span',{},totalOf(trend,'submissions')+' 次提交')),el('div',{className:'actions'},picker)),
-    el('details',{className:'rules'},el('summary',{},'统计口径'),
-      el('p',{},'按当前班级名单统计截止前正式提交，不含补练。最终通过率按每题至少一次 AC 的学生数计算；用时与内存按每次 AC 提交给出分布，浅色带为最快到最慢区间、折线为平均值、圆点为单次提交；趋势按提交日期聚合。')),
+    el('section',{className:'analytics-context'},el('h2',{},selected||'暂无已发布作业'),picker),
     loadError?el('p',{className:'error',role:'alert'},'详细图表加载失败：'+loadError):null,
     panel('各班提交状态',classCompletionChart(visible,filtered)),
     el('section',{className:'panel'},el('div',{className:'panel-head'},el('h2',{},'当前作业 · 题目最终正确率')),
@@ -345,8 +324,7 @@ async function analyticsDashboard(groups,courses,published,params) {
       panel('各题内存分布',hint('单位：KB，不同颜色代表不同班级。浅色带为最小到最大占用，折线为平均值，圆点为每一次 AC 提交。'),
         distributionChart(data.questions||[],data.samples||[],'kb',' KB','各题内存分布'))),
     panel('提交趋势',hint('每日正式提交次数与其中 AC 次数。'),trendChart),
-    panel('当前作业 · 判题错误分布',hint('柱高表示错误提交总数，颜色区分判题类型；多班级按题分组。'),errorChart(data.questions||[])),
-    panel('历次作业',taskList(available,groups,true)));
+    panel('当前作业 · 判题错误分布',hint('柱高表示错误提交总数，颜色区分判题类型；多班级按题分组。'),errorChart(data.questions||[])));
 }
 
 function progressTrend(tasks) {
@@ -397,7 +375,10 @@ function reviewAdvice(id,pid) {
     } catch(e) { output.replaceChildren(el('p',{className:'error'},e.message)); }
     finally { generate.disabled=false; }
   });
-  return el('div',{className:'ai-review'},generate,el('details',{className:'rules'},el('summary',{},'不发送学生代码 · 数据范围'),el('p',{},'仅发送标题、题面节选和汇总判定。生成内容不代表实际解法分布。')),output);
+  generate.className='primary';
+  return el('div',{className:'ai-review'},
+    el('div',{className:'review-actions'},jump('#solutions/'+pid+'?assignment='+id,'管理本题题解','staff-secondary'),generate),
+    output);
 }
 
 function problemInsights(assignment,students,attempts,params,navigate) {
@@ -408,56 +389,107 @@ function problemInsights(assignment,students,attempts,params,navigate) {
     const group=byProblem.get(r.problemId);
     if(group) group.set(r.studentId,Boolean(group.get(r.studentId)||r.passed));
   }
-  const blocked=p=>[...byProblem.get(p.id).values()].filter(v=>!v).length;
-  const original=params.get('order')==='original';
-  const sorted=[...assignment.problems];
-  if(!original) sorted.sort((a,b)=>blocked(b)-blocked(a));
-  const rows=sorted.map(p=>{
+  const selectedId=Number(params.get('problemId'));
+  const selected=assignment.problems.find(p=>p.id===selectedId) ?? assignment.problems[0];
+  const rows=assignment.problems.map(p=>{
     const data=attempts.filter(r=>r.problemId===p.id);
     const passed=data.filter(r=>r.passed);
     const attempted=new Set(data.map(r=>r.studentId)).size;
     const ac=new Set(passed.map(r=>r.studentId)).size;
     const focus=btn(p.title,()=>navigate({problemId:p.id,focus:'topic'}));
-    if(Number(params.get('problemId')||sorted[0]?.id)===p.id) {
+    if(selected===p) {
       focus.setAttribute('aria-pressed','true');
-      const best=(key,ref,unit,language)=>{
+      const best=(label,key,ref,unit,language)=>{
         const valid=passed.filter(r=>r.language===language && r[key]!=null && r[ref]);
-        if(!valid.length) return '—';
+        if(!valid.length) return el('div',{className:'best-result'},hint(label),'—');
         const min=Math.min(...valid.map(r=>r[key]));
-        return actions(...valid.filter(r=>r[key]===min).map(r=>btn(names.get(r.studentId)+' · '+min+unit,()=>showSubmission(r[ref]))));
+        const winners=valid.filter(r=>r[key]===min);
+        const links=winners.map(r=>{
+          const student=btn(names.get(r.studentId),()=>showSubmission(r[ref]),'best-student');
+          student.setAttribute('aria-label',names.get(r.studentId)+' · '+min+unit);
+          return student;
+        });
+        return el('div',{className:'best-result'},hint(label),
+          el('strong',{},min,el('span',{},unit)),
+          links.length===1?links[0]:el('details',{className:'tied-students'},
+            el('summary',{},links.length+' 人并列'),el('div',{},links)));
       };
       const labels=['答案错误 WA','超时 TLE','超内存 MLE','运行错误 RE','编译错误 CE'];
       const errors=['wa','tle','mle','reCount','ce'].map((k,i)=>[labels[i],totalOf(data,k)])
         .filter(([,n])=>n).sort((a,b)=>b[1]-a[1]);
       details.replaceChildren(el('h3',{},p.title),attempted?numbers([['尝试者通过率',percent(ac,attempted)],
         ['首次通过率',percent(totalOf(data,'firstPass'),attempted)],['平均尝试次数',attempted?(totalOf(data,'tries')/attempted).toFixed(1):'—']]):hint('尚无人尝试'),
-        ...errors.map(([label,n])=>el('div',{className:'err-bar'},label,
-          el('progress',{value:n,max:errors[0][1],'aria-label':label}),n+' 次')),
-        passed.length?table(['语言','用时最短','内存最少'],[...new Set(passed.map(r=>r.language))].map(lang=>[
-          languageLabel(lang),best('ms','timeId',' ms',lang),best('kb','memoryId',' KB',lang)])):attempted?hint('暂无正式通过提交'):null,
-        jump('#solutions/'+p.id+'?assignment='+assignment.id,'管理本题题解 →'),reviewAdvice(assignment.id,p.id));
+        errors.length?el('section',{className:'error-breakdown'},el('h4',{},'错误分布'),
+          errors.map(([label,n])=>el('div',{className:'err-bar'},label,
+          el('progress',{value:n,max:errors[0][1],'aria-label':label}),n+' 次'))):null,
+        passed.length?el('section',{className:'best-section'},
+          el('div',{className:'best-heading'},el('h4',{},'最优提交'),hint('点击姓名查看代码')),
+          [...new Set(passed.map(r=>r.language))].map(lang=>
+            el('section',{className:'best-language'},
+              el('h5',{},languageLabel(lang)),
+              best('用时最短','ms','timeId',' ms',lang),
+              best('内存最少','kb','memoryId',' KB',lang)))):attempted?hint('暂无正式通过提交'):null,
+        reviewAdvice(assignment.id,p.id));
     }
     return [focus,distribution(ac,attempted,students.length,['通过','未通过','未尝试']),percent(ac,students.length)];
   });
-  const matrix=el('details',{className:'matrix'},el('summary',{},'学生答题热力图'),hint('原题序　✓ 通过　× 尝试未通过　— 未尝试'),
-    el('div',{className:'heat-scroll',tabIndex:0},el('table',{},
-      el('thead',{},el('tr',{},el('th',{},'学生'),assignment.problems.map((p,i)=>el('th',{title:p.title},i+1)))),
-      el('tbody',{},students.map(st=>el('tr',{},el('th',{},st.displayName),assignment.problems.map(p=>{
+  const matrix=el('details',{className:'matrix'},
+    el('summary',{},el('strong',{},'学生答题热力图'),
+      hint(students.length+' 名学生 · '+assignment.problems.length+' 道题'),
+      el('span',{className:'matrix-toggle'},el('span',{},'展开'),el('span',{},'收起'))),
+    el('div',{className:'matrix-legend'},
+      el('span',{},el('b',{className:'passed'},'✓'),'通过'),
+      el('span',{},el('b',{className:'blocked'},'×'),'未通过'),
+      el('span',{},el('b',{},'—'),'未尝试')),
+    el('div',{className:'heat-scroll',tabIndex:0,role:'region','aria-label':'学生答题明细'},el('table',{},
+      el('thead',{},el('tr',{},el('th',{scope:'col'},'学生'),assignment.problems.map((p,i)=>el('th',{scope:'col',title:p.title,'aria-label':(i+1)+' '+p.title},'第 '+(i+1)+' 题')))),
+      el('tbody',{},students.map(st=>el('tr',{},el('th',{scope:'row'},st.displayName),assignment.problems.map(p=>{
         const state=byProblem.get(p.id).get(st.studentId);
         const title=p.title+' · '+(state===undefined?'未尝试':state?'已通过':'尝试未通过');
         return el('td',{title,'aria-label':title,className:state===undefined?'':state?'passed':'blocked'},state===undefined?'—':state?'✓':'×');
       })))))));
-  return panel('逐题学情',actions(btn(original?'按未通过人数排序':'恢复原题序',()=>navigate({order:original?'':'original',focus:'topic'}))),
+  return panel('逐题学情',
     el('div',{className:'question-split'},table(['题目','学生分布','全班通过率'],rows,'question-list'),details),matrix);
+}
+
+function assignmentPanel(title,count,control,...content) {
+  return el('section',{className:'panel assignment-panel'},
+    el('header',{className:'assignment-heading'},
+      el('h2',{},title,el('span',{className:'assignment-count'},count)),control),
+    content);
+}
+
+function studentProgress(student) {
+  const {acceptedProblems:done,totalProblems:total}=student;
+  const complete=total>0 && done===total;
+  return [
+    el('div',{className:'student-identity'},el('strong',{},student.displayName),hint(student.username)),
+    el('div',{className:'student-progress'},
+      el('progress',{max:total||1,value:done,'aria-label':student.displayName+' 的通过题数'}),
+      el('span',{},done+' / '+total)),
+    el('span',{className:'status'+(complete?' ok':done?' wait':'')},complete?'全部通过':done?'部分通过':'尚未通过')
+  ];
 }
 
 function showcasePanel(id,posts) {
   const decide=(post,approve)=>modalForm(approve?'确认精选':'取消精选或拒绝投稿',
     [el('p',{},approve?'请检查代码、注释和解题思路是否包含个人信息。截止后本班同学可查看完整代码及思路。':'处理后本班同学无法查看此投稿，不再计入贡献榜。')],
     ()=>api('/assignments/'+id+'/showcase/'+post.submissionId+'?approve='+approve,{method:'PUT'}),'审核状态已更新。','确认');
-  return panel('班级题解投稿',posts.length?posts.map(p=>el('div',{className:'review-method'},
-    el('b',{},p.title+' · '+p.author),el('p',{},p.explanation),actions(btn('查看代码',()=>showSubmission(p.submissionId)),
-      p.state==='PENDING'?btn('选为优秀题解',()=>decide(p,true),'primary'):hint(p.state==='APPROVED'?'已精选':'未采纳'),
-      p.state!=='DECLINED'?btn(p.state==='APPROVED'?'取消精选':'不采纳',()=>decide(p,false)):null))):
-    hint('暂无授权投稿'));
+  const pending=posts.filter(post=>post.state==='PENDING').length;
+  const featured=posts.filter(post=>post.state==='APPROVED').length;
+  return assignmentPanel('班级题解投稿',posts.length+' 份',
+    posts.length?hint('待审核 '+pending+'　已精选 '+featured):null,
+    posts.length?el('div',{className:'post-list'},posts.map(post=>{
+      const approved=post.state==='APPROVED', waiting=post.state==='PENDING';
+      return el('article',{className:'post-entry'},
+        el('div',{className:'post-body'},
+          el('div',{className:'post-title'},el('h3',{},post.title),
+            el('span',{className:'status'+(approved?' ok':waiting?' wait':'')},approved?'已精选':waiting?'待审核':'未采纳')),
+          hint(post.author+' · 提交 #'+post.submissionId),
+          el('p',{},post.explanation)),
+        actions(btn('查看代码',()=>showSubmission(post.submissionId),'assignment-view'),
+          waiting?btn('选为优秀题解',()=>decide(post,true),'primary'):null,
+          post.state!=='DECLINED'?btn(approved?'取消精选':'不采纳',()=>decide(post,false)):null));
+    })):el('p',{className:'empty'},'暂无授权投稿'));
+
 }

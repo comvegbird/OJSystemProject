@@ -1,0 +1,88 @@
+.teacher-home {display:grid;gap:16px;grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+.teacher-home .panel,.teacher-home .teaching-focus {margin:0}
+.teacher-home .teaching-focus {
+  padding:24px 28px;border-color:color-mix(in srgb,var(--accent) 12%,var(--line));
+  background:linear-gradient(108deg,var(--accent-soft),var(--surface));
+}
+.teacher-home .teaching-focus::after {
+  content:"";flex:1 1 160px;height:108px;margin-block:-20px;
+  background:url(home-learning.png) center / contain no-repeat;
+}
+.teaching-focus .actions {order:1}
+.teaching-focus h1 {margin:5px 0 0;font-size:clamp(1.45rem,3vw,1.95rem);overflow-wrap:anywhere}
+.teaching-focus small {font-size:.92rem;color:var(--muted)}
+.teacher-home .primary {font-weight:650;padding-inline:18px}
+.home-metrics,.home-main,.home-bottom {display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-metrics .panel {display:flex;align-items:center;gap:16px;padding:18px 22px}
+.home-metrics .panel>span {display:grid;place-items:center;width:46px;height:46px;border-radius:14px;color:var(--tone,var(--accent));background:color-mix(in srgb,currentColor 12%,var(--surface))}
+.home-metrics .panel:nth-child(2) {--tone:var(--chart-6)}
+.home-metrics .panel:nth-child(3) {--tone:var(--chart-2)}
+.home-metrics .panel:nth-child(4) {--tone:var(--chart-3)}
+.home-metrics small {font-size:.9rem}
+.home-metrics strong {display:block;font-size:1.7rem;line-height:1.25;margin-top:3px}
+.home-main {grid-template-columns:minmax(0,1.95fr) minmax(300px,1fr)}
+.home-main>.panel {display:flex;flex-direction:column}
+.home-trend header,.home-observation {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.home-trend header h2,.home-trend .chart-legend {margin:0}
+.home-trend {--pass:#3981eb;--miss:#f1b458;--other:#94a8bf}
+.home-trend header small {color:var(--accent-soft-ink);background:var(--accent-soft);font-weight:600;padding:4px 10px;border-radius:8px}
+.week-chart {display:grid;grid-template-columns:38% 1fr;align-items:center;flex:1;margin-top:12px}
+.week-summary {display:grid;justify-items:center;gap:16px;padding-right:16px}
+.week-ring {display:grid;align-content:center;justify-items:center;position:relative;isolation:isolate;width:min(154px,90%);aspect-ratio:1;border-radius:50%;background:var(--inset-bg)}
+.week-ring::before {content:'';position:absolute;inset:12%;background:var(--surface);border-radius:50%;z-index:-1}
+.week-ring strong {font-size:1.95rem;line-height:1.25}
+.week-days {border-left:1px solid var(--line);padding-left:clamp(12px,2vw,28px)}
+.week-day {display:grid;grid-template-columns:3.25rem minmax(0,1fr) repeat(2,2.6rem);align-items:center;gap:8px;text-align:right;font-size:.9rem;min-height:30px}
+.week-day:first-child {font-size:.82rem;color:var(--muted)}
+.week-day span:first-child {text-align:left}
+.week-day.quiet {color:var(--muted)}
+.week-day.quiet b {font-weight:400}
+.week-track {height:10px;display:flex;background:var(--inset-bg);border-radius:5px;overflow:hidden}
+.week-track i:last-child {border-radius:0 5px 5px 0}
+.home-todos {display:grid;flex:1;gap:10px;grid-template-rows:repeat(3,1fr)}
+.home-todos .todo-item {display:grid;grid-template-columns:auto 1fr auto 8px;align-items:center;gap:10px;text-align:left;border:0;padding:14px;background:var(--bg-subtle);font-size:.94rem}
+.todo-item svg,.todo-item strong {color:var(--accent)}
+.todo-item svg {width:19px}
+.home-todos .todo-item:disabled {opacity:1;color:var(--muted)}
+.todo-item:disabled :is(svg,strong) {color:inherit}
+.home-todos .todo-item:hover:enabled {background:var(--accent-soft)}
+.home-observation {border-radius:var(--radius);border:1px solid color-mix(in srgb,var(--chart-6) 22%,var(--line));padding:20px 24px;background:linear-gradient(110deg,color-mix(in srgb,var(--chart-6) 8%,var(--surface)),var(--surface))}
+.home-observation>div:first-child {flex:1 1 420px;min-width:0;overflow-wrap:anywhere}
+.home-observation h2 {display:flex;align-items:center;gap:8px;margin:0;color:var(--chart-6)}
+.home-observation p {margin:8px 0 0;line-height:1.7}
+.home-observation small:empty {display:none}
+.home-bottom {grid-template-columns:repeat(2,minmax(0,1fr))}
+.home-bottom h2 {margin-bottom:4px}
+.home-bottom .panel>small {display:block;margin-bottom:12px}
+.activity-link,.error-link {display:grid;align-items:center;gap:8px 14px;color:var(--ink);text-decoration:none;overflow-wrap:anywhere;padding:9px 0}
+.activity-link {grid-template-columns:minmax(0,1fr) auto 58px}
+.activity-link strong {text-align:right;color:var(--accent)}
+.activity-link progress {grid-column:1/-1;width:100%;height:10px;accent-color:var(--accent)}
+.error-link {grid-template-columns:26px 1fr auto}
+.error-link b {border-radius:7px;text-align:center;color:var(--accent);background:var(--accent-soft);font-size:.88rem;line-height:26px}
+.error-link:first-of-type b {color:var(--warning);background:var(--warning-soft)}
+.home-bottom a:hover span {color:var(--accent);text-decoration:underline}
+@media(max-width:940px){
+  .teacher-home .teaching-focus::after {height:82px;flex-basis:112px}
+  .home-metrics .panel {padding:14px;gap:10px}
+  .home-metrics .panel>span {width:34px;height:34px;border-radius:10px}
+  .home-main,.home-bottom {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+  .teacher-home .teaching-focus::after {display:none}
+  .home-metrics {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .teacher-home .teaching-focus,.home-observation {padding:16px}
+  .home-metrics strong {font-size:1.25rem}
+  .home-metrics .panel {padding:12px;gap:8px}
+  .home-metrics small {font-size:.8rem}
+  .home-trend header h2 {font-size:1rem}
+  .week-chart {grid-template-columns:1fr;gap:12px}
+  .week-summary {display:flex;justify-content:center;padding:0;gap:22px}
+  .week-ring {width:114px;flex:none}
+  .week-ring strong {font-size:1.5rem}
+  .week-summary .chart-legend {flex-direction:column;align-items:flex-start;gap:10px}
+  .week-days {border:0;padding:0}
+  .week-day {gap:4px}
+  .home-todos .todo-item {padding:12px}
+}
+@media(max-width:360px){.home-metrics .panel>span {display:none}}

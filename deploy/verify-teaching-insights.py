@@ -99,6 +99,7 @@ def browser_smoke(base, output, exercise=False):
         t.set_default_timeout(5000)
         snapshot(t, '.teaching-focus', 'teaching-home')
         if exercise:
+            link(t, '全部作业')
             t.locator('.task-row a[href$="?pending=1"]').first.click()
             expect(t.get_by_role('heading',name='未完成人员')).to_be_visible()
             expect(t.locator('.progress-roster tbody tr').first).to_be_visible()
@@ -174,7 +175,7 @@ def browser_smoke(base, output, exercise=False):
             s.locator('.student-solution input[type=checkbox]').check()
             path = '/assignments/1/showcase/'+sid
             workspace.expect_write(s,s.get_by_role('button',name='投稿给任课教师'),'POST',path)
-            t.goto('/ui/teacher/#assignments/1')
+            t.goto('/ui/teacher/#assignments/1/showcase')
             t.get_by_role('button',name='选为优秀题解').first.click()
             workspace.submit_dialog(t,'确认','PUT',path)
             s.goto('/ui/#assignment/1')

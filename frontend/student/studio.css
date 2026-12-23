@@ -3,8 +3,8 @@
 :root[data-theme=dark] { --lift: 0 5px 20px #04071424; }
 body { font-variant-numeric: tabular-nums; }
 .topbar { background: var(--surface); }
-.topbar-inner { gap: 15px; overflow-y: auto; flex-wrap: nowrap; }
-.brand { margin-bottom: 12px; }
+.topbar-inner { gap: 8px; overflow-y: auto; flex-wrap: nowrap; }
+.brand { margin-bottom: 16px; }
 .brand-mark { box-shadow: 0 4px 14px #1253C633; }
 .button.primary:hover { box-shadow: 0 4px 14px #1253C635; }
 .panel, .dashboard-section, .dashboard-metric { box-shadow: var(--lift); }
@@ -13,7 +13,8 @@ body { font-variant-numeric: tabular-nums; }
   font: inherit; font-size: 13px; color: var(--muted); background: transparent;
   border: 1px solid var(--line); border-radius: 9px; min-height: 36px; margin: 0;
 }
-#quick-open { margin-top: 12px; background: var(--bg-subtle); }
+#quick-open { margin-top: auto; background: var(--bg-subtle); }
+.identity { margin-top: 6px; }
 #fold-nav { border: 0; }
 #fold-nav::before { content: '«'; font: 20px/1 var(--font-mono); }
 #quick-open:hover, #fold-nav:hover, .theme-toggle:hover { color: var(--accent); background: var(--accent-soft); }
@@ -126,7 +127,7 @@ kbd { font: 11px var(--font-mono); padding: 2px 5px; border-radius: 5px; border:
     justify-content: center; gap: 0; font-size: 0; padding: 0;
   }
   .compact #fold-nav::before { content: '»'; }
-  .compact #quick-open::before { content: 'Ctrl K'; font-size: 12px; }
+  .compact #quick-open::before { content: '⌕'; font-size: 19px; }
   .compact .theme-toggle::before { content: '☾'; font-size: 21px; }
   [data-theme=dark] .compact .theme-toggle::before { content: '☼'; }
   .compact .identity { padding-inline: 0; justify-content: center; }

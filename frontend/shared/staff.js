@@ -77,7 +77,7 @@ function listFilters(path, total, fields, submitText = '筛选') {
   const navigate = filters => {
     if (staffRole==='TEACHER' && path.startsWith('assignments/')) {
       const current=new URLSearchParams(location.hash.split('?')[1]);
-      filters={pending:current.get('pending'),order:current.get('order'),focus:'results',...filters};
+      filters={pending:current.get('pending'),focus:'results',...filters};
     }
     const params = query(filters).toString();
     const target=path + (params ? '?' + params : '');
@@ -92,7 +92,7 @@ function listFilters(path, total, fields, submitText = '筛选') {
         for (const control of form.querySelectorAll('input, select')) control.value = '';
         navigate({});
       })),
-    el('span', {className: 'result-count'}, '共 ' + total + ' 条'));
+    total === null ? null : el('span', {className: 'result-count'}, '共 ' + total + ' 条'));
   form.onsubmit = event => {
     event.preventDefault();
     navigate(Object.fromEntries(new FormData(form)));
@@ -216,7 +216,8 @@ async function refreshStaff() {
     staffView.replaceChildren(view);
     if(staffRole==='TEACHER' && path.startsWith('assignments/')) {
       const focus=new URLSearchParams(path.split('?')[1]).get('focus');
-      if(focus==='results'||focus==='topic') focusTeacherSection(focus==='results'?'.filters':'.insight-focus');
+      if(focus==='topic' && matchMedia('(max-width:1000px)').matches) focusTeacherSection('.insight-focus');
+      else window.scrollTo(0,0);
     }
     staffNav.querySelectorAll('a').forEach(link => {
       if (link.hash === '#' + tab) link.setAttribute('aria-current', 'page');

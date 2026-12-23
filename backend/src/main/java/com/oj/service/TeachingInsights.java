@@ -18,6 +18,58 @@ public class TeachingInsights {
         this.teaching = teaching;
     }
 
+    // The dashboard uses seven Beijing calendar days. Submission timestamps are stored in UTC.
+    private static final String RECENT = """
+        WITH recent AS (
+          SELECT g.id classId,s.assignment_id aid,s.user_id uid,s.problem_id pid,s.status,
+                 DATE(s.created_at + INTERVAL 8 HOUR) submittedDay
+          FROM class_group g JOIN assignment a ON a.class_id=g.id AND a.status<>'DRAFT'
+          JOIN submission s ON s.assignment_id=a.id AND s.is_practice=0
+          JOIN assignment_problem ap ON ap.assignment_id=a.id AND ap.problem_id=s.problem_id
+          JOIN class_student cs ON cs.class_id=g.id AND cs.student_id=s.user_id
+          WHERE g.teacher_id=:teacher AND g.archived=0
+            AND s.created_at>=:start AND s.created_at<=UTC_TIMESTAMP(3)
+            AND (a.deadline IS NULL OR s.created_at<a.deadline)
+        )
+        """;
+
+    public Map<String,Object> dashboard(long teacher) {
+        var today=java.time.LocalDate.now(java.time.ZoneId.of("Asia/Shanghai"));
+        var params=Map.of("teacher",teacher,"start",today.minusDays(6).atStartOfDay().minusHours(8));
+        var daily=db.sql(RECENT+"""
+            SELECT DATE_FORMAT(submittedDay,'%Y-%m-%d') dayKey, COUNT(*) attempts,
+              SUM(status='AC') accepted, SUM(status IN ('AC','WA','TLE','MLE','RE','CE')) judged
+            FROM recent GROUP BY submittedDay ORDER BY submittedDay
+            """).params(params).query().listOfRows();
+        var activity=db.sql(RECENT+"""
+            SELECT g.id classId,COUNT(DISTINCT cs.student_id) students,COUNT(DISTINCT r.uid) active
+            FROM class_group g LEFT JOIN class_student cs ON cs.class_id=g.id
+            LEFT JOIN recent r ON r.classId=g.id AND r.uid=cs.student_id
+            WHERE g.teacher_id=:teacher AND g.archived=0 GROUP BY g.id ORDER BY g.id
+            """).params(params).query().listOfRows();
+        var errors=db.sql(RECENT+"""
+            SELECT r.pid problemId,p.title,COUNT(*) mistakes,COUNT(DISTINCT r.uid) affected,
+              SUM(r.status='WA') wa,SUM(r.status='TLE') tle,SUM(r.status='MLE') mle,
+              SUM(r.status='RE') runtimeErrors,SUM(r.status='CE') ce,MAX(r.aid) assignmentId
+            FROM recent r JOIN problem p ON p.id=r.pid
+            WHERE r.status IN ('WA','TLE','MLE','RE','CE')
+            GROUP BY r.pid,p.title ORDER BY mistakes DESC,affected DESC,r.pid LIMIT 5
+            """).params(params).query().listOfRows();
+        var pending=db.sql("""
+            SELECT a.id assignmentId,COUNT(*) waiting FROM class_group g JOIN assignment a ON a.class_id=g.id
+            JOIN submission s ON s.assignment_id=a.id JOIN class_showcase x ON x.submission_id=s.id
+            JOIN class_student cs ON cs.class_id=g.id AND cs.student_id=s.user_id
+            WHERE g.teacher_id=:teacher AND g.archived=0 AND a.status<>'DRAFT' AND x.state='PENDING'
+            GROUP BY a.id ORDER BY a.id DESC
+            """).param("teacher",teacher).query().listOfRows();
+        var students=db.sql("""
+            SELECT COUNT(DISTINCT cs.student_id) FROM class_group g JOIN class_student cs ON cs.class_id=g.id
+            WHERE g.teacher_id=:teacher AND g.archived=0
+            """).param("teacher",teacher).query(Long.class).single();
+        return Map.of("today",today.toString(),"daily",daily,"activity",activity,"errors",errors,
+                      "pending",pending,"students",students);
+    }
+
     // Same roster and deadline semantics as TeachingMapper.countAcceptedStudents.
     public List<Map<String,Object>> overview(long teacher) {
         // 先按学生统计每份作业通过的不同题数，再与作业总题数比较。重复 AC 不能抵掉未通过的题。

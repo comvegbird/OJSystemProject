@@ -166,3 +166,92 @@ tbody tr:hover { background: var(--row-hover); }
   .workspace-nav a { padding-block: .55rem; font-size: .89rem; }
   .identity { max-width: 59%; }
 }
+
+/* Unified custom dropdown picker across student, teacher, and admin portals. */
+@supports (appearance: base-select) {
+  select,
+  select::picker(select) {
+    appearance: base-select;
+  }
+  select {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  select:hover {
+    border-color: var(--accent);
+  }
+  select::picker-icon {
+    content: "";
+    width: 14px;
+    height: 14px;
+    flex: none;
+    margin-left: auto;
+    background: currentColor;
+    opacity: .65;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.85' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") center / contain no-repeat;
+    transition: transform var(--fast) var(--ease), opacity var(--fast) var(--ease);
+  }
+  select:open::picker-icon {
+    transform: rotate(180deg);
+    opacity: 1;
+  }
+  select::picker(select) {
+    margin-block: 6px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: 0 12px 32px rgba(20, 46, 69, .14), 0 2px 6px rgba(20, 46, 69, .06);
+    min-width: anchor-size(width);
+    max-height: 300px;
+    overflow-y: auto;
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 1.45;
+  }
+  :root[data-theme="dark"] select::picker(select) {
+    border-color: var(--control-border);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .55), 0 2px 8px rgba(0, 0, 0, .3);
+  }
+  select option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--ink);
+    font-weight: 450;
+    cursor: pointer;
+    transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+  }
+  select option + option {
+    margin-top: 2px;
+  }
+  select option:hover {
+    background: var(--row-hover);
+    color: var(--accent);
+  }
+  select option:focus-visible {
+    outline: none;
+    background: var(--row-hover);
+    color: var(--accent);
+  }
+  select option:checked {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  select option::checkmark {
+    order: 1;
+    margin-left: auto;
+    color: var(--accent);
+    font-size: 13px;
+    font-weight: 700;
+  }
+}

@@ -227,7 +227,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const nav = byId('navigation');
   const entries = [...nav.querySelectorAll('a')];
   for (const item of entries) item.title = item.textContent;
-  quick.title = '快速前往 (Ctrl + K)';
+  quick.title = '快速前往';
   byId('theme-toggle').title = '切换明暗主题';
   const dialog = element('dialog', {class: 'jump', 'aria-label': '快速前往'});
   const search = element('input', {type: 'search', placeholder: '搜索页面或输入题目关键词', 'aria-label': '快速前往'});
@@ -253,10 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   document.addEventListener('keydown', e => {
     if (nav.hidden || e.isComposing) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (dialog.open) dialog.close(); else quick.click();
-    } else if (e.key === '/' && !dialog.open && !e.ctrlKey && !e.metaKey &&
+    if (e.key === '/' && !dialog.open && !e.ctrlKey && !e.metaKey &&
         !e.target.closest('input,textarea,select,[contenteditable]')) {
       const field = workspace.querySelector('.bank input[name=keyword]');
       if (field) { e.preventDefault(); field.select(); }
