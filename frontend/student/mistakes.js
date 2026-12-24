@@ -418,17 +418,16 @@ function mistakeQuiz(status, points) {
         const idx = opt.dataset.option;
         if (idx === '0') {
           opt.classList.add('option-correct');
-          opt.append(element('span', {class: 'option-tag correct'}, correct ? '✓ 你的选择' : '✓ 正确答案'));
+          opt.append(element('span', {class: 'option-tag correct'}, correct ? '✓' : '✓ 正确'));
         } else if (idx === chosen) {
           opt.classList.add('option-wrong');
-          opt.append(element('span', {class: 'option-tag wrong'}, '× 你的选择'));
+          opt.append(element('span', {class: 'option-tag wrong'}, '×'));
         }
       });
-      const feedback = element('div', {class: 'quiz-feedback ' + (correct ? 'correct' : 'wrong')},
-        element('div', {class: 'quiz-feedback-head'},
-          element('span', {class: 'quiz-feedback-badge'}, correct ? '✓ 回答正确' : '× 回答错误'),
-          correct ? null : element('span', {class: 'quiz-feedback-answer'}, '正确答案：' + questions[i][1])),
-        element('p', {class: 'quiz-feedback-text'}, '解析：' + questions[i][4]));
+      const feedback = element('p', {class: 'quiz-feedback ' + (correct ? 'correct' : 'wrong')},
+        element('strong', {class: 'quiz-feedback-badge'}, correct ? '✓ 答对了' : '× 答错了'),
+        correct ? null : element('span', {class: 'quiz-feedback-answer'}, '正确答案「' + questions[i][1] + '」· '),
+        element('span', {class: 'quiz-feedback-text'}, questions[i][4]));
       item.append(feedback);
     });
     const passed = score === questions.length;
