@@ -240,43 +240,13 @@ function splitGrip() {
 
 document.addEventListener('DOMContentLoaded', () => {
   const fold = byId('fold-nav');
-  const quick = byId('quick-open');
   const nav = byId('navigation');
   const entries = [...nav.querySelectorAll('a')];
   for (const item of entries) item.title = item.textContent;
-  quick.title = '快速前往';
   byId('theme-toggle').title = '切换明暗主题';
-  const dialog = element('dialog', {class: 'jump', 'aria-label': '快速前往'});
-  const search = element('input', {type: 'search', placeholder: '搜索页面或输入题目关键词', 'aria-label': '快速前往'});
-  const list = element('div', {});
-  dialog.append(search, list);
-  document.body.append(dialog);
-  function update() {
-    const term = search.value.trim();
-    const items = entries.filter(a => a.textContent.includes(term)).map(a => link(a.textContent, a.hash));
-    if (term) items.push(link('搜索题库 · ' + term, route('problems', {keyword: term})));
-    list.replaceChildren(...items);
-  }
-  search.oninput = update;
-  search.onkeydown = e => {
-    if (e.key === 'Enter' && !e.isComposing) list.firstElementChild?.click();
-  };
-  dialog.onclick = e => { if (e.target === dialog || e.target.closest('a')) dialog.close(); };
-  quick.onclick = () => {
-    search.value = '';
-    update();
-    dialog.showModal();
-    search.focus();
-  };
   document.addEventListener('keydown', e => {
     if (nav.hidden || e.isComposing) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-      e.preventDefault();
-      if (dialog.open) dialog.close();
-      else quick.click();
-      return;
-    }
-    if (e.key === '/' && !dialog.open && !e.ctrlKey && !e.metaKey &&
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey &&
         !e.target.closest('input,textarea,select,[contenteditable]')) {
       const field = workspace.querySelector('.bank input[name=keyword]');
       if (field) { e.preventDefault(); field.select(); }
@@ -287,10 +257,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const compact = !nav.hidden && (isSolveRoute ?
       !document.body.classList.contains('expanded-solve') : document.body.classList.contains('folded'));
     document.body.classList.toggle('compact', compact);
-    fold.hidden = quick.hidden = nav.hidden;
+    fold.hidden = nav.hidden;
     fold.textContent = fold.title = compact ? '展开导航' : '收起导航';
     fold.setAttribute('aria-expanded', String(!compact));
-    if (nav.hidden) dialog.close();
   }
   fold.onclick = () => {
     const isSolveRoute = location.hash.startsWith('#problem/') || Boolean(workspace.querySelector('.workspace-grid'));
