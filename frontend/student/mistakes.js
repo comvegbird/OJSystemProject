@@ -259,6 +259,15 @@ function mistakeToolbar(values, knowledge, totals) {
   return element('div', {class: 'review-toolbar'}, states, controls);
 }
 
+// Keep knowledge-point IDs and source labels intact on the server.
+function cleanTopicTitle(title) {
+  return String(title || '').replace(/^【演示】\s*/, '');
+}
+
+function displayTopic(point) {
+  return {...point, title: cleanTopicTitle(point.title)};
+}
+
 async function renderMistakes(params, get) {
   const values = {};
   for (const key of ['state', 'verdict', 'knowledgePointId']) {
@@ -270,8 +279,6 @@ async function renderMistakes(params, get) {
     // Charts are an extra: the list must still render when the aggregate is unavailable.
     get('/me/mistakes/stats?days=' + STATS_DAYS).catch(() => null)
   ]);
-  // Keep knowledge-point IDs and source labels intact on the server.
-  const displayTopic = point => ({...point, title: point.title.replace(/^【演示】\s*/, '')});
   if (stats) stats.knowledgePoints = stats.knowledgePoints.map(displayTopic);
   const rows = data.items.map((item) => [
     [link(item.title, route('mistake/' + item.problemId)),
@@ -305,7 +312,7 @@ async function renderMistake(id, params, get, signal) {
   const back = route(path, {attempt});
   const title = heading(mistake.title, null, '#mistakes', '返回错题本');
   title.append(element('div', {class: 'row meta'}, mistakeState(mistake.state),
-    mistake.knowledgePoints.map(({title: name}) => badge(displayTopic(name))),
+    mistake.knowledgePoints.map(({title: name}) => badge(cleanTopicTitle(name))),
     link('查看题目', route('problem/' + id, {assignment: mistake.assignmentId, back}))));
   const selectedState = element('span');
   const history = table(['提交编号', '正式判题', '时间', 'AI 分析'], detail.attempts.map((item) => [
