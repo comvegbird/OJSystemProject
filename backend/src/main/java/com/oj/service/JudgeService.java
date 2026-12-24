@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -91,8 +92,9 @@ public class JudgeService {
 
         Submission submission = submissionMapper.findById(job.getSubmissionId());
         submission.setStatus("RUNNING");
-        submission.setStartedAt(LocalDateTime.now());
-        submission.setUpdatedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        submission.setStartedAt(now);
+        submission.setUpdatedAt(now);
         submissionMapper.updateState(submission);
         redisService.putStatusAfterCommit(submission.getId(), "RUNNING", job.getVersion() + 1);
         return new JudgeStartResponse(jobId, submission.getId(), token, "RUNNING", leaseSeconds);
@@ -135,8 +137,9 @@ public class JudgeService {
         submission.setMemoryKb(request.memoryKb());
         submission.setSampleResults(publicSamples(request.sampleResults(), caseVisibility));
         submission.setErrorMessage(request.errorMessage());
-        submission.setFinishedAt(LocalDateTime.now());
-        submission.setUpdatedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        submission.setFinishedAt(now);
+        submission.setUpdatedAt(now);
         submissionMapper.updateState(submission);
         redisService.putStatusAfterCommit(submission.getId(), status, job.getVersion() + 1);
         outbox.enqueueDiagnostics(submission, job.getId(), diagnosticCases(request.diagnostics(), caseVisibility),
@@ -168,7 +171,7 @@ public class JudgeService {
         Submission submission = submissionMapper.findById(job.getSubmissionId());
         submission.setStatus(status);
         if (exhausted) {
-            submission.setFinishedAt(LocalDateTime.now());
+            submission.setFinishedAt(LocalDateTime.now(ZoneOffset.UTC));
             submission.setErrorMessage("Judge retry limit reached");
             outbox.enqueueDeadLetter(job.getId(), submission.getId(), attempts);
             outbox.enqueueDiagnostics(submission, job.getId(), List.of(), errorSummary(status));

@@ -176,7 +176,7 @@ function revisitQueue(open, get) {
       const items = tail.items.slice().reverse();
       if (items.length < 3 && page > 1) items.push(...(await fetchPage(page - 1)).items.slice().reverse());
       list.replaceChildren(...items.slice(0, 3).map(item => {
-        const date = item.lastAttemptAt.slice(0, 10);
+        const date = formatDate(item.lastAttemptAt).split(/\s+/)[0];
         return element('a', {href: route('mistake/' + item.problemId)},
           element('div', {}, element('strong', {}, item.title),
             element('small', {}, '上次提交 ' + date + ' · 累计答错 ' + item.failedCount + ' 次')),
@@ -305,7 +305,7 @@ async function renderMistake(id, params, get, signal) {
   const back = route(path, {attempt});
   const title = heading(mistake.title, null, '#mistakes', '返回错题本');
   title.append(element('div', {class: 'row meta'}, mistakeState(mistake.state),
-    mistake.knowledgePoints.map(({title: name}) => badge(name)),
+    mistake.knowledgePoints.map(({title: name}) => badge(displayTopic(name))),
     link('查看题目', route('problem/' + id, {assignment: mistake.assignmentId, back}))));
   const selectedState = element('span');
   const history = table(['提交编号', '正式判题', '时间', 'AI 分析'], detail.attempts.map((item) => [
@@ -409,10 +409,20 @@ function mistakeQuiz(status, points) {
 }
 
 function mistakeCode(title, submission, diff) {
+  let block = null;
+  if (submission) {
+    if (diff) {
+      const diffEl = codeDiffBlock(diff, submission.language);
+      diffEl.dataset.rawCode = submission.code || '';
+      block = codeWithCopy(diffEl);
+    } else {
+      block = codeWithCopy(codeBlock(submission.code || '', submission.language));
+    }
+  }
   return panel(element('h2', {}, title), submission
     ? element('div', {}, element('div', {class: 'row meta'}, verdictBadge(submission.status, true),
       link('查看提交详情 #' + submission.id, route('submission/' + submission.id))),
-      diff ? codeDiffBlock(diff, submission.language) : codeWithCopy(codeBlock(submission.code || '', submission.language)))
+      block)
     : empty('此错误提交之后暂无 AC 记录。'));
 }
 

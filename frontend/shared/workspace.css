@@ -73,7 +73,7 @@
   --backdrop: #14263480;
   --font-body: "IBM Plex Sans", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", "IBM Plex Sans", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "Microsoft YaHei Mono", "PingFang SC", "Noto Sans Mono CJK SC", ui-monospace, monospace;
   --ease: cubic-bezier(.2, .7, .3, 1);
   --fast: 140ms;
 }

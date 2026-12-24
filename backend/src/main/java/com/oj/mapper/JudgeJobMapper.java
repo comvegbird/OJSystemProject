@@ -19,7 +19,7 @@ public interface JudgeJobMapper {
     JudgeJob lockById(@Param("id") Long id);
 
     @Select("""
-            SELECT * FROM judge_job WHERE status='RUNNING' AND lease_until <= NOW(3)
+            SELECT * FROM judge_job WHERE status='RUNNING' AND lease_until <= UTC_TIMESTAMP(3)
             ORDER BY lease_until, id LIMIT 20 FOR UPDATE SKIP LOCKED
             """)
     List<JudgeJob> lockExpired();
@@ -29,26 +29,26 @@ public interface JudgeJobMapper {
 
     @Update("""
             UPDATE judge_job SET status='RUNNING', execution_token=#{token}, version=version+1,
-                lease_until=DATE_ADD(NOW(3), INTERVAL #{leaseSeconds} SECOND), updated_at=NOW(3)
+                lease_until=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL #{leaseSeconds} SECOND), updated_at=UTC_TIMESTAMP(3)
             WHERE id=#{id}
             """)
     int start(@Param("id") Long id, @Param("token") String token, @Param("leaseSeconds") int leaseSeconds);
 
     @Update("""
-            UPDATE judge_job SET lease_until=DATE_ADD(NOW(3), INTERVAL #{leaseSeconds} SECOND), updated_at=NOW(3)
-            WHERE id=#{id} AND execution_token=#{token} AND status='RUNNING' AND lease_until > NOW(3)
+            UPDATE judge_job SET lease_until=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL #{leaseSeconds} SECOND), updated_at=UTC_TIMESTAMP(3)
+            WHERE id=#{id} AND execution_token=#{token} AND status='RUNNING' AND lease_until > UTC_TIMESTAMP(3)
             """)
     int heartbeat(@Param("id") Long id, @Param("token") String token, @Param("leaseSeconds") int leaseSeconds);
 
     @Update("""
-            UPDATE judge_job SET status=#{status}, version=version+1, lease_until=NULL, updated_at=NOW(3)
-            WHERE id=#{id} AND lease_until > NOW(3)
+            UPDATE judge_job SET status=#{status}, version=version+1, lease_until=NULL, updated_at=UTC_TIMESTAMP(3)
+            WHERE id=#{id} AND lease_until > UTC_TIMESTAMP(3)
             """)
     int complete(@Param("id") Long id, @Param("status") String status);
 
     @Update("""
             UPDATE judge_job SET status=#{status}, version=version+1, lease_until=NULL, execution_token=NULL,
-                retry_count=retry_count+1, updated_at=NOW(3) WHERE id=#{id}
+                retry_count=retry_count+1, updated_at=UTC_TIMESTAMP(3) WHERE id=#{id}
             """)
     int recordFailure(@Param("id") Long id, @Param("status") String status);
 }

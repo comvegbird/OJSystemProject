@@ -61,7 +61,7 @@ function table(headings, rows, extraClass = '') {
 
 function pager(data, onPage) {
   const pages = Math.max(1, Math.ceil(data.total / data.pageSize));
-  if(pages===1 && staffRole==='TEACHER') return el('span',{hidden:true});
+  if (pages === 1) return el('span', {hidden: true});
   const prev = btn('上一页', () => onPage(data.page - 1));
   const next = btn('下一页', () => onPage(data.page + 1));
   prev.disabled = data.page <= 1;
@@ -174,8 +174,11 @@ async function showSubmission(id) {
       el('p', {}, `${detail.problemTitle} · ${typeof languageLabel === 'function' ? languageLabel(detail.language) : detail.language} · ${date(detail.createdAt)}`),
       el('p', {}, [detail.timeUsedMs == null ? '' : `${detail.timeUsedMs} ms`,
         detail.memoryKb == null ? '' : `${detail.memoryKb} KB`].filter(Boolean).join(' · ')),
-      detail.errorMessage ? el('p', {}, detail.errorMessage) : el('span'),
-      el('h3', {}, '提交代码'), codeBlock(detail.code ?? '无代码', detail.language),
+      detail.errorMessage
+        ? (detail.status === 'CE' ? el('pre', {className: 'code-block'}, detail.errorMessage) : el('p', {}, detail.errorMessage))
+        : el('span'),
+      el('h3', {}, '提交代码'),
+      typeof codeWithCopy === 'function' ? codeWithCopy(codeBlock(detail.code ?? '无代码', detail.language)) : codeBlock(detail.code ?? '无代码', detail.language),
       el('h3', {}, '判题诊断'));
     try {
       const report = await api('/submissions/' + id + '/diagnostics');
@@ -269,6 +272,17 @@ async function startStaff(renderer) {
   const form = document.querySelector('#staff-login-form');
   const submit = form.querySelector('button');
   document.querySelector('#dialog-close').onclick = () => staffDialog.close();
+  const pwBtn = document.querySelector('#change-password');
+  if (pwBtn) pwBtn.onclick = () => modalForm('修改密码', [
+    label('当前密码', input('currentPassword', '', {type: 'password', required: true, maxLength: 128, autocomplete: 'current-password'})),
+    label('新密码（至少 6 位）', input('newPassword', '', {type: 'password', required: true, minLength: 6, maxLength: 72, autocomplete: 'new-password'})),
+    label('确认新密码', input('confirmPassword', '', {type: 'password', required: true, minLength: 6, maxLength: 72, autocomplete: 'new-password'}))
+  ], async data => {
+    const currentPassword = data.get('currentPassword');
+    const newPassword = data.get('newPassword');
+    if (newPassword !== data.get('confirmPassword')) throw new Error('两次输入的新密码不一致。');
+    await api('/me/password', {method: 'POST', json: {currentPassword, newPassword}});
+  }, '密码已修改。', '确认修改');
   document.querySelector('#logout').onclick = () => {
     clearSession();
     showStaffLogin();

@@ -24,4 +24,11 @@ public class AuthController {
         Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
         return ApiResponse.ok(authService.me(userId));
     }
+
+    @PostMapping("/api/me/password")
+    public ApiResponse<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        Long userId = Long.valueOf(SecurityContextHolder.getContext().getAuthentication().getName());
+        authService.changePassword(userId, request);
+        return ApiResponse.ok(null);
+    }
 }

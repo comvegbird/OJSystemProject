@@ -346,7 +346,7 @@ function editAssignment(classes, assignment, source) {
     const searchProblems = async (page = 1) => {
       const version = ++searchVersion;
       try {
-        const path = topic.value ? '/chapters/'+chapterSelect.value+'/problems' : '/problems';
+        const path = chapterSelect.value ? '/chapters/'+chapterSelect.value+'/problems' : '/problems';
         const data = await api(path+'?' + query({keyword: search.value, difficulty:difficulty.value,
           knowledgePointId:topic.value,page,pageSize:20}));
         if (version !== searchVersion) return;
@@ -378,9 +378,13 @@ function editAssignment(classes, assignment, source) {
         el('div', {className: 'form-row'}, label('搜索可用题目', search),label('知识点',topic),label('难度',difficulty), btn('查找题目', () => searchProblems())), matches)
     ], data => {
       const deadline = data.get('deadline');
+      if (deadline && new Date(deadline).getTime() <= Date.now()) {
+        throw new Error('截止时间必须晚于当前时间。');
+      }
       const json = {classId: Number(groupSelect.value), chapterId: Number(data.get('chapterId')) || null,
-        title: data.get('title'), description: data.get('description'),
+        title: data.get('title').trim(), description: data.get('description'),
         deadline: deadline ? new Date(deadline).toISOString().slice(0, -1) : null, problemIds: [...chosen.keys()]};
+      if (!json.title) throw new Error('作业标题不能为空。');
       if (!json.problemIds.length) throw new Error('请选择至少一道作业题。');
       return assignment ? save('/assignments/' + assignment.id, 'PUT', json) : save('/assignments', 'POST', json);
     }, '草稿作业已保存。', '保存草稿');
@@ -489,7 +493,9 @@ function editSolution(problemId, assignmentId, existing, candidateId) {
     sourceId ? el('p', {}, '私有来源提交 #' + sourceId + '。授权确认前仅可保存草稿。') : null,
     textField('题解标题', 'title', content.title, 200),
     textField('算法策略', 'strategy', content.strategy, 100),
-    label('题解类别', select('kind', Object.entries(solutionKinds), content.kind ?? 'TEACHING_COMPARISON')),
+    label('题解类别', select('kind', content.kind === 'ACCEPTED_REFERENCE'
+      ? Object.entries(solutionKinds)
+      : [['TEACHING_COMPARISON', solutionKinds.TEACHING_COMPARISON]], content.kind ?? 'TEACHING_COMPARISON')),
     label('算法思想与实现思路', box('approach', content.approach, {required: true, maxLength: 12000})),
     el('div', {className: 'form-row'},
       textField('时间复杂度', 'timeComplexity', content.timeComplexity, 240),

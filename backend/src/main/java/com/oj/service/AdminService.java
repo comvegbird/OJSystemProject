@@ -69,7 +69,11 @@ public class AdminService {
         requireMutable(id, actorId, authority);
         String role = enumValue(request.role(), ROLES, "角色无效");
         String status = enumValue(request.status(), STATUSES, "账号状态无效");
-        if (role == null && status == null) throw new ApiException(400, "至少提供一个修改字段");
+        String displayName = request.displayName() == null || request.displayName().isBlank() ? null : request.displayName().trim();
+        String newPassword = request.password() == null || request.password().isEmpty() ? null : request.password();
+        if (role == null && status == null && displayName == null && newPassword == null) {
+            throw new ApiException(400, "至少提供一个修改字段");
+        }
         if (id.equals(actorId) && ("DISABLED".equals(status) || (role != null && !"ADMIN".equals(role)))) {
             throw new ApiException(400, "不能停用或降级自己的账号");
         }
@@ -81,7 +85,14 @@ public class AdminService {
             user.setRole(role);
         }
         if (status != null) user.setStatus(status);
+        if (displayName != null) user.setDisplayName(displayName);
         users.updateAccess(user);
+        if (newPassword != null) {
+            if (newPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+                throw new ApiException(400, "密码不得超过 72 字节");
+            }
+            users.updatePassword(id, passwords.encode(newPassword));
+        }
         return toDto(user, authority);
     }
 

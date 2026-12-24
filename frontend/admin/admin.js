@@ -18,8 +18,10 @@ function usersForm(user, authority) {
     el('p', {}, user.displayName + ' · ' + user.submissionCount + ' 条历史提交'),
     permitted ? null : el('p', {className: 'notice'}, user.isSuper
       ? '系统管理员账号受保护，无法直接修改角色或状态。' : '无法修改自己的角色或状态。'),
+    label('显示名', input('displayName', user.displayName, {maxLength: 64, disabled: !permitted})),
     label('角色', select('role', roles, user.role, {disabled: !permitted})),
     label('状态', select('status', accountStatuses, user.status, {disabled: !permitted})),
+    label('重置密码（留空则不修改）', input('password', '', {type: 'password', minLength: 6, maxLength: 72, autocomplete: 'new-password', placeholder: '至少 6 位，留空保持原密码', disabled: !permitted})),
     permitted ? btn('删除无关联账号', () => {
       modalForm('删除账号', [el('p', {}, '确认删除 ' + user.username + '？有关联提交或教学数据的账号只能停用。')],
         () => api(path, {method: 'DELETE'}), '账号已删除。', '确认删除');
@@ -31,7 +33,10 @@ function usersForm(user, authority) {
       }) : null
   ], data => {
     if (!permitted) throw new Error('当前账号受保护。');
-    return api(path, {method: 'PATCH', json: Object.fromEntries(data)});
+    const payload = Object.fromEntries(data);
+    if (!payload.password) delete payload.password;
+    if (payload.displayName) payload.displayName = payload.displayName.trim();
+    return api(path, {method: 'PATCH', json: payload});
   }, '账号权限已保存。');
   document.querySelector('#dialog-body button.primary').hidden = !permitted;
 }
@@ -39,10 +44,8 @@ function usersForm(user, authority) {
 async function usersView(params) {
   const filters = {keyword: params.get('keyword') || '', role: params.get('role') || '',
     status: params.get('status') || '', page: Number(params.get('page')) || 1};
-  const [data, current] = await Promise.all([
-    api('/admin/users?' + query(filters)), api('/admin/users?' + query({keyword: staffUser.username, pageSize: 100}))
-  ]);
-  const authority = current.items.some(item => item.id === staffUser.id && item.isSuper);
+  const data = await api('/admin/users?' + query(filters));
+  const authority = Boolean(staffUser.isSuper);
   const {form, navigate} = listFilters('users', data.total, [
     label('姓名或用户名', input('keyword', filters.keyword, {maxLength: 64, placeholder: '输入姓名或用户名'})),
     label('角色', select('role', [['', '全部角色'], ...roles], filters.role)),
@@ -122,17 +125,25 @@ async function courseView(courseId, chapterId) {
 }
 
 async function coursesView() {
-  const courses = await api('/courses');
+  const [courses, teachersPage] = await Promise.all([
+    api('/courses'),
+    api('/admin/users?' + query({role: 'TEACHER', status: 'ACTIVE', pageSize: 100})).catch(() => ({items: []}))
+  ]);
+  const teachers = teachersPage.items || [];
+  const teacherMap = new Map(teachers.map(t => [t.id, `${t.displayName} (${t.username})`]));
   const create = () => modalForm('新建课程', [
     label('课程代码', input('code', '', {required: true, maxLength: 64})),
     label('课程名称', input('title', '', {required: true, maxLength: 200})),
     label('课程说明', box('description', '', {maxLength: 2000})),
-    label('教师账号编号', input('teacherId', '', {required: true, type: 'number', min: 1})),
-    el('small', {}, '可在用户与权限中查找教师编号。')
+    teachers.length
+      ? label('任课教师', select('teacherId', teachers.map(t => [t.id, `${t.displayName} · ${t.username} (#${t.id})`]), teachers[0].id, {required: true}))
+      : label('教师账号编号', input('teacherId', '', {required: true, type: 'number', min: 1}))
   ], data => post('/admin/courses', {...Object.fromEntries(data), teacherId: Number(data.get('teacherId'))}), '课程已分配。');
   return el('div', {}, titleBar('课程分配', btn('新建课程', create, 'primary')),
-    panel(null, table(['代码', '课程', '说明', '任课教师编号', '大纲'], courses.map(course => [
-      course.code, course.title, course.description ?? '—', '#' + course.teacherId, el('a', {href:'#outline/' + course.id}, '管理章节')
+    panel(null, table(['代码', '课程', '说明', '任课教师', '大纲'], courses.map(course => [
+      course.code, course.title, course.description ?? '—',
+      teacherMap.get(course.teacherId) || ('#' + course.teacherId),
+      el('a', {href:'#outline/' + course.id}, '管理章节')
     ]))));
 }
 

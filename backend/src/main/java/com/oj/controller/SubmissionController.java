@@ -55,8 +55,11 @@ public class SubmissionController {
                         .map(testCase -> diagnosticSummary(testCase, teacher)).toList());
             }
             String verdict = report.getJudgeResult();
+            String publicMsg = ("CE".equals(verdict) && submission.getErrorMessage() != null && !submission.getErrorMessage().isBlank())
+                    ? submission.getErrorMessage()
+                    : "Judge result: " + verdict;
             report.setDiagnostics(verdict == null || "AC".equals(verdict) ? Map.of()
-                    : Map.of("errorType", verdict, "publicErrorMessage", "Judge result: " + verdict));
+                    : Map.of("errorType", verdict, "publicErrorMessage", publicMsg));
         }
         return ApiResponse.ok(report);
     }

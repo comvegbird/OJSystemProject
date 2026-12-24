@@ -36,19 +36,32 @@ def api(method, path, **kwargs):
     return response.json()['data']
 
 
+def strip_java_comments(code):
+    return re.sub(r'//[^\n]*|/\*.*?\*/', ' ', code, flags=re.DOTALL)
+
+
 def source_name(language, code):
     if language == 'java':
         # Only an identifier may become the archive filename.
-        declaration = re.search(r'\bpublic\s+(?:(?:final|abstract|strictfp)\s+)*class\s+([A-Za-z_$][\w$]{0,120})\b', code, re.ASCII)
+        cleaned = strip_java_comments(code)
+        declaration = re.search(r'\bpublic\s+(?:(?:final|abstract|strictfp)\s+)*class\s+([A-Za-z_$][\w$]{0,120})\b', cleaned, re.ASCII)
         if declaration:
             return declaration.group(1) + '.java'
     return SOURCE_NAMES[language]
 
 
-def copy_case(container, code, stdin, language):
+def normalize_output(text):
+    lines = text.replace('\r\n', '\n').replace('\r', '\n').split('\n')
+    lines = [line.rstrip() for line in lines]
+    while lines and lines[-1] == '':
+        lines.pop()
+    return '\n'.join(lines)
+
+
+def copy_files(container, files):
     archive = io.BytesIO()
     with tarfile.open(fileobj=archive, mode='w') as tar:
-        for name, content in ((source_name(language, code), code), ('input.txt', stdin)):
+        for name, content in files:
             data = content.encode('utf-8')
             info = tarfile.TarInfo(name)
             info.mode = 0o444
@@ -56,6 +69,10 @@ def copy_case(container, code, stdin, language):
             tar.addfile(info, io.BytesIO(data))
     if not container.put_archive('/work', archive.getvalue()):
         raise RuntimeError('Docker did not accept the judge input')
+
+
+def copy_case(container, code, stdin, language):
+    copy_files(container, ((source_name(language, code), code), ('input.txt', stdin)))
 
 
 def remove_container(container):
@@ -87,12 +104,98 @@ def elapsed_ms(started):
     return round((time.perf_counter() - started) * 1000, 3)
 
 
+def remove_volume(volume):
+    try:
+        volume.remove(force=True)
+    except NotFound:
+        pass
+    except docker.errors.APIError:
+        logger.warning('Could not remove judge build volume %s', volume.name, exc_info=True)
+
+
+def compile_submission(client, code, time_limit_ms, memory_limit_kb, language, build_vol_name):
+    seconds = time_limit_ms / 1000
+    memory = memory_limit_kb * 1024
+    container_memory = max(memory, (384 if language == 'java' else 256) * 1024**2)
+    container = client.containers.create(
+        COMPILED_IMAGE,
+        ['python', '-I', '-B', '-c', SANDBOX, '--compile', language, str(seconds), str(memory)],
+        user='65534:65534', working_dir='/work',
+        mounts=[
+            Mount('/work', None, type='volume'),
+            Mount('/run/judge', build_vol_name, type='volume', read_only=False),
+        ],
+        read_only=True, tmpfs={'/tmp': 'rw,noexec,nosuid,nodev,size=16m'},
+        network_mode='none', mem_limit=container_memory, memswap_limit=container_memory, nano_cpus=1_000_000_000,
+        pids_limit=32, cap_drop=['ALL'], security_opt=['no-new-privileges'],
+        log_config=LogConfig(type='json-file', config={'max-size': '1m', 'max-file': '1'}),
+        labels={SCOPE_LABEL: SANDBOX_SCOPE, EXPIRATION_LABEL: str(int(time.time() + 120))},
+    )
+    try:
+        copy_files(container, ((source_name(language, code), code),))
+        container.start()
+        waited = container.wait(timeout=30)
+        container.reload()
+        if container.attrs['State'].get('OOMKilled'):
+            return {'status': 'CE', 'error': 'Compilation exceeded memory limit'}
+        if waited['StatusCode'] != 0:
+            raise RuntimeError(f"Compile runner exited with status {waited['StatusCode']}")
+        return json.loads(container.logs(stdout=True, stderr=False))
+    finally:
+        remove_container(container)
+
+
+def execute_compiled_case(client, case, time_limit_ms, memory_limit_kb, language, build_vol_name, main_class=None, timing=None):
+    seconds = time_limit_ms / 1000
+    memory = memory_limit_kb * 1024
+    container_memory = max(memory, (384 if language == 'java' else 256) * 1024**2)
+    cmd = ['python', '-I', '-B', '-c', SANDBOX, '--run', language, str(seconds), str(memory)]
+    if main_class:
+        cmd.append(main_class)
+    started = time.perf_counter()
+    container = client.containers.create(
+        COMPILED_IMAGE, cmd,
+        user='65534:65534', working_dir='/work',
+        mounts=[
+            Mount('/work', None, type='volume'),
+            Mount('/run/judge', build_vol_name, type='volume', read_only=True),
+        ],
+        read_only=True, tmpfs={'/tmp': 'rw,noexec,nosuid,nodev,size=16m'},
+        network_mode='none', mem_limit=container_memory, memswap_limit=container_memory, nano_cpus=1_000_000_000,
+        pids_limit=32, cap_drop=['ALL'], security_opt=['no-new-privileges'],
+        log_config=LogConfig(type='json-file', config={'max-size': '1m', 'max-file': '1'}),
+        labels={SCOPE_LABEL: SANDBOX_SCOPE, EXPIRATION_LABEL: str(int(time.time() + seconds + 120))},
+    )
+    try:
+        if timing is not None:
+            timing['create_ms'] = elapsed_ms(started)
+        copy_files(container, (('input.txt', case['input']),))
+        container.start()
+        waited = container.wait(timeout=seconds + 10)
+        container.reload()
+        if container.attrs['State'].get('OOMKilled'):
+            return {'status': 'MLE'}
+        if waited['StatusCode'] != 0:
+            raise RuntimeError(f"Sandbox runner exited with status {waited['StatusCode']}")
+        report = json.loads(container.logs(stdout=True, stderr=False))
+        if report['status'] == 'OK':
+            output = report.pop('output')
+            report['status'] = 'AC' if normalize_output(output) == normalize_output(case['expectedOutput']) else 'WA'
+        return report
+    finally:
+        remove_container(container)
+
+
 def execute_case(client, code, case, time_limit_ms, memory_limit_kb, timing=None, language='python'):
     seconds = time_limit_ms / 1000
     memory = memory_limit_kb * 1024
     compiled = language != 'python'
-    # Compilers need headroom. The student program gets the problem limit in sandbox.py.
-    container_memory = max(memory, (384 if language == 'java' else 256) * 1024**2) if compiled else memory
+    # Compilers and sandbox.py need container headroom; student process still gets problem limit.
+    container_memory = (
+        max(memory, (384 if language == 'java' else 256) * 1024**2)
+        if compiled
+        else max(memory + 32 * 1024**2, 64 * 1024**2)
+    )
     tmpfs = {'/tmp': 'rw,noexec,nosuid,nodev,size=16m'}
     if compiled:
         tmpfs['/run/judge'] = 'rw,exec,nosuid,nodev,size=64m,uid=65534,gid=65534,mode=0700'
@@ -135,7 +238,7 @@ def execute_case(client, code, case, time_limit_ms, memory_limit_kb, timing=None
             timing['run_ms'] = report.get('timeMs')
         if report['status'] == 'OK':
             output = report.pop('output')
-            report['status'] = 'AC' if output.strip() == case['expectedOutput'].strip() else 'WA'
+            report['status'] = 'AC' if normalize_output(output) == normalize_output(case['expectedOutput']) else 'WA'
         return report
     finally:
         started = time.perf_counter()
@@ -167,9 +270,11 @@ def judge(task, lost_lease, publish_progress, timing=None):
     diagnostics = []
     total_samples = sum(not case['isHidden'] for case in task['testCases'])
     started = time.perf_counter()
+    error_detail = None
+    compiled = task['language'] != 'python'
     with closing(docker.from_env(timeout=15)) as client:
         clean_expired_sandboxes(client)
-        if task['language'] == 'python':
+        if not compiled:
             try:
                 client.images.get(JUDGE_IMAGE)
             except ImageNotFound:
@@ -178,29 +283,65 @@ def judge(task, lost_lease, publish_progress, timing=None):
             client.images.get(COMPILED_IMAGE)
         if timing is not None:
             timing['docker_setup_ms'] = elapsed_ms(started)
-        for case in task['testCases']:
-            if lost_lease.is_set():
-                return None
-            case_timing = {} if timing is not None else None
-            result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'],
-                                  case_timing, task['language'])
-            if timing is not None:
-                timing['cases'].append(case_timing)
-            status = result['status']
-            elapsed = result.get('timeMs')
-            if elapsed is not None:
-                times.append(elapsed)
-            if result.get('memoryKb') is not None:
-                memory.append(result['memoryKb'])
-            diagnostics.append({'caseId': case['caseNo'], 'status': status, 'executionTimeMs': elapsed})
-            if not case['isHidden']:
-                samples.append({'caseNo': case['caseNo'], 'passed': status == 'AC', 'timeUsedMs': elapsed})
-                publish_progress(sum(sample['passed'] for sample in samples), total_samples)
-            if status != 'AC':
-                break
+        build_vol = None
+        main_class = None
+        try:
+            if compiled:
+                build_vol = client.volumes.create(labels={SCOPE_LABEL: SANDBOX_SCOPE})
+                # Initialize volume permissions so UID 65534 can write compiled output.
+                init_c = client.containers.create(
+                    COMPILED_IMAGE, ['chown', '65534:65534', '/run/judge'],
+                    mounts=[Mount('/run/judge', build_vol.name, type='volume', read_only=False)],
+                    network_mode='none', labels={SCOPE_LABEL: SANDBOX_SCOPE, EXPIRATION_LABEL: str(int(time.time() + 60))},
+                )
+                try:
+                    init_c.start()
+                    init_c.wait(timeout=10)
+                finally:
+                    remove_container(init_c)
+                comp = compile_submission(client, task['code'], task['timeLimitMs'], task['memoryLimitKb'],
+                                          task['language'], build_vol.name)
+                if comp['status'] != 'OK':
+                    status = comp['status']
+                    error_detail = comp.get('error')
+                    return {'status': status, 'timeUsedMs': None, 'memoryKb': None,
+                            'sampleResults': json.dumps([]), 'diagnostics': json.dumps({'testCases': []}),
+                            'errorMessage': error_detail or f'Judge result: {status}'}
+                main_class = comp.get('mainClass')
+            for case in task['testCases']:
+                if lost_lease.is_set():
+                    return None
+                case_timing = {} if timing is not None else None
+                if compiled:
+                    result = execute_compiled_case(client, case, task['timeLimitMs'], task['memoryLimitKb'],
+                                                   task['language'], build_vol.name, main_class, case_timing)
+                else:
+                    result = execute_case(client, task['code'], case, task['timeLimitMs'], task['memoryLimitKb'],
+                                          case_timing, task['language'])
+                if timing is not None:
+                    timing['cases'].append(case_timing)
+                status = result['status']
+                if status == 'CE':
+                    error_detail = result.get('error')
+                    break
+                elapsed = result.get('timeMs')
+                if elapsed is not None:
+                    times.append(elapsed)
+                if result.get('memoryKb') is not None:
+                    memory.append(result['memoryKb'])
+                diagnostics.append({'caseId': case['caseNo'], 'status': status, 'executionTimeMs': elapsed})
+                if not case['isHidden']:
+                    samples.append({'caseNo': case['caseNo'], 'passed': status == 'AC', 'timeUsedMs': elapsed})
+                    publish_progress(sum(sample['passed'] for sample in samples), total_samples)
+                if status != 'AC':
+                    break
+        finally:
+            if build_vol is not None:
+                remove_volume(build_vol)
+    error_message = None if status == 'AC' else (error_detail or f'Judge result: {status}')
     return {'status': status, 'timeUsedMs': max(times, default=None), 'memoryKb': max(memory, default=None),
             'sampleResults': json.dumps(samples), 'diagnostics': json.dumps({'testCases': diagnostics}),
-            'errorMessage': None if status == 'AC' else f'Judge result: {status}'}
+            'errorMessage': error_message}
 
 
 def retry_job(path, token):
@@ -268,7 +409,15 @@ def handle_message(body, delivery_ms=None):
             timing['judge_ms'] = elapsed_ms(stage)
         if result is not None and not lost_lease.is_set():
             stage = time.perf_counter()
-            api('POST', path + '/result', json={'jobId': job_id, 'executionToken': token, **result})
+            payload = {'jobId': job_id, 'executionToken': token, **result}
+            for retry_idx in range(3):
+                try:
+                    api('POST', path + '/result', json=payload)
+                    break
+                except requests.RequestException:
+                    if retry_idx == 2:
+                        raise
+                    time.sleep(1 + retry_idx)
             if timing is not None:
                 timing['result_api_ms'] = elapsed_ms(stage)
                 timing['worker_ms'] = elapsed_ms(started_at)
@@ -333,14 +482,19 @@ def main():
         credentials=pika.PlainCredentials(os.getenv('RABBITMQ_USERNAME', 'oj'), os.getenv('RABBITMQ_PASSWORD', 'ojpass')),
         heartbeat=60,
     )
-    with pika.BlockingConnection(parameters) as connection:
-        stop = threading.Event()
-        reaper = threading.Thread(target=reap_sandboxes, args=(stop,), daemon=True)
-        reaper.start()
+    while True:
         try:
-            consume(connection)
-        finally:
-            stop.set()
+            with pika.BlockingConnection(parameters) as connection:
+                stop = threading.Event()
+                reaper = threading.Thread(target=reap_sandboxes, args=(stop,), daemon=True)
+                reaper.start()
+                try:
+                    consume(connection)
+                finally:
+                    stop.set()
+        except pika.exceptions.AMQPError:
+            logger.warning('RabbitMQ connection lost; reconnecting in 3s', exc_info=True)
+            time.sleep(3)
 
 
 if __name__ == '__main__':

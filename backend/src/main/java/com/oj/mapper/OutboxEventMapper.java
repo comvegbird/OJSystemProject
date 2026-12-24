@@ -11,9 +11,9 @@ public interface OutboxEventMapper {
 
     @Update("""
             UPDATE outbox_event
-            SET status='SENDING', claim_token=#{token}, locked_until=DATE_ADD(NOW(3), INTERVAL 2 MINUTE)
-            WHERE ((status='PENDING' AND next_retry_at <= NOW(3))
-                OR (status='SENDING' AND locked_until <= NOW(3)))
+            SET status='SENDING', claim_token=#{token}, locked_until=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL 2 MINUTE)
+            WHERE ((status='PENDING' AND next_retry_at <= UTC_TIMESTAMP(3))
+                OR (status='SENDING' AND locked_until <= UTC_TIMESTAMP(3)))
               AND (event_type='JUDGE_DIAGNOSTICS') = #{diagnostics}
             ORDER BY id LIMIT 1
             """)
@@ -23,14 +23,14 @@ public interface OutboxEventMapper {
     OutboxEvent findClaimed(@Param("token") String token);
 
     @Update("""
-            UPDATE outbox_event SET status='SENT', claim_token=NULL, locked_until=NULL, published_at=NOW(3)
+            UPDATE outbox_event SET status='SENT', claim_token=NULL, locked_until=NULL, published_at=UTC_TIMESTAMP(3)
             WHERE id=#{id} AND claim_token=#{token}
             """)
     int markSent(@Param("id") Long id, @Param("token") String token);
 
     @Update("""
             UPDATE outbox_event SET status='PENDING', claim_token=NULL, locked_until=NULL,
-                retry_count=retry_count+1, next_retry_at=DATE_ADD(NOW(3), INTERVAL #{delaySeconds} SECOND)
+                retry_count=retry_count+1, next_retry_at=DATE_ADD(UTC_TIMESTAMP(3), INTERVAL #{delaySeconds} SECOND)
             WHERE id=#{id} AND claim_token=#{token}
             """)
     int markRetry(@Param("id") Long id, @Param("token") String token, @Param("delaySeconds") int delaySeconds);

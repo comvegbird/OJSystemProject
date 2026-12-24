@@ -524,12 +524,13 @@ async function renderChapter(id, params, get) {
   if (!chapter) throw new Error('该章节不属于此课程。');
   const path = 'chapter/' + id;
   const backToChapter = route(path, {course: courseId, point, page});
-  const pointLinks = [[null, '全部知识点'], ...points.map(({id: pointId, title}) => [pointId, title])];
+  const cleanTopic = name => String(name || '').replace(/^【演示】\s*/, '');
+  const pointLinks = [[null, '全部知识点'], ...points.map(({id: pointId, title}) => [pointId, cleanTopic(title)])];
   return [
     heading(chapter.title, null, route('course/' + courseId), '返回课程'),
     panel(element('h2', {}, '知识点'),
       points.length ? element('ul', {class: 'list'}, points.map((item) =>
-        element('li', {}, element('strong', {}, item.title), text(item.description || '', 'muted text')))) :
+        element('li', {}, element('strong', {}, cleanTopic(item.title)), text(item.description || '', 'muted text')))) :
         empty('本章节暂无知识点。')),
     panel(element('h2', {}, '章节题目'),
       element('div', {class: 'row'}, pointLinks.map(([idValue, label]) => {
@@ -637,7 +638,7 @@ function offerSolution(submission) {
   return element('details',{class:'panel student-solution'},element('summary',{},'分享我的题解'),
     text('仅限设置截止时间的作业。请先检查代码与注释，避免包含姓名、学号等个人信息。'),note,
     element('label',{},consent,' 我同意教师审核后，在作业截止后向本班匿名展示本次完整代码和思路，并统计题解贡献。'),
-    element('div',{class:'row'},send,link('查看作业与投稿','#assignment/'+submission.assignmentId)),status);
+    element('div',{class:'row'},send,link('查看作业与投稿',route('assignment/'+submission.assignmentId,{tab:'solutions'}))),status);
 }
 
 function difficultyBadge(level) {
@@ -649,7 +650,7 @@ function progressTone(status) {
   return status === 'AC' ? 'pass' : 'wait';
 }
 
-async function renderAssignment(id, get) {
+async function renderAssignment(id, params, get) {
   const assignment = await get('/assignments/' + id);
   const posts = assignment.deadline ? await get('/assignments/' + id + '/showcase') : null;
   const closed = isClosed(assignment);
@@ -677,6 +678,7 @@ async function renderAssignment(id, get) {
     tabBar.append(solutionsTab);
   }
 
+  const tab = params.get('tab');
   const switchTab = (target) => {
     const showSolutions = Boolean(target === 'solutions' && solutionsPane);
     problemsTab.setAttribute('aria-selected', String(!showSolutions));
@@ -686,8 +688,15 @@ async function renderAssignment(id, get) {
       solutionsPane.hidden = !showSolutions;
     }
   };
-  problemsTab.addEventListener('click', () => switchTab('problems'));
-  if (solutionsTab) solutionsTab.addEventListener('click', () => switchTab('solutions'));
+  problemsTab.addEventListener('click', () => {
+    switchTab('problems');
+    history.replaceState(null, '', route('assignment/' + id));
+  });
+  if (solutionsTab) solutionsTab.addEventListener('click', () => {
+    switchTab('solutions');
+    history.replaceState(null, '', route('assignment/' + id, {tab: 'solutions'}));
+  });
+  if (tab === 'solutions') switchTab('solutions');
 
   const tabsHead = element('div', {class: 'assignment-tabs-bar'},
     tabBar,
@@ -885,8 +894,9 @@ function submissionSummary(submission, problem) {
 function showDiagnostic(target, report, submission) {
   const cases = (report.testCases || []).filter((item) => !item.hidden);
   const passed = cases.filter((item) => item.status === 'AC' || item.passed === true).length;
-  const message = report.diagnostics?.publicErrorMessage;
+  const message = report.diagnostics?.publicErrorMessage || submission.errorMessage;
   const {status} = submission;
+  const hasRealMessage = Boolean(message && message !== 'Judge result: ' + status && message !== STATUS[status]);
   const hiddenFailure = cases.length && passed === cases.length && ['TLE', 'WA', 'MLE', 'RE'].includes(status);
   const explanation = hiddenFailure
     ? '已执行的公开样例均通过，但程序在隐藏测试中' + STATUS[status] + '，因此本次提交未通过。'
@@ -894,8 +904,10 @@ function showDiagnostic(target, report, submission) {
   target.replaceChildren(element('div', {class: 'diagnostic-report'},
     element('div', {class: 'row between'}, element('h3', {}, '判题诊断'),
       cases.length ? text('已执行公开样例 · 通过 ' + passed + ' / ' + cases.length, 'muted small') : null),
-    cases.length ? text(explanation, 'small diagnostic-note') : text('没有公开样例的诊断详情。', 'muted small'),
-    message && message !== 'Judge result: ' + status && message !== STATUS[status] ? text(message, 'text') : null,
+    cases.length ? text(explanation, 'small diagnostic-note')
+      : (hasRealMessage ? text(status === 'CE' ? '编译未通过，编译器报错如下：' : '诊断信息：', 'small diagnostic-note')
+        : text('没有公开样例的诊断详情。', 'muted small')),
+    hasRealMessage ? (status === 'CE' ? element('pre', {class: 'code-block'}, message) : text(message, 'text')) : null,
     cases.length ? element('ul', {class: 'list'}, cases.map((item) => {
       const time = item.executionTimeMs ?? item.timeUsedMs;
       return element('li', {class: 'row between'},
@@ -988,19 +1000,31 @@ async function renderProblem(id, params, get, signal) {
   const closed = Boolean(assignment && isClosed(assignment));
   const key = 'oj:draft:' + state.user.id + ':' + (assignmentId || 'practice') + ':' + id;
   const languageKey = key + ':language';
+  const draftKey = lang => key + ':' + normalizeLanguage(lang);
   let language = 'python';
   try {
     const storedLanguage = localStorage.getItem(languageKey);
     if (storedLanguage && languageId(storedLanguage)) language = normalizeLanguage(storedLanguage);
   } catch { /* localStorage unavailable */ }
+  function loadDraft(lang) {
+    try {
+      const scoped = localStorage.getItem(draftKey(lang));
+      if (scoped !== null) return scoped;
+      return normalizeLanguage(lang) === 'python' ? (localStorage.getItem(key) || '') : '';
+    } catch {
+      saved.textContent = '此浏览器无法读取本地草稿。';
+      return '';
+    }
+  }
   const input = element('textarea', {id: 'source', name: 'code', spellcheck: 'false', maxlength: 200000,
     required: '', placeholder: '在这里输入 Python 代码'});
   const saved = element('span', {class: 'muted small', role: 'status'});
-  try { input.value = localStorage.getItem(key) || ''; } catch { saved.textContent = '此浏览器无法读取本地草稿。'; }
+  input.value = loadDraft(language);
   function saveDraft() {
     try {
-      if (input.value) localStorage.setItem(key, input.value);
-      else localStorage.removeItem(key);
+      const targetKey = draftKey(language);
+      if (input.value) localStorage.setItem(targetKey, input.value);
+      else localStorage.removeItem(targetKey);
       localStorage.setItem(languageKey, language);
       saved.textContent = input.value ? '草稿已保存在此浏览器' : '';
     } catch { saved.textContent = '本地草稿保存失败，请在离开前复制代码。'; }
@@ -1022,11 +1046,21 @@ async function renderProblem(id, params, get, signal) {
   languageSelect.value = language;
   const languagePicker = element('label', {class: 'language-picker', for: 'language-select'},
     element('span', {class: 'language-picker-label'}, '编程语言'), languageSelect);
+  const templateButton = action('填充模板', () => {
+    const tpl = CODE_HINTS[language]?.[0]?.insert || '';
+    if (!tpl) return;
+    if (input.value.trim() && !window.confirm('当前编辑器已有代码，确定替换为 ' + languageMeta(language).label + ' 基础模板吗？')) return;
+    if (typeof studio.setValue === 'function') studio.setValue(tpl);
+    else input.value = tpl;
+    saveDraft();
+    if (typeof studio.focusEditor === 'function') studio.focusEditor();
+  }, 'button plain');
   const toolbar = element('div', {class: 'row between studio-toolbar'},
     element('h2', {}, languageTitle, languageFile),
-    element('div', {class: 'row editor-actions'}, languagePicker, saved, focusButton, button));
+    element('div', {class: 'row editor-actions'}, languagePicker, templateButton, saved, focusButton, button));
   const studio = studioEditor(input, form, signal, saveDraft, language);
-  function applyLanguage(next) {
+  function applyLanguage(next, swapDraft = false) {
+    if (swapDraft) saveDraft();
     language = normalizeLanguage(next);
     const meta = languageMeta(language);
     languageSelect.value = language;
@@ -1035,11 +1069,17 @@ async function renderProblem(id, params, get, signal) {
     input.placeholder = '在这里输入 ' + meta.label + ' 代码';
     input.setAttribute('aria-label', meta.label + ' 源代码');
     if (typeof studio.setLanguage === 'function') studio.setLanguage(language);
+    if (swapDraft) {
+      const nextCode = loadDraft(language);
+      if (typeof studio.setValue === 'function') studio.setValue(nextCode);
+      else input.value = nextCode;
+      saved.textContent = nextCode ? '已恢复该语言本地草稿' : '';
+    }
   }
   languageSelect.addEventListener('change', () => {
-    applyLanguage(languageSelect.value);
+    applyLanguage(languageSelect.value, true);
     alert.hidden = true;
-    saveDraft();
+    try { localStorage.setItem(languageKey, language); } catch {}
   });
   form.append(toolbar, studio,
     element('p', {class: 'muted small editor-hint'},
@@ -1204,8 +1244,10 @@ async function renderRecords(params, get) {
   if (status) query.set('status', status);
   if (problem) query.set('problemId', problem);
   if (assignment) query.set('assignmentId', assignment);
-  const records = await get('/me/submissions?' + query);
-  const assignments = records.items.some((item) => item.assignmentId) ? await get('/assignments') : [];
+  const [records, assignments] = await Promise.all([
+    get('/me/submissions?' + query),
+    get('/assignments').catch(() => [])
+  ]);
   const rows = records.items.map((item) => [
     link('#' + item.id, route('submission/' + item.id), null), item.problemTitle,
     item.assignmentId ? (item.isPractice ? '课后练习 · ' : '作业 · ') +
@@ -1231,11 +1273,21 @@ async function renderSubmission(id, get, signal) {
   const summary = current => {
     // 只有带截止时间的作业才提供投稿入口，课后练习即使通过也不能投稿。
     if(current.status==='AC' && current.assignmentId && !current.isPractice) {
-      get('/assignments/'+current.assignmentId).then(assignment=>{
-        if(!signal.aborted && assignment.deadline) {
+      Promise.all([
+        get('/assignments/'+current.assignmentId),
+        get('/assignments/'+current.assignmentId+'/showcase').catch(()=>[])
+      ]).then(([assignment, posts])=>{
+        if(signal.aborted || !assignment.deadline) return;
+        const mine = (posts || []).find(p => p.submissionId === current.id);
+        if (mine) {
+          const stateText = {PENDING: '待审核', APPROVED: '已精选', DECLINED: '未采纳'}[mine.state] || mine.state;
+          share.replaceChildren(panel(element('div', {class: 'row between'},
+            element('span', {}, '本次提交已投稿班级题解（状态：' + stateText + '）'),
+            link('查看作业与投稿', route('assignment/' + current.assignmentId, {tab: 'solutions'})))));
+        } else {
           share.replaceChildren(offerSolution(current));
-          share.hidden=false;
         }
+        share.hidden=false;
       }).catch(()=>{}); // A former class member can still read their submission.
     }
     return submissionSummary(current, problem);
@@ -1301,7 +1353,7 @@ async function render() {
     else if (name === 'course' && id) content = await renderCourse(id, get);
     else if (name === 'chapter' && id) content = await renderChapter(id, params, get);
     else if (name === 'assignments') content = await renderAssignments(get);
-    else if (name === 'assignment' && id) content = await renderAssignment(id, get);
+    else if (name === 'assignment' && id) content = await renderAssignment(id, params, get);
     else if (name === 'problems') content = await renderProblems(params, get);
     else if (name === 'problem' && id) content = await renderProblem(id, params, get, signal);
     else if (name === 'solutions' && id) content = await renderSolutions(id, params, get);
@@ -1369,6 +1421,48 @@ byId('login-form').addEventListener('submit', async (event) => {
   } finally {
     button.disabled = false;
   }
+});
+
+byId('password-button')?.addEventListener('click', () => {
+  const dlg = element('dialog', {class: 'jump', 'aria-label': '修改密码'});
+  const err = element('p', {class: 'notice error', role: 'alert', hidden: ''});
+  const cur = element('input', {type: 'password', required: '', maxLength: 128, autocomplete: 'current-password', placeholder: '输入当前密码'});
+  const next = element('input', {type: 'password', required: '', minLength: 6, maxLength: 72, autocomplete: 'new-password', placeholder: '输入新密码（至少 6 位）'});
+  const confirmInput = element('input', {type: 'password', required: '', minLength: 6, maxLength: 72, autocomplete: 'new-password', placeholder: '再次输入新密码'});
+  const submit = element('button', {type: 'submit', class: 'button primary'}, '确认修改');
+  const cancel = action('取消', () => dlg.close(), 'button plain');
+  const form = element('form', {},
+    element('h2', {}, '修改密码'),
+    element('label', {}, '当前密码', cur),
+    element('label', {}, '新密码', next),
+    element('label', {}, '确认新密码', confirmInput),
+    err,
+    element('div', {class: 'row between'}, cancel, submit));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    err.hidden = true;
+    if (next.value !== confirmInput.value) {
+      err.textContent = '两次输入的新密码不一致。';
+      err.hidden = false;
+      return;
+    }
+    submit.disabled = true;
+    try {
+      await api('/me/password', {method: 'POST', json: {currentPassword: cur.value, newPassword: next.value}});
+      dlg.close();
+      alert('密码已修改成功。');
+    } catch (error) {
+      err.textContent = describeError(error);
+      err.hidden = false;
+    } finally {
+      submit.disabled = false;
+    }
+  });
+  dlg.addEventListener('close', () => dlg.remove());
+  dlg.append(form);
+  document.body.append(dlg);
+  dlg.showModal();
+  cur.focus();
 });
 
 byId('logout-button').addEventListener('click', () => {

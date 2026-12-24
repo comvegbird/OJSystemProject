@@ -46,6 +46,14 @@ public class SubmissionService {
 
     @Transactional
     public SubmissionCreated create(SubmissionCreateRequest request, Long userId) {
+        RedisService.RateLimit quota;
+        try {
+            quota = redisService.incrementRateLimit(userId, rateWindowSeconds);
+        } catch (Exception e) {
+            throw new AuthService.ApiException(503, "提交服务暂时不可用，请稍后重试");
+        }
+        if (quota.count() > rateLimit) throw new SubmissionRateLimitException(quota.retryAfterSeconds());
+
         Problem problem = problemMapper.readForSubmission(request.problemId());
         if (problem == null) throw new AuthService.ApiException(404, "题目不存在");
         if (!"public".equals(problem.getVisibility())
@@ -59,14 +67,6 @@ public class SubmissionService {
             var assignment = teachingService.requireStudentAssignment(request.assignmentId(), userId, request.practice(), now);
             teachingService.requireProblemInAssignment(assignment.getId(), problem.getId());
         }
-
-        RedisService.RateLimit quota;
-        try {
-            quota = redisService.incrementRateLimit(userId, rateWindowSeconds);
-        } catch (Exception e) {
-            throw new AuthService.ApiException(503, "提交服务暂时不可用，请稍后重试");
-        }
-        if (quota.count() > rateLimit) throw new SubmissionRateLimitException(quota.retryAfterSeconds());
 
         Submission submission = new Submission();
         submission.setUserId(userId);
@@ -161,10 +161,12 @@ public class SubmissionService {
 
     private SubmissionDto toDto(Submission submission, Map<String, Object> progress) {
         Problem problem = problemMapper.findById(submission.getProblemId());
+        String visibleError = ("ADMIN".equals(currentRole()) || "CE".equals(submission.getStatus()))
+                ? submission.getErrorMessage() : null;
         return new SubmissionDto(submission.getId(), submission.getProblemId(), problem.getTitle(),
                 submission.getLanguage(), submission.getStatus(), submission.getCode(),
                 submission.getTimeUsedMs(), submission.getMemoryKb(), submission.getSampleResults(),
-                "ADMIN".equals(currentRole()) ? submission.getErrorMessage() : null,
+                visibleError,
                 submission.getCreatedAt(), submission.getStartedAt(), submission.getFinishedAt(),
                 submission.getAssignmentId(), submission.getIsPractice(),
                 progress.get("passedCases") instanceof Number passed ? passed.intValue() : null,

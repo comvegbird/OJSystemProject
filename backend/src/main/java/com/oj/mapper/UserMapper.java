@@ -57,14 +57,20 @@ public interface UserMapper {
             """)
     boolean ownsTeachingResources(Long id);
 
+    @Select("SELECT EXISTS(SELECT 1 FROM admin_authority WHERE singleton_id=1 AND user_id=#{id})")
+    boolean isSuper(Long id);
+
     @Select("SELECT user_id FROM admin_authority WHERE singleton_id=1 FOR UPDATE")
     Long lockAuthority();
 
     @Update("UPDATE admin_authority SET user_id=#{id} WHERE singleton_id=1")
     int transferAuthority(Long id);
 
-    @Update("UPDATE app_user SET role=#{role}, status=#{status} WHERE id=#{id}")
+    @Update("UPDATE app_user SET role=#{role}, status=#{status}, display_name=#{displayName} WHERE id=#{id}")
     int updateAccess(User user);
+
+    @Update("UPDATE app_user SET password_hash=#{passwordHash} WHERE id=#{id}")
+    int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
 
     @Delete("DELETE FROM app_user WHERE id=#{id}")
     int delete(Long id);

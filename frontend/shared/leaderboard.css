@@ -52,6 +52,7 @@
 }
 .rank-winner:nth-child(2) { order:1; }
 .rank-winner:nth-child(3) { order:3; }
+.rank-stage:has(.rank-winner:nth-child(2):last-child) .rank-winner { order:0; }
 .rank-winner.place-2 { --metal:#8ca4c4; --shine:#e0ebfa; --shade:#354969; --height:78px; }
 .rank-winner.place-3 { --metal:#d48653; --shine:#ffdbc0; --shade:#783919; --height:62px; }
 .rank-medal {

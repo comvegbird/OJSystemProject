@@ -109,8 +109,10 @@
 .class-compare>div:last-child{text-align:right}
 .segments,.keys{display:flex;gap:3px}
 .segments {height:10px;overflow:hidden;border-radius:4px}
-.part-0,.key-0:before,.matrix .passed {background:var(--accent);color:var(--accent-ink)}
-.part-1,.key-1:before,.matrix .blocked {background:#efae48;color:#392407}
+.part-0,.key-0:before {background:var(--accent);color:var(--accent-ink)}
+.part-1,.key-1:before {background:#efae48;color:#392407}
+.matrix .passed {background:var(--success-soft);color:var(--success);font-weight:700}
+.matrix .blocked {background:var(--error-soft);color:var(--error);font-weight:700}
 .part-2,.key-2:before {background:repeating-linear-gradient(120deg,var(--line) 0 4px,var(--control-border) 4px 6px)}
 .keys {font-size:.83rem;flex-wrap:wrap;gap:4px 12px;margin-top:7px;font-variant-numeric:tabular-nums}
 .keys span {white-space:nowrap}
@@ -421,7 +423,7 @@ summary {cursor:pointer}
   .outline summary { grid-template-columns:auto minmax(0,1fr); }
   .outline summary:before { grid-column:2; justify-self:end; }
   .outline-chapter-title { grid-column:2; grid-row:1; padding-right:25px; }
-  .outline-chapter-action { display:none; }
+  .outline-chapter-action { grid-column:2; grid-row:2; justify-self:start; }
   .outline-points { margin-left:8px; padding-left:12px; }
   .outline-row { gap:8px!important; }
   .outline-link { padding-inline:8px; }

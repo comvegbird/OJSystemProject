@@ -7,10 +7,10 @@ let monacoLanguagesReady = false;
 function loadEditor() {
   if (!editorReady) editorReady = new Promise((resolve, reject) => {
     const script = element('script', {src: '/ui/monaco/vs/loader.js'});
-    script.onerror = reject;
+    script.onerror = (err) => { editorReady = null; reject(err); };
     script.onload = () => {
       window.require.config({paths: {vs: '/ui/monaco/vs'}});
-      window.require(['vs/editor/editor.main'], () => resolve(window.monaco), reject);
+      window.require(['vs/editor/editor.main'], () => resolve(window.monaco), (err) => { editorReady = null; reject(err); });
     };
     document.head.append(script);
   });
@@ -40,6 +40,7 @@ function registerMonacoLanguage(monaco, id, spec) {
     symbols: /[=><!~?:&|+\-*\/\^%]+/,
     tokenizer: {
       root: [
+        [/^\s*#\s*\w+/, 'keyword'],
         [/[a-zA-Z_$][\w$]*/, {cases: {'@keywords': 'keyword', '@typeKeywords': 'type', '@builtins': 'type.identifier', '@default': 'identifier'}}],
         [/[{}()\[\]]/, '@brackets'],
         [/@symbols/, 'operator'],
@@ -51,7 +52,7 @@ function registerMonacoLanguage(monaco, id, spec) {
         [/\/\*/, 'comment', '@comment'],
         [/\/\/.*$/, 'comment'],
         [/"/, {token: 'string.quote', bracket: '@open', next: '@string'}],
-        [/'[^\\']'/, 'string'],
+        [/'(?:\\.|[^\\'\n])'/, 'string'],
         [/'/, 'string.invalid']
       ],
       comment: [
@@ -122,6 +123,15 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
       monaco.editor.setModelLanguage(activeMonaco.getModel(), languageMeta(currentLanguage).monaco);
     }
   };
+  shell.setValue = (value) => {
+    const nextValue = value ?? '';
+    input.value = nextValue;
+    if (activeMonaco && activeMonaco.getValue() !== nextValue) {
+      activeMonaco.setValue(nextValue);
+    } else if (typeof fallback.setLanguage === 'function') {
+      input.dispatchEvent(new Event('input'));
+    }
+  };
   shell.focusEditor = () => {
     if (activeMonaco) activeMonaco.focus();
     else input.focus();
@@ -132,6 +142,9 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
       activeMonaco.trigger('code-hint', 'editor.action.triggerSuggest', {});
     }
   };
+  if (window.matchMedia && !window.matchMedia('(min-width: 781px)').matches) {
+    return shell;
+  }
   loadEditor().then(async monaco => {
     configureMonaco(monaco);
     // A cached Monaco can resolve before render() attaches the next problem page.
@@ -147,9 +160,13 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
       const color = key => styles.getPropertyValue('--' + key).trim();
       monaco.editor.defineTheme(name, {
         base: dark ? 'vs-dark' : 'vs', inherit: true,
-        rules: ['keyword', 'string', 'number', 'comment'].map(token => ({
-          token, foreground: color('py-' + token).slice(1)
-        })),
+        rules: [
+          ...['keyword', 'string', 'number', 'comment'].map(token => ({
+            token, foreground: color('py-' + token).slice(1)
+          })),
+          {token: 'type', foreground: color('py-builtin').slice(1)},
+          {token: 'type.identifier', foreground: color('py-builtin').slice(1)}
+        ],
         colors: {
           'editor.background': color('code-background'), 'editor.foreground': color('code-ink'),
           'editorGutter.background': color('code-background'), 'editorLineNumber.foreground': color('code-gutter'),
@@ -253,6 +270,12 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   document.addEventListener('keydown', e => {
     if (nav.hidden || e.isComposing) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog.open) dialog.close();
+      else quick.click();
+      return;
+    }
     if (e.key === '/' && !dialog.open && !e.ctrlKey && !e.metaKey &&
         !e.target.closest('input,textarea,select,[contenteditable]')) {
       const field = workspace.querySelector('.bank input[name=keyword]');
@@ -260,7 +283,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
   function sync() {
-    const compact = !nav.hidden && (workspace.querySelector('.workspace-grid') ?
+    const isSolveRoute = location.hash.startsWith('#problem/') || Boolean(workspace.querySelector('.workspace-grid'));
+    const compact = !nav.hidden && (isSolveRoute ?
       !document.body.classList.contains('expanded-solve') : document.body.classList.contains('folded'));
     document.body.classList.toggle('compact', compact);
     fold.hidden = quick.hidden = nav.hidden;
@@ -269,9 +293,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (nav.hidden) dialog.close();
   }
   fold.onclick = () => {
-    document.body.classList.toggle(workspace.querySelector('.workspace-grid') ? 'expanded-solve' : 'folded');
+    const isSolveRoute = location.hash.startsWith('#problem/') || Boolean(workspace.querySelector('.workspace-grid'));
+    document.body.classList.toggle(isSolveRoute ? 'expanded-solve' : 'folded');
     sync();
   };
+  window.addEventListener('hashchange', sync);
   const watcher = new MutationObserver(sync);
   watcher.observe(workspace, {childList: true});
   watcher.observe(nav, {attributes: true, attributeFilter: ['hidden']});

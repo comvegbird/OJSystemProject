@@ -8,6 +8,7 @@ import com.oj.mapper.OutboxEventMapper;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -57,7 +58,7 @@ public class JudgeOutbox {
         } catch (JsonProcessingException e) {
             throw new IllegalStateException("Cannot serialize judge outbox event", e);
         }
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         event.setStatus("PENDING");
         event.setRetryCount(0);
         event.setNextRetryAt(now.plusSeconds(delaySeconds));

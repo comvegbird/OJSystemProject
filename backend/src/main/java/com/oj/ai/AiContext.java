@@ -29,8 +29,10 @@ import java.util.regex.Pattern;
 public class AiContext {
     static final Set<String> FAILURES = Set.of("WA", "TLE", "MLE", "RE", "CE");
     private static final Pattern PRIVATE_TEXT = Pattern.compile(
-            "(?i)\\b[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}\\b|(?<!\\d)1[3-9]\\d{9}(?!\\d)"
-                    + "|(?<!\\d)\\d{17}[0-9X](?!\\d)|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+            "(?i)\\b[\\w.+-]+@[\\w.-]+\\.[a-z]{2,}\\b"
+                    + "|(?<!\\d)1[3-9]\\d{2}(?!0000000)\\d{7}(?!\\d)"
+                    + "|(?<!\\d)[1-9]\\d{5}(?:19|20)\\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\\d|3[01])\\d{3}[0-9Xx](?!\\d)"
+                    + "|-----BEGIN [A-Z ]*PRIVATE KEY-----"
                     + "|\\b(?:sk-|ghp_|github_pat_|AKIA)[a-z0-9_-]{12,}"
                     + "|\\b(?:api[_-]?key|password|secret|token)\\s*[:=]\\s*[\"'][^\"'\\r\\n]{6,}");
     private final ObjectMapper json;
@@ -147,7 +149,11 @@ public class AiContext {
     }
 
     boolean containsPrivateText(String value) {
-        return PRIVATE_TEXT.matcher(value).find() || localSecrets.stream().anyMatch(value::contains);
+        return value != null && PRIVATE_TEXT.matcher(value).find();
+    }
+
+    boolean containsLocalSecret(String value) {
+        return value != null && localSecrets.stream().anyMatch(value::contains);
     }
 
     private String safeClip(String value, int maxBytes) {

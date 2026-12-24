@@ -22,7 +22,16 @@ public final class ApiDtos {
             @NotBlank @Size(max = 128) String password
     ) {}
 
-    public record UserDto(Long id, String username, String displayName, String role, String status) {}
+    public record UserDto(Long id, String username, String displayName, String role, String status, boolean isSuper) {
+        public UserDto(Long id, String username, String displayName, String role, String status) {
+            this(id, username, displayName, role, status, false);
+        }
+    }
+
+    public record ChangePasswordRequest(
+            @NotBlank @Size(max = 128) String currentPassword,
+            @NotBlank @Size(min = 6, max = 72) String newPassword
+    ) {}
 
     public record LoginData(String token, String tokenType, long expiresIn, UserDto user) {}
 

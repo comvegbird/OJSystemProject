@@ -168,10 +168,10 @@ public class TeachingInsights {
               JOIN class_student cs ON cs.class_id=t.class_id AND cs.student_id=s.user_id
               WHERE s.is_practice=0 AND (t.deadline IS NULL OR s.created_at<t.deadline)
             )
-            SELECT DATE_FORMAT(created_at,'%Y-%m-%d') day,COUNT(*) submissions,
+            SELECT DATE_FORMAT(created_at + INTERVAL 8 HOUR,'%Y-%m-%d') day,COUNT(*) submissions,
               SUM(status='AC') accepted
             FROM eligible
-            GROUP BY DATE_FORMAT(created_at,'%Y-%m-%d') ORDER BY day
+            GROUP BY DATE_FORMAT(created_at + INTERVAL 8 HOUR,'%Y-%m-%d') ORDER BY day
             """).param("teacher",teacher).param("gid",group).param("cid",course).param("task",task)
                 .query().listOfRows();
         List<Map<String,Object>> samples = db.sql("""

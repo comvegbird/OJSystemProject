@@ -226,7 +226,7 @@ function codeWithCopy(block, label = '复制代码') {
   button.textContent = label;
   button.addEventListener('click', async () => {
     try {
-      await copyText(block.textContent);
+      await copyText(block.dataset.rawCode ?? block.textContent);
       button.textContent = '已复制';
     } catch {
       button.textContent = '复制失败，请手动选择';
@@ -318,7 +318,7 @@ function codeDiffBlock(lines, language) {
     marker.textContent = {added: '+', removed: '−'}[entry?.change] ?? '';
     const content = document.createElement('span');
     content.append(highlightCode(entry?.text ?? '', language));
-    row.append(number, marker, content);
+    row.append(number, marker, content, '\n');
     code.append(row);
   }
   return block;

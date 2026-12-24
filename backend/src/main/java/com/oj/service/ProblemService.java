@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 
 @Service
@@ -44,7 +45,7 @@ public class ProblemService {
         problem.setTimeLimitMs(request.timeLimitMs() == null ? 1000 : request.timeLimitMs());
         problem.setMemoryLimitKb(request.memoryLimitKb() == null ? 65536 : request.memoryLimitKb());
         problem.setCreatedBy(userId);
-        problem.setCreatedAt(LocalDateTime.now());
+        problem.setCreatedAt(LocalDateTime.now(ZoneOffset.UTC));
         problemMapper.insert(problem);
 
         insertCases(problem.getId(), request.samples(), request.hiddenTestCases());
@@ -138,8 +139,8 @@ public class ProblemService {
     }
 
     ProblemDto detail(Problem problem, Long userId, String role) {
-        List<TestCase> cases = testCaseMapper.findByProblemId(problem.getId());
-        List<SampleDto> samples = cases.stream().filter(c -> !c.getIsHidden())
+        List<TestCase> cases = testCaseMapper.findPublicByProblemId(problem.getId());
+        List<SampleDto> samples = cases.stream()
                 .map(c -> new SampleDto(c.getCaseNo(), c.getInputData(), c.getExpectedOutput(), c.getExplanation())).toList();
         User creator = userMapper.findById(problem.getCreatedBy());
         return new ProblemDto(problem.getId(), problem.getTitle(), problem.getStatement(), problem.getDifficulty(),

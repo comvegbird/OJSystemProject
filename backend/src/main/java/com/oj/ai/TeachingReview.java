@@ -79,7 +79,9 @@ public class TeachingReview {
             GROUP BY s.status ORDER BY s.status
             """).param("aid",aid).param("pid",pid).query().listOfRows();
         String statement=problem.statement();
-        var request=prepare(statement.substring(0,Math.min(statement.length(),2000)),problem.title(),stats);
+        String clipped = statement.length() <= 2000 ? statement
+                : statement.substring(0, Character.isHighSurrogate(statement.charAt(1999)) ? 1999 : 2000);
+        var request=prepare(clipped,problem.title(),stats);
         String input=request.input(), hash=request.fingerprint();
         if(context.containsPrivateText(input)) throw new ApiException(422,"题面含疑似敏感信息，请核对后再试");
         if(ModelClient.byteLength(input)>ModelClient.MAX_MESSAGE_BYTES) throw new ApiException(400,"题面过长");
@@ -92,25 +94,31 @@ public class TeachingReview {
                 FROM teaching_review WHERE assignment_id=:aid AND problem_id=:pid FOR UPDATE
                 """).param("aid",aid).param("pid",pid).query().singleRow();
             if(request.compatibleFingerprints().contains(row.get("fingerprint")) && row.get("content")!=null) return row.get("content").toString();
-            if(row.get("content")==null && ((Number)row.get("busy")).intValue()==1)
+            if(((Number)row.get("busy")).intValue()==1)
                 throw new ApiException(429,"本题正在分析，请稍后再试");
             if(db.sql("UPDATE ai_call_budget SET attempts=attempts+1 WHERE scope=:scope AND attempts<:limit")
                     .param("scope",config.scope()).param("limit",config.callLimit()).update()==0)
                 throw new ApiException(429,"AI 调用额度已用完");
             db.sql("""
-                UPDATE teaching_review SET fingerprint=:hash,content=NULL,requested_at=UTC_TIMESTAMP(3)
+                UPDATE teaching_review SET requested_at=UTC_TIMESTAMP(3)
                 WHERE assignment_id=:aid AND problem_id=:pid
-                """).param("aid",aid).param("pid",pid).param("hash",hash).update();
+                """).param("aid",aid).param("pid",pid).update();
             return null;
         });
         if(cached!=null) return parse(cached);
-        var reply=model.call(input,INSTRUCTIONS);
-        if(reply.content()==null || context.containsPrivateText(reply.content()))
-            throw new ApiException(503,"AI 暂不可用，请稍后再试");
-        var result=parse(reply.content());
-        db.sql("UPDATE teaching_review SET content=:data WHERE assignment_id=:aid AND problem_id=:pid AND fingerprint=:hash")
-            .param("data",reply.content()).param("aid",aid).param("pid",pid).param("hash",hash).update();
-        return result;
+        try {
+            var reply=model.call(input,INSTRUCTIONS);
+            if(reply.content()==null || context.containsPrivateText(reply.content()) || context.containsLocalSecret(reply.content()))
+                throw new ApiException(503,"AI 暂不可用，请稍后再试");
+            var result=parse(reply.content());
+            db.sql("UPDATE teaching_review SET fingerprint=:hash,content=:data,requested_at='2000-01-01' WHERE assignment_id=:aid AND problem_id=:pid")
+                .param("data",reply.content()).param("aid",aid).param("pid",pid).param("hash",hash).update();
+            return result;
+        } catch (RuntimeException e) {
+            db.sql("UPDATE teaching_review SET requested_at='2000-01-01' WHERE assignment_id=:aid AND problem_id=:pid")
+                .param("aid",aid).param("pid",pid).update();
+            throw e;
+        }
     }
 
     private Review parse(String data) {

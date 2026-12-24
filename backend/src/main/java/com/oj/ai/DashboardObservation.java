@@ -79,24 +79,31 @@ public class DashboardObservation {
                 FROM dashboard_observation WHERE teacher_id=:id FOR UPDATE
                 """).param("id",teacher).query().singleRow();
             if (snap.key().equals(row.get("snapshot_key")) && row.get("advice")!=null) return row.get("advice").toString();
-            if (row.get("advice")==null && ((Number)row.get("busy")).intValue()==1)
+            if (((Number)row.get("busy")).intValue()==1)
                 throw new ApiException(429,"正在生成观察，请稍后刷新");
             if (db.sql("UPDATE ai_call_budget SET attempts=attempts+1 WHERE scope=:scope AND attempts<:limit")
                 .param("scope",config.scope()).param("limit",config.callLimit()).update()==0)
                 throw new ApiException(429,"AI 调用额度已用完");
-            db.sql("UPDATE dashboard_observation SET snapshot_key=:key,advice=NULL,requested_at=UTC_TIMESTAMP(3) WHERE teacher_id=:id")
-                .param("id",teacher).param("key",snap.key()).update();
+            db.sql("UPDATE dashboard_observation SET requested_at=UTC_TIMESTAMP(3) WHERE teacher_id=:id")
+                .param("id",teacher).update();
             return null;
         });
         if (cached!=null) return cached;
-        String content=model.call(snap.input(),PROMPT).content();
-        if (content==null || context.containsPrivateText(content)) throw new ApiException(503,"AI 暂不可用");
-        String advice;
-        try { advice=json.readTree(content).path("advice").asText("").strip(); }
-        catch (Exception e) { throw new ApiException(503,"AI 返回格式异常"); }
-        if (advice.isBlank() || advice.length()>600) throw new ApiException(503,"AI 返回格式异常");
-        db.sql("UPDATE dashboard_observation SET advice=:text WHERE teacher_id=:id AND snapshot_key=:key")
-            .param("text",advice).param("id",teacher).param("key",snap.key()).update();
-        return advice;
+        try {
+            String content=model.call(snap.input(),PROMPT).content();
+            if (content==null || context.containsPrivateText(content) || context.containsLocalSecret(content))
+                throw new ApiException(503,"AI 暂不可用");
+            String advice;
+            try { advice=json.readTree(content).path("advice").asText("").strip(); }
+            catch (Exception e) { throw new ApiException(503,"AI 返回格式异常"); }
+            if (advice.isBlank() || advice.length()>600) throw new ApiException(503,"AI 返回格式异常");
+            db.sql("UPDATE dashboard_observation SET snapshot_key=:key,advice=:text,requested_at='2000-01-01' WHERE teacher_id=:id")
+                .param("text",advice).param("id",teacher).param("key",snap.key()).update();
+            return advice;
+        } catch (RuntimeException e) {
+            db.sql("UPDATE dashboard_observation SET requested_at='2000-01-01' WHERE teacher_id=:id")
+                .param("id",teacher).update();
+            throw e;
+        }
     }
 }
