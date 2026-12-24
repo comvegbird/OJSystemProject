@@ -124,27 +124,69 @@ async function courseView(courseId, chapterId) {
     ]))));
 }
 
+async function activeTeachers() {
+  const teachers = [];
+  for (let page = 1; ; page++) {
+    const result = await api('/admin/users?' + query({
+      role: 'TEACHER', status: 'ACTIVE', page, pageSize: 100
+    }));
+    teachers.push(...result.items);
+    if (!result.items.length || page * 100 >= result.total) break;
+  }
+  return teachers;
+}
+
 async function coursesView() {
-  const [courses, teachersPage] = await Promise.all([
+  const [courses, teacherResult] = await Promise.all([
     api('/courses'),
-    api('/admin/users?' + query({role: 'TEACHER', status: 'ACTIVE', pageSize: 100})).catch(() => ({items: []}))
+    activeTeachers().then(items => ({items, failed: false}), () => ({items: [], failed: true}))
   ]);
-  const teachers = teachersPage.items || [];
-  const teacherMap = new Map(teachers.map(t => [t.id, `${t.displayName} (${t.username})`]));
-  const create = () => modalForm('新建课程', [
-    label('课程代码', input('code', '', {required: true, maxLength: 64})),
-    label('课程名称', input('title', '', {required: true, maxLength: 200})),
-    label('课程说明', box('description', '', {maxLength: 2000})),
-    teachers.length
-      ? label('任课教师', select('teacherId', teachers.map(t => [t.id, `${t.displayName} · ${t.username} (#${t.id})`]), teachers[0].id, {required: true}))
-      : label('教师账号编号', input('teacherId', '', {required: true, type: 'number', min: 1}))
-  ], data => post('/admin/courses', {...Object.fromEntries(data), teacherId: Number(data.get('teacherId'))}), '课程已分配。');
+  const teachers = teacherResult.items;
+  const teacherMap = new Map(teachers.map(teacher => [teacher.id, teacher]));
+  const create = () => {
+    const teacherField = teachers.length
+      ? [
+          label('任课教师', select('teacherId', teachers.map(teacher => [
+            teacher.id, `${teacher.displayName} · ${teacher.username} (#${teacher.id})`
+          ]), teachers[0].id, {required: true})),
+          el('small', {}, '仅列出状态为启用的教师账号。')
+        ]
+      : teacherResult.failed
+        ? label('教师账号编号', input('teacherId', '', {
+            required: true, type: 'number', min: 1, placeholder: '请输入已启用的教师账号编号'
+          }))
+        : el('p', {className: 'notice'}, '暂无启用的教师账号，请先在「用户与权限」中创建或启用教师账号。');
+    modalForm('新建课程', [
+      label('课程代码', input('code', '', {required: true, maxLength: 64, placeholder: '例如 CS-2026'})),
+      label('课程名称', input('title', '', {required: true, maxLength: 200})),
+      label('课程说明', box('description', '', {maxLength: 2000})),
+      teacherField
+    ], data => {
+      const code = String(data.get('code') || '').trim();
+      const title = String(data.get('title') || '').trim();
+      const description = String(data.get('description') || '').trim();
+      if (!code) throw new Error('请填写课程代码。');
+      if (code.length > 64) throw new Error('课程代码不能超过 64 个字符。');
+      if (!title) throw new Error('请填写课程名称。');
+      if (title.length > 200) throw new Error('课程名称不能超过 200 个字符。');
+      if (description.length > 2000) throw new Error('课程说明不能超过 2000 个字符。');
+      const teacherId = Number(data.get('teacherId'));
+      if (!Number.isSafeInteger(teacherId) || teacherId < 1) {
+        throw new Error(teachers.length ? '请选择任课教师。'
+          : teacherResult.failed ? '请填写有效的教师账号编号。' : '暂无启用的教师账号，请先创建或启用教师账号。');
+      }
+      return post('/admin/courses', {code, title, description, teacherId});
+    }, '课程已创建并分配。');
+  };
   return el('div', {}, titleBar('课程分配', btn('新建课程', create, 'primary')),
-    panel(null, table(['代码', '课程', '说明', '任课教师', '大纲'], courses.map(course => [
-      course.code, course.title, course.description ?? '—',
-      teacherMap.get(course.teacherId) || ('#' + course.teacherId),
-      el('a', {href:'#outline/' + course.id}, '管理章节')
-    ]))));
+    panel(null, table(['代码', '课程', '说明', '任课教师', '大纲'], courses.map(course => {
+      const teacher = teacherMap.get(course.teacherId);
+      return [
+        course.code, course.title, course.description ?? '—',
+        teacher ? el('div', {}, teacher.displayName, el('small', {}, `${teacher.username} · #${teacher.id}`)) : '#' + course.teacherId,
+        el('a', {href: '#outline/' + course.id}, '管理章节')
+      ];
+    }))));
 }
 
 startStaff(async path => {

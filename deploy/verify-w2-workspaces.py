@@ -190,7 +190,7 @@ def run(browser, base, output):
     admin.get_by_role('button', name='新建课程').click()
     administrator_modal.get_by_label('课程代码').fill('VERIFY-' + tag)
     administrator_modal.get_by_label('课程名称').fill('另一门验收课程 ' + tag)
-    administrator_modal.get_by_label('教师账号编号').fill(str(other_teacher['id']))
+    administrator_modal.get_by_label('任课教师').select_option(str(other_teacher['id']))
     other_course = submit_dialog(admin, '保存', 'POST', '/admin/courses', 201)
     expect(admin.get_by_role('row').filter(has_text=other_course['code'])).to_be_visible()
     other_class = request(admin, 'POST', '/classes', {'courseId': other_course['id'], 'name': '班外验收班'})

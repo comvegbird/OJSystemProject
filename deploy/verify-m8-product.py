@@ -34,7 +34,7 @@ def setup_course(admin, teacher, suffix, output):
     title = "算法设计与分析 M8 " + suffix
     modal.get_by_label("课程代码").fill("M8-" + suffix)
     modal.get_by_label("课程名称").fill(title)
-    modal.get_by_label("教师账号编号").fill(str(oj.request(teacher, "GET", "/me")["id"]))
+    modal.get_by_label("任课教师").select_option(str(oj.request(teacher, "GET", "/me")["id"]))
     course = oj.submit_dialog(admin, "保存", "POST", "/admin/courses", 201)
     expect(admin.get_by_role("cell", name=title, exact=True)).to_be_visible()
     screenshot(admin, output, "admin-course")
