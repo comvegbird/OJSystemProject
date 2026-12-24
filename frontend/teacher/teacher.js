@@ -308,8 +308,14 @@ function editAssignment(classes, assignment, source) {
       chapterSelect.value = String(selected ?? '');
     };
     updateChapters((assignment||source)?.chapterId);
-    const chosen = new Map(((assignment||source)?.problems ?? []).map(problem => [problem.id, problem.title]));
-    const selected = el('div', {className: 'actions'});
+    const src = assignment || source;
+    const initialScores = src?.problemScores || {};
+    const chosen = new Map((src?.problems ?? []).map(problem => [problem.id, {
+      title: problem.title,
+      score: Number(initialScores[problem.id] ?? initialScores[String(problem.id)] ?? 10)
+    }]));
+    const selected = el('div', {className: 'chosen-problems'});
+    const scoreSummary = el('div', {className: 'chosen-summary'});
     const matches = el('div');
     const topic=select('topic',[['','全部知识点']]);
     const updateTopics=async()=>{
@@ -326,17 +332,47 @@ function editAssignment(classes, assignment, source) {
     };
     const difficulty=select('difficulty',[['','全部难度'],...difficultyNames.map((n,i)=>[i+1,n])]);
     const search = input('problemSearch', '', {type: 'search', maxLength: 100});
-    const renderSelected = () => {
-      selected.replaceChildren(...Array.from(chosen, ([id, title]) => btn('移除 ' + title, () => {
-        chosen.delete(id);
+    const totalScoreOf = () => [...chosen.values()].reduce((sum, item) => sum + (Number(item.score) || 0), 0);
+    const updateSummary = () => {
+      const sum = totalScoreOf();
+      const equalBtn = chosen.size ? btn('均分 100 分', () => {
+        const ids = [...chosen.keys()];
+        const n = ids.length;
+        ids.forEach((pid, idx) => {
+          const score = n >= 100 ? 1 : (idx + 1 > n - (100 % n) ? Math.floor(100 / n) + 1 : Math.floor(100 / n));
+          chosen.get(pid).score = score;
+        });
         renderSelected();
-      })));
+      }, 'staff-secondary') : null;
+      scoreSummary.replaceChildren(el('span', {}, `已选 ${chosen.size} 题 · 总分 ${sum} 分`), equalBtn);
       const footer=staffDialog.querySelector('form > .actions:last-child');
       if(footer){
         let count=footer.querySelector('output');
         if(!count){count=el('output');footer.prepend(count);}
-        count.textContent='已选 '+chosen.size+' 题';
+        count.textContent=`已选 ${chosen.size} 题 · 总分 ${sum} 分`;
       }
+    };
+    const renderSelected = () => {
+      if (!chosen.size) {
+        selected.replaceChildren(hint('尚未选择题目，请在下方筛选并选用。'));
+      } else {
+        selected.replaceChildren(...Array.from(chosen, ([id, item], index) => {
+          const scoreInput = input('score_' + id, String(item.score), {
+            type: 'number', min: 1, max: 1000, step: 1, required: true,
+            className: 'score-input', 'aria-label': item.title + ' 分值'
+          });
+          scoreInput.addEventListener('input', () => {
+            const val = Number(scoreInput.value);
+            if (Number.isFinite(val) && val > 0) item.score = Math.round(val);
+            updateSummary();
+          });
+          return el('div', {className: 'chosen-problem-row'},
+            el('span', {className: 'chosen-problem-title'}, `${index + 1}. ${item.title}`),
+            el('span', {className: 'score-field'}, scoreInput, el('span', {}, '分')),
+            btn('移除', () => { chosen.delete(id); renderSelected(); }));
+        }));
+      }
+      updateSummary();
       for(const b of matches.querySelectorAll('[data-choose]')){
         b.disabled=chosen.has(Number(b.dataset.choose));
         b.textContent=b.disabled?'已选':'选用';
@@ -352,7 +388,7 @@ function editAssignment(classes, assignment, source) {
         if (version !== searchVersion) return;
         const items = data.items.filter(item => item.visibility !== 'hidden');
         matches.replaceChildren(table(['题目', '操作'], items.map(item => [item.title, el('button',{type:'button','aria-label':'选用 '+item.title,'data-choose':item.id,onclick:() => {
-          chosen.set(item.id, item.title);
+          chosen.set(item.id, {title: item.title, score: 10});
           renderSelected();
         }},'选用')])), pager(data, searchProblems));
         renderSelected();
@@ -370,24 +406,36 @@ function editAssignment(classes, assignment, source) {
         void searchProblems();
       }
     });
-    modalForm(assignment ? '编辑草稿作业' : '新建作业', [
-      textField('作业标题', 'title', (assignment||source)?.title, 200), descriptionField((assignment||source)?.description, 5000),
+    const isPublished = assignment && assignment.status === 'PUBLISHED';
+    const initialDeadlineStr = deadlineInput(assignment?.deadline);
+    modalForm(assignment ? (isPublished ? '修改作业信息' : '编辑草稿作业') : '新建作业', [
+      isPublished ? el('p', {className: 'notice'}, '支持调整作业基本信息、截止时间、增减题目及各题分值；保存后学生成绩与班级统计将即时重算。') : null,
+      textField('作业标题', 'title', src?.title, 200), descriptionField(src?.description, 5000),
       el('div', {className: 'form-row'}, label('班级', groupSelect), label('章节', chapterSelect),
-        label('截止时间（浏览器本地时间）', input('deadline', deadlineInput(assignment?.deadline), {type: 'datetime-local'}))),
-      el('fieldset', {}, el('legend', {}, '作业题目'), selected,
+        label('截止时间（浏览器本地时间）', input('deadline', initialDeadlineStr, {type: 'datetime-local'}))),
+      el('fieldset', {}, el('legend', {}, '作业题目与分值'), scoreSummary, selected,
         el('div', {className: 'form-row'}, label('搜索可用题目', search),label('知识点',topic),label('难度',difficulty), btn('查找题目', () => searchProblems())), matches)
     ], data => {
       const deadline = data.get('deadline');
-      if (deadline && new Date(deadline).getTime() <= Date.now()) {
-        throw new Error('截止时间必须晚于当前时间。');
+      const deadlineChanged = !assignment || deadline !== initialDeadlineStr;
+      if (deadlineChanged && deadline && new Date(deadline).getTime() <= Date.now()) {
+        throw new Error('新的截止时间必须晚于当前时间。');
       }
+      const problemScores = Array.from(chosen, ([problemId, item]) => {
+        const s = Number(item.score);
+        if (!Number.isInteger(s) || s < 1 || s > 1000) throw new Error(`题目「${item.title}」分值须为 1 至 1000 的整数。`);
+        return {problemId, score: s};
+      });
+      const resolvedDeadline = !deadlineChanged
+        ? (assignment?.deadline ?? null)
+        : (deadline ? new Date(deadline).toISOString().slice(0, -1) : null);
       const json = {classId: Number(groupSelect.value), chapterId: Number(data.get('chapterId')) || null,
         title: data.get('title').trim(), description: data.get('description'),
-        deadline: deadline ? new Date(deadline).toISOString().slice(0, -1) : null, problemIds: [...chosen.keys()]};
+        deadline: resolvedDeadline, problemIds: [...chosen.keys()], problemScores};
       if (!json.title) throw new Error('作业标题不能为空。');
       if (!json.problemIds.length) throw new Error('请选择至少一道作业题。');
       return assignment ? save('/assignments/' + assignment.id, 'PUT', json) : save('/assignments', 'POST', json);
-    }, '草稿作业已保存。', '保存草稿');
+    }, isPublished ? '作业信息已更新。' : '草稿作业已保存。', isPublished ? '保存修改' : '保存草稿');
     renderSelected();
     void searchProblems();
   });
@@ -397,7 +445,7 @@ function assignmentEditActions(classes, assignment) {
   if (assignment.status !== 'DRAFT') return null;
   if (classes.some(group=>group.id===assignment.classId && group.archived)) return hint('班级已归档，恢复后可编辑或发布草稿。');
   return actions(btn('编辑草稿', () => editAssignment(classes, assignment)),
-    btn('发布作业', () => modalForm('发布作业', [el('p', {}, '发布后本班学生可查看并提交。作业题目和截止时间将锁定。')],
+    btn('发布作业', () => modalForm('发布作业', [el('p', {}, '发布后本班学生可查看并提交。后续仍可随时修改截止时间、增减题目和调整分值。')],
       () => save('/assignments/' + assignment.id + '/publish', 'POST'), '作业已发布。', '确认发布'), 'primary'));
 }
 
@@ -443,7 +491,12 @@ async function assignmentView(id, params, section) {
   const nav = el('nav',{className:'assignment-tabs','aria-label':'作业导航'},
     tabs.map(([key,title,href])=>el('a',{href,'aria-current':key===active?'page':null},title)));
   const page = (...content)=>el('div',{},
-    titleBar(assignment.title, jump('#classes/'+assignment.classId,'返回班级','staff-secondary'), btn('刷新数据', refreshStaff)),
+    titleBar(assignment.title, jump('#classes/'+assignment.classId,'返回班级','staff-secondary'),
+      assignment.status!=='CLOSED' ? btn('修改作业', () => operateDialog(async()=>editAssignment(await api('/classes'), assignment)), 'staff-secondary') : null,
+      btn('刷新数据', refreshStaff)),
+    el('p', {className: 'assignment-deadline-bar'},
+      [assignment.totalScore!=null ? '满分 ' + assignment.totalScore + ' 分' : null,
+        assignment.deadline ? '截止时间：' + date(assignment.deadline) : '无截止时间'].filter(Boolean).join(' · ')),
     nav,content);
 
   if (active==='showcase') {
@@ -455,7 +508,7 @@ async function assignmentView(id, params, section) {
     const visible=students.filter(s=>!pending || s.acceptedProblems<s.totalProblems);
     return page(assignmentPanel(pending?'未完成人员':'学生完成情况',visible.length+' 人',
       jump(root+'/students'+(pending?'':'?pending=1'),pending?'查看全班':'只看未完成','staff-secondary'),
-      visible.length?table(['学生','通过题目','完成状态','操作'],visible.map(student=>[
+      visible.length?table(['学生','得分','通过题目','完成状态','操作'],visible.map(student=>[
         ...studentProgress(student),
         btn('筛查该生提交',()=>{ location.hash=root+'/submissions?'+query({studentId:student.studentId,pending:pending?'1':''}); },'assignment-view')
       ]),'progress-roster'):el('p',{className:'empty'},pending&&students.length?'全班已完成这份作业。':'暂无学生。')));
@@ -475,7 +528,12 @@ async function assignmentView(id, params, section) {
       pager(submissions,n=>navigate({...filters,page:n}))));
   }
   const [stats,students,attempts]=await Promise.all([api(path+'/statistics'),api(path+'/students'),api(path+'/insights')]);
+  const avgScore = students.length
+    ? (students.reduce((sum, s) => sum + Number(s.earnedScore || 0), 0) / students.length).toFixed(1)
+    : '—';
+  const maxScore = assignment.totalScore ?? (students[0]?.totalScore ?? 0);
   const metrics=[['整份全对',stats.acceptedStudents+'/'+stats.studentCount],
+    ['班级均分',students.length ? avgScore+' / '+maxScore : '—'],
     ['尝试后无人通过',assignment.problems.filter(p=>attempts.some(a=>a.problemId===p.id)&&!attempts.some(a=>a.problemId===p.id&&a.passed)).length+' 题'],
     ['历史提交',String(stats.submissionCount)]];
   return page(numbers(metrics),problemInsights(assignment,students,attempts,params,next=>{

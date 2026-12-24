@@ -67,4 +67,13 @@ class MistakeServiceTest {
         assertThatThrownBy(() -> service.stats(7L, 366)).isInstanceOf(ApiException.class);
         verifyNoInteractions(mistakes);
     }
+
+    /** 每个学生拥有独立的错题本 AI 配额作用域，默认上限为 5 次。 */
+    @Test
+    void studentAiBudgetIsScopedPerStudentWithDefaultFiveCalls() {
+        var props = new AiProperties(true, "mock", "http://localhost", "demo", null, 10, 1024, 0, 0, 10);
+        assertThat(props.studentQuota()).isEqualTo(5);
+        assertThat(props.studentScope(42L)).isEqualTo("mock:u:42");
+        assertThat(props.studentScope(43L)).isEqualTo("mock:u:43");
+    }
 }

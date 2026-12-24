@@ -72,32 +72,41 @@ public class TeachingInsights {
 
     // Same roster and deadline semantics as TeachingMapper.countAcceptedStudents.
     public List<Map<String,Object>> overview(long teacher) {
-        // 先按学生统计每份作业通过的不同题数，再与作业总题数比较。重复 AC 不能抵掉未通过的题。
+        // 先按学生统计每份作业通过的不同题数与实时得分，再与作业总题数比较。重复 AC 不能抵掉未通过的题或重复加分。
         return db.sql("""
             WITH tasks AS (
-              SELECT a.id, a.class_id, a.title, a.deadline, a.status, a.created_at, COUNT(ap.problem_id) total
+              SELECT a.id, a.class_id, a.title, a.deadline, a.status, a.created_at,
+                     COUNT(ap.problem_id) total, COALESCE(SUM(ap.score), 0) totalScore
               FROM class_group g JOIN assignment a ON a.class_id=g.id
               LEFT JOIN assignment_problem ap ON ap.assignment_id=a.id
               WHERE g.teacher_id=:teacher GROUP BY a.id
             ), progress AS (
-              SELECT a.id, s.user_id,
-                     COUNT(DISTINCT IF(s.status='AC',s.problem_id,NULL)) passed
-              FROM tasks a JOIN assignment_problem ap ON ap.assignment_id=a.id
-              JOIN submission s ON s.assignment_id=a.id AND s.problem_id=ap.problem_id
-              JOIN class_student cs ON cs.class_id=a.class_id AND cs.student_id=s.user_id
-              WHERE s.is_practice=0 AND (a.deadline IS NULL OR s.created_at<a.deadline)
-              GROUP BY a.id,s.user_id
+              SELECT s_ac.assignment_id AS id, s_ac.user_id,
+                     COUNT(DISTINCT IF(s_ac.ac=1,s_ac.problem_id,NULL)) passed,
+                     COALESCE(SUM(IF(s_ac.ac=1,s_ac.score,0)),0) earnedScore
+              FROM (
+                SELECT a.id AS assignment_id, s.user_id, ap.problem_id, ap.score, MAX(s.status='AC') AS ac
+                FROM tasks a JOIN assignment_problem ap ON ap.assignment_id=a.id
+                JOIN submission s ON s.assignment_id=a.id AND s.problem_id=ap.problem_id
+                JOIN class_student cs ON cs.class_id=a.class_id AND cs.student_id=s.user_id
+                WHERE s.is_practice=0 AND (a.deadline IS NULL OR s.created_at<a.deadline)
+                GROUP BY a.id, s.user_id, ap.problem_id, ap.score
+              ) s_ac
+              GROUP BY s_ac.assignment_id, s_ac.user_id
             ), sizes AS (
               SELECT cs.class_id,COUNT(*) n FROM class_student cs JOIN class_group g ON g.id=cs.class_id
               WHERE g.teacher_id=:teacher GROUP BY cs.class_id
             )
             SELECT g.id classId,g.name className,g.course_id courseId,c.title courseName,COALESCE(sz.n,0) students,
-                   a.id assignmentId,a.title,a.status,a.deadline,a.total,COUNT(p.user_id) attempted,
-                   COALESCE(SUM(p.passed=a.total),0) completed
+                   a.id assignmentId,a.title,a.status,a.deadline,a.total,a.totalScore,
+                   COUNT(p.user_id) attempted,
+                   COALESCE(SUM(p.passed=a.total),0) completed,
+                   CASE WHEN COALESCE(sz.n,0)>0 AND a.id IS NOT NULL
+                        THEN ROUND(COALESCE(SUM(p.earnedScore),0)/sz.n,1) ELSE NULL END avgScore
             FROM class_group g JOIN course c ON c.id=g.course_id
             LEFT JOIN sizes sz ON sz.class_id=g.id LEFT JOIN tasks a ON a.class_id=g.id
             LEFT JOIN progress p ON p.id=a.id WHERE g.teacher_id=:teacher
-            GROUP BY g.id,c.title,sz.n,a.id,a.title,a.status,a.deadline,a.total,a.created_at
+            GROUP BY g.id,c.title,sz.n,a.id,a.title,a.status,a.deadline,a.total,a.totalScore,a.created_at
             ORDER BY a.created_at DESC,a.id DESC,g.id
             """).param("teacher",teacher).query().listOfRows();
     }
@@ -226,7 +235,7 @@ public class TeachingInsights {
         if (teaching.listStudents(group,teacher,"TEACHER").stream().noneMatch(u->u.id()==student))
             throw new ApiException(404,"学生不在本班");
         return db.sql("""
-            SELECT a.id,a.title,ap.problem_id problemId,COUNT(s.id) tries,
+            SELECT a.id,a.title,ap.problem_id problemId,ap.score,COUNT(s.id) tries,
               COALESCE(MAX(s.status='AC'),0) passed,
               (SELECT GROUP_CONCAT(DISTINCT k.title ORDER BY k.title SEPARATOR '、')
                FROM problem_knowledge_point pk JOIN knowledge_point k ON pk.knowledge_point_id=k.id
@@ -236,7 +245,7 @@ public class TeachingInsights {
             LEFT JOIN submission s ON s.assignment_id=a.id AND s.problem_id=ap.problem_id AND s.user_id=:student
               AND s.is_practice=0 AND (a.deadline IS NULL OR s.created_at<a.deadline)
             WHERE a.class_id=:groupId AND a.status<>'DRAFT'
-            GROUP BY a.id,a.title,ap.problem_id,g.course_id,ap.sort_order ORDER BY a.id DESC,ap.sort_order
+            GROUP BY a.id,a.title,ap.problem_id,ap.score,g.course_id,ap.sort_order ORDER BY a.id DESC,ap.sort_order
             """).param("student",student).param("groupId",group).query().listOfRows();
     }
 

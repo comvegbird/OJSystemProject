@@ -143,9 +143,13 @@ public class MistakeService {
     }
 
     private Analysis toAnalysis(long userId, AiAnalysisStore.Job job) {
-        if (job == null) return new Analysis("NOT_REQUESTED", settings.available(), null, null, null, List.of(), null);
+        int limit = settings.studentQuota();
+        int remaining = Math.max(0, limit - store.studentUsedCalls(userId, settings));
+        if (job == null) {
+            return new Analysis("NOT_REQUESTED", settings.available(), null, null, null, List.of(), null, remaining, limit);
+        }
         if (!"READY".equals(job.state())) {
-            return new Analysis(job.state(), settings.available(), job.failureCode(), null, null, List.of(), null);
+            return new Analysis(job.state(), settings.available(), job.failureCode(), null, null, List.of(), null, remaining, limit);
         }
         try {
             var result = json.readTree(job.result());
@@ -161,9 +165,9 @@ public class MistakeService {
                         assignmentId, row.path("reason").asText(), feedback));
             }
             return new Analysis("READY", settings.available(), null, result.get("analysis"),
-                    result.get("knowledgeLabels"), recommendations, job.readyAt());
+                    result.get("knowledgeLabels"), recommendations, job.readyAt(), remaining, limit);
         } catch (JsonProcessingException e) {
-            return new Analysis("UNAVAILABLE", settings.available(), "INVALID_REPORT", null, null, List.of(), null);
+            return new Analysis("UNAVAILABLE", settings.available(), "INVALID_REPORT", null, null, List.of(), null, remaining, limit);
         }
     }
 

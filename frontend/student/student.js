@@ -654,15 +654,22 @@ async function renderAssignment(id, params, get) {
   const assignment = await get('/assignments/' + id);
   const posts = assignment.deadline ? await get('/assignments/' + id + '/showcase') : null;
   const closed = isClosed(assignment);
+  const scoreOf = pid => assignment.problemScores?.[pid] ?? assignment.problemScores?.[String(pid)];
+  let earnedScore = 0;
+  let totalScore = 0;
   const rows = assignment.problems.map(problem => {
     const status = assignment.problemProgress?.[problem.id] || 'UNSTARTED';
+    const pts = Number(scoreOf(problem.id) ?? 0);
+    totalScore += pts;
+    if (status === 'AC') earnedScore += pts;
     return [
       '#' + problem.id, link(problem.title, route('problem/' + problem.id, {assignment: assignment.id})),
+      pts ? badge(pts + ' 分') : '—',
       difficultyBadge(problem.difficulty), badge(STATUS[status] || '状态未知', progressTone(status))
     ];
   });
   const problemsPane = element('div', {class: 'assignment-pane', role: 'tabpanel'},
-    rows.length ? table(['题号', '题目', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。'));
+    rows.length ? table(['题号', '题目', '分值', '难度', '完成状态'], rows) : empty('本作业暂无可查看的题目。'));
   const solutionsPane = posts ? element('div', {class: 'assignment-pane', role: 'tabpanel', hidden: true},
     classSolutions(assignment, posts)) : null;
 
@@ -700,7 +707,7 @@ async function renderAssignment(id, params, get) {
 
   const tabsHead = element('div', {class: 'assignment-tabs-bar'},
     tabBar,
-    link('查看本作业提交', route('records', {assignment: id}), 'assignment-records-link'));
+    link('查看本作业提交', route('records', {assignment: id, back: route('assignment/' + id)}), 'assignment-records-link'));
 
   const {total, completed} = assignmentProgress(assignment);
   return [
@@ -708,7 +715,8 @@ async function renderAssignment(id, params, get) {
     panel(element('div', {class: 'row between'}, element('h2', {}, '作业进度'),
       badge(total > 0 && completed === total ? '已完成' : closed ? '已截止' : '待完成',
         total > 0 && completed === total ? 'pass' : closed ? 'fail' : 'wait')),
-      text(assignment.deadline ? '截止 ' + formatDate(assignment.deadline) : '无截止时间', 'muted'),
+      text([totalScore ? `当前得分 ${earnedScore} / ${totalScore} 分` : null,
+        assignment.deadline ? '截止 ' + formatDate(assignment.deadline) : '无截止时间'].filter(Boolean).join(' · '), 'muted'),
       progressLine(assignment)),
     panel(tabsHead, problemsPane, solutionsPane)
   ];
@@ -1169,10 +1177,11 @@ async function renderProblem(id, params, get, signal) {
     }
   });
   const title = heading(problem.title, null, returnPath, fromMistake ? '返回错题复盘' : assignment ? '返回作业' : '返回题目列表');
+  const currentProblemUrl = route('problem/' + id, {assignment: assignmentId, back: params.get('back')});
   title.append(element('div', {class: 'row meta'},
-    link('本题提交记录', route('records', {problem: id, assignment: assignmentId})),
+    link('本题提交记录', route('records', {problem: id, assignment: assignmentId, back: currentProblemUrl})),
     !assignment || problem.visibility === 'class'
-      ? link('优秀题解', route('solutions/' + id, {assignment: assignmentId})) : null));
+      ? link('优秀题解', route('solutions/' + id, {assignment: assignmentId, back: currentProblemUrl})) : null));
   return [title,
     closed ? text('作业已截止，后续提交记录为课后练习。', 'notice wait') : null,
     element('div', {class: 'grid workspace-grid'}, problemStatement(problem), splitGrip(),
@@ -1183,7 +1192,11 @@ const SOLUTION_KINDS = {TEACHING_COMPARISON: '教学参考', ACCEPTED_REFERENCE:
 
 async function renderSolutions(problemId, params, get) {
   const assignmentId = positive(params.get('assignment'));
-  const filters = {assignment: assignmentId, strategy: params.get('strategy'), tag: params.get('tag')};
+  const backParam = params.get('back') || '';
+  const returnToProblem = /^#problem\/\d+(?:\?|$)/.test(backParam)
+    ? backParam
+    : route('problem/' + problemId, {assignment: assignmentId});
+  const filters = {assignment: assignmentId, strategy: params.get('strategy'), tag: params.get('tag'), back: backParam || null};
   const search = new URLSearchParams({page: positive(params.get('page')) || 1, pageSize: PAGE_SIZE});
   const scope = new URLSearchParams();
   if (assignmentId) {
@@ -1203,12 +1216,13 @@ async function renderSolutions(problemId, params, get) {
     element('div', {class: 'row'}, solution.tags.map(tag => badge(tag)))
   ]);
   return [
-    heading('优秀题解', problem.title, route('problem/' + problemId, {assignment: assignmentId}), '返回题目'),
+    heading('优秀题解', problem.title, returnToProblem, '返回题目'),
     panel(filtersForm(path, [
       assignmentId ? element('input', {type: 'hidden', name: 'assignment', value: assignmentId}) : null,
+      backParam ? element('input', {type: 'hidden', name: 'back', value: backParam}) : null,
       field('算法策略', 'strategy', filters.strategy),
       field('标签', 'tag', filters.tag, null, {maxlength: 48})
-    ], route(path, {assignment: assignmentId})), rows.length ? table(['题解', '算法策略', '时间复杂度', '空间复杂度', '标签'], rows)
+    ], route(path, {assignment: assignmentId, back: backParam || null})), rows.length ? table(['题解', '算法策略', '时间复杂度', '空间复杂度', '标签'], rows)
       : empty('当前没有符合条件的公开题解。'),
     pagination(data, path, filters))
   ];
@@ -1220,7 +1234,8 @@ async function renderSolution(id, params, get) {
   const detail = await get(path);
   const {summary} = detail;
   const back = route('solutions/' + detail.problemId,
-    {assignment: assignmentId, strategy: params.get('strategy'), tag: params.get('tag'), page: positive(params.get('page'))});
+    {assignment: assignmentId, strategy: params.get('strategy'), tag: params.get('tag'),
+      page: positive(params.get('page')), back: params.get('back') || null});
   return [
     heading(summary.title, null, back, '返回优秀题解'),
     panel(element('div', {class: 'row meta'}, badge(summary.strategy), badge(SOLUTION_KINDS[summary.kind]),
@@ -1240,6 +1255,14 @@ async function renderRecords(params, get) {
   const status = STATUS[params.get('status')] ? params.get('status') : '';
   const problem = positive(params.get('problem'));
   const assignment = positive(params.get('assignment'));
+  const backParam = params.get('back') || '';
+  const safeBack = /^#(?:problem|assignment|mistake|chapter)\/\d+(?:\?|$)/.test(backParam) ? backParam : '';
+  const returnHref = safeBack
+    || (problem ? route('problem/' + problem, {assignment}) : assignment ? route('assignment/' + assignment) : null);
+  const returnLabel = returnHref
+    ? (returnHref.startsWith('#assignment/') ? '返回作业' : returnHref.startsWith('#mistake/') ? '返回错题复盘' : '返回题目')
+    : null;
+  const currentRecordsUrl = route('records', {status, problem, assignment, page: page > 1 ? page : null, back: safeBack || null});
   const query = new URLSearchParams({page, pageSize: PAGE_SIZE});
   if (status) query.set('status', status);
   if (problem) query.set('problemId', problem);
@@ -1249,21 +1272,23 @@ async function renderRecords(params, get) {
     get('/assignments').catch(() => [])
   ]);
   const rows = records.items.map((item) => [
-    link('#' + item.id, route('submission/' + item.id), null), item.problemTitle,
+    link('#' + item.id, route('submission/' + item.id, {back: currentRecordsUrl}), null),
+    link(item.problemTitle, route('problem/' + item.problemId, {assignment: item.assignmentId}), null),
     item.assignmentId ? (item.isPractice ? '课后练习 · ' : '作业 · ') +
       (assignments.find(({id}) => id === item.assignmentId)?.title || '#' + item.assignmentId) : '自主练习',
     verdictBadge(item.status, true), formatDate(item.createdAt)
   ]);
-  return [heading('提交记录', '查看历史代码、正式评测结果和诊断。'),
+  return [heading('提交记录', '查看历史代码、正式评测结果和诊断。', returnHref, returnLabel),
     panel(filtersForm('records', [
+      safeBack ? element('input', {type: 'hidden', name: 'back', value: safeBack}) : null,
       field('状态', 'status', status, [['', '全部状态'], ...Object.entries(STATUS).slice(0, 9).map(([key, title]) => [key, key + ' · ' + title])]),
       field('题号', 'problem', problem, null, {type: 'number', min: 1, placeholder: '输入题号'}),
       field('作业', 'assignment', assignment, [['', '全部'], ...assignments.map(({id, title}) => [id, title])])
     ]), rows.length ? table(['提交编号', '题目', '提交来源', '状态', '提交时间'], rows) : empty('没有符合条件的提交。'),
-    pagination(records, 'records', {status, problem, assignment}))];
+    pagination(records, 'records', {status, problem, assignment, back: safeBack || null}))];
 }
 
-async function renderSubmission(id, get, signal) {
+async function renderSubmission(id, params, get, signal) {
   const submission = await get('/submissions/' + id);
   if (signal.aborted) return [];
   // Keep the verdict available even if the problem is no longer accessible.
@@ -1300,13 +1325,17 @@ async function renderSubmission(id, get, signal) {
     result.append(summary(submission), diagnostic);
     void loadDiagnostic(diagnostic, submission, signal);
   }
-  const title = heading(submission.problemTitle, null, '#records', '返回提交记录');
+  const backParam = params?.get('back') || '';
+  const returnRecords = /^#(?:records|mistake\/\d+|problem\/\d+)(?:\?|$)/.test(backParam) ? backParam : '#records';
+  const returnRecordsLabel = returnRecords.startsWith('#mistake/') ? '返回错题复盘'
+    : returnRecords.startsWith('#problem/') ? '返回题目' : '返回提交记录';
+  const title = heading(submission.problemTitle, null, returnRecords, returnRecordsLabel);
   title.append(element('div', {class: 'row muted small'},
     element('span', {}, '提交编号 #' + submission.id),
     element('span', {}, '提交时间 ' + formatDate(submission.createdAt))));
   return [
     element('div', {class: 'row between submission-heading'}, title,
-      link('打开题目', route('problem/' + submission.problemId, {assignment: submission.assignmentId}), 'button')),
+      link('返回做题', route('problem/' + submission.problemId, {assignment: submission.assignmentId}), 'button primary')),
     element('div', {class: 'grid submission-detail'},
       panel(result),
       panel(element('div', {class: 'row'}, element('h2', {}, '提交代码'),
@@ -1361,7 +1390,7 @@ async function render() {
     else if (name === 'records') content = await renderRecords(params, get);
     else if (name === 'mistakes') content = await renderMistakes(params, get);
     else if (name === 'mistake' && id) content = await renderMistake(id, params, get, signal);
-    else if (name === 'submission' && id) content = await renderSubmission(id, get, signal);
+    else if (name === 'submission' && id) content = await renderSubmission(id, params, get, signal);
     else content = [heading('页面不存在', null, '#courses', '返回我的课程')];
     if (signal.aborted) return;
     workspace.replaceChildren(...content.filter(Boolean));

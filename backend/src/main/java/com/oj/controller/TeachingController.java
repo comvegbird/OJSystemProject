@@ -150,6 +150,13 @@ public class TeachingController {
         return ApiResponse.ok(teachingService.publishAssignment(id, userId(), role()));
     }
 
+    @PatchMapping("/assignments/{id}/deadline")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<AssignmentDto> updateDeadline(@PathVariable Long id,
+                                                     @Valid @RequestBody AssignmentDeadlineRequest request) {
+        return ApiResponse.ok(teachingService.updateAssignmentDeadline(id, request, userId(), role()));
+    }
+
     @GetMapping("/assignments/{id}/statistics")
     @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
     public ApiResponse<AssignmentStatisticsDto> statistics(@PathVariable Long id) {

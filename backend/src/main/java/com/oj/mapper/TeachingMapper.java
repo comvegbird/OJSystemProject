@@ -6,6 +6,7 @@ import com.oj.entity.ClassGroup;
 import com.oj.entity.Course;
 import com.oj.entity.KnowledgePoint;
 import com.oj.dto.TeachingDtos.AssignmentProblemProgress;
+import com.oj.dto.TeachingDtos.AssignmentProblemScore;
 import com.oj.dto.TeachingDtos.AssignmentStudentProgress;
 import org.apache.ibatis.annotations.*;
 
@@ -125,11 +126,34 @@ public interface TeachingMapper {
     int insertAssignment(Assignment assignment);
 
     @Update("UPDATE assignment SET title=#{title}, description=#{description}, chapter_id=#{chapterId}, deadline=#{deadline}, " +
-            "status=#{status}, updated_at=NOW(3) WHERE id=#{id}")
+            "status=#{status}, updated_at=UTC_TIMESTAMP(3) WHERE id=#{id}")
     int updateAssignment(Assignment assignment);
 
-    @Insert("INSERT INTO assignment_problem(assignment_id, problem_id, sort_order) VALUES(#{assignmentId}, #{problemId}, #{sortOrder})")
-    int addAssignmentProblem(@Param("assignmentId") Long assignmentId, @Param("problemId") Long problemId, @Param("sortOrder") int sortOrder);
+    @Select("""
+            SELECT (
+                (SELECT COUNT(*) FROM reference_solution
+                 WHERE assignment_id = #{assignmentId} AND state = 'PUBLISHED')
+                + (SELECT COUNT(*) FROM class_showcase cs
+                   JOIN submission s ON s.id = cs.submission_id
+                   WHERE s.assignment_id = #{assignmentId} AND cs.state <> 'WITHDRAWN')
+            )
+            """)
+    long countDeadlineDependents(@Param("assignmentId") Long assignmentId);
+
+    @Update("""
+            UPDATE reference_solution
+            SET available_from = #{deadline}
+            WHERE assignment_id = #{assignmentId} AND state = 'PUBLISHED' AND available_from < #{deadline}
+            """)
+    int pushForwardSolutionAvailability(@Param("assignmentId") Long assignmentId,
+                                        @Param("deadline") java.time.LocalDateTime deadline);
+
+    @Insert("INSERT INTO assignment_problem(assignment_id, problem_id, sort_order, score) VALUES(#{assignmentId}, #{problemId}, #{sortOrder}, #{score})")
+    int addAssignmentProblem(@Param("assignmentId") Long assignmentId, @Param("problemId") Long problemId,
+                             @Param("sortOrder") int sortOrder, @Param("score") int score);
+
+    @Select("SELECT problem_id, score FROM assignment_problem WHERE assignment_id = #{assignmentId} ORDER BY sort_order, problem_id")
+    List<AssignmentProblemScore> listAssignmentProblemScores(@Param("assignmentId") Long assignmentId);
 
     @Delete("DELETE FROM assignment_problem WHERE assignment_id = #{assignmentId}")
     void removeAssignmentProblems(@Param("assignmentId") Long assignmentId);
@@ -171,17 +195,28 @@ public interface TeachingMapper {
     long countAcceptedStudents(@Param("assignmentId") Long assignmentId);
 
     @Select("""
-            SELECT u.id AS student_id, u.username, u.display_name, COUNT(DISTINCT ap.problem_id) AS accepted_problems,
-                (SELECT COUNT(*) FROM assignment_problem WHERE assignment_id = #{id}) AS total_problems
+            SELECT u.id AS student_id, u.username, u.display_name,
+                   COALESCE(ps.accepted_problems, 0) AS accepted_problems,
+                   (SELECT COUNT(*) FROM assignment_problem WHERE assignment_id = #{id}) AS total_problems,
+                   COALESCE(ps.earned_score, 0) AS earned_score,
+                   (SELECT COALESCE(SUM(score), 0) FROM assignment_problem WHERE assignment_id = #{id}) AS total_score
             FROM assignment a
             JOIN class_student cs ON cs.class_id = a.class_id
             JOIN app_user u ON u.id = cs.student_id
-            LEFT JOIN submission s ON s.assignment_id = a.id AND s.user_id = u.id
-                AND s.is_practice = 0 AND s.status = 'AC' AND (a.deadline IS NULL OR s.created_at < a.deadline)
-            LEFT JOIN assignment_problem ap ON ap.assignment_id = a.id AND ap.problem_id = s.problem_id
+            LEFT JOIN (
+                SELECT passed.user_id, COUNT(*) AS accepted_problems, SUM(passed.score) AS earned_score
+                FROM (
+                    SELECT DISTINCT s.user_id, ap.problem_id, ap.score
+                    FROM submission s
+                    JOIN assignment a2 ON a2.id = s.assignment_id
+                    JOIN assignment_problem ap ON ap.assignment_id = a2.id AND ap.problem_id = s.problem_id
+                    WHERE a2.id = #{id} AND s.is_practice = 0 AND s.status = 'AC'
+                      AND (a2.deadline IS NULL OR s.created_at < a2.deadline)
+                ) passed
+                GROUP BY passed.user_id
+            ) ps ON ps.user_id = u.id
             WHERE a.id = #{id}
-            GROUP BY u.id, u.username, u.display_name
-            ORDER BY u.id
+            ORDER BY earned_score DESC, accepted_problems DESC, u.id
             """)
     List<AssignmentStudentProgress> assignmentStudentProgress(Long id);
 }

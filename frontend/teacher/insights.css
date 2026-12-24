@@ -257,36 +257,63 @@ summary {cursor:pointer}
 .trend svg {width:100%;color:var(--accent);background:repeating-linear-gradient(var(--bg-subtle) 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
 .trend div {display:flex;justify-content:space-between;gap:12px;font-size:.85rem;overflow-wrap:anywhere}
 .trend span:last-child {text-align:right}
+.task-row {
+  padding: 16px 12px;
+  margin-inline: -12px;
+  border-radius: 10px;
+  transition: background-color var(--fast) var(--ease);
+}
+.task-row:hover { background: var(--row-hover); }
 .task-row > .actions {
-  display:grid;
-  grid-template-columns: 1fr 1.18fr .66fr;
-  gap:8px;
-  width:min(100%, 278px);
-  justify-self:end;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 8px;
+  justify-self: end;
 }
 .task-row > .actions > :is(a,button) {
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
-  min-height:38px;
-  padding:6px 4px;
-  font-size:.94rem;
-  font-weight:600;
-  line-height:1.3;
-  white-space:nowrap;
-  border-radius:var(--control-radius);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 35px;
+  padding: 6px 14px;
+  font-size: .88rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  border-radius: var(--control-radius);
 }
-.task-row > .actions > button { grid-column:3; }
+.task-row .task-edit-btn {
+  background: var(--accent-soft);
+  color: var(--accent-soft-ink);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.task-row .task-edit-btn:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.task-row .task-clone-btn {
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--control-border);
+}
+.task-row .task-clone-btn:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--surface);
+}
 .task-row .pending-link { background:var(--accent-soft); color:var(--accent-soft-ink); border:1px solid transparent; }
 .task-row .pending-link:hover { border-color:var(--accent); }
 @media(min-width:1001px) {
-  .task-row {grid-template-columns:minmax(0,1fr) auto minmax(260px,1fr) 290px}
+  .task-row {grid-template-columns:minmax(0,1.35fr) auto minmax(260px,1.15fr) auto}
 }
 @media(max-width:1000px) {
-  .task-row > .actions {grid-column:1/-1}
+  .task-row > .actions {grid-column:1/-1; justify-self:start}
 }
 @media(max-width:640px) {
-  .task-row > .actions {width:100%; gap:6px}
+  .task-row > .actions {width:100%; justify-content:flex-start; gap:8px}
 }
 
 /* Course outline */
@@ -531,3 +558,16 @@ summary {cursor:pointer}
   .student-progress progress {flex:1;min-width:0}
   .assignment-panel .pager {justify-content:space-between}
 }
+.assignment-deadline-bar {margin:-8px 0 14px;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;}
+.chosen-summary {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:.9rem;font-weight:600;color:var(--accent-soft-ink);background:var(--accent-soft);padding:7px 11px;border-radius:8px;font-variant-numeric:tabular-nums;}
+.chosen-summary button {min-height:30px;padding:3px 10px;font-size:.82rem;}
+.chosen-problems {display:grid;gap:6px;margin-bottom:12px;max-height:220px;overflow:auto;}
+.chosen-problem-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg-subtle);}
+.chosen-problem-title {font-weight:500;overflow-wrap:anywhere;}
+.score-field {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:.88rem;color:var(--muted);}
+.score-input {width:76px;min-height:32px;padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums;}
+.chosen-problem-row button {min-height:32px;padding:3px 10px;font-size:.84rem;}
+.score-badge {display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--accent-soft);color:var(--accent-soft-ink);vertical-align:middle;}
+.student-score {white-space:nowrap;font-variant-numeric:tabular-nums;}
+.student-score strong {font-size:1rem;color:var(--accent);}
+.student-score span {font-size:.86rem;color:var(--muted);}
