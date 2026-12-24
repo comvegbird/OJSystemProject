@@ -370,13 +370,7 @@ function editAssignment(classes, assignment, source) {
         void searchProblems();
       }
     });
-    modalForm(assignment ? '编辑草稿作业' : '新建作业', [
-      textField('作业标题', 'title', (assignment||source)?.title, 200), descriptionField((assignment||source)?.description, 5000),
-      el('div', {className: 'form-row'}, label('班级', groupSelect), label('章节', chapterSelect),
-        label('截止时间（浏览器本地时间）', input('deadline', deadlineInput(assignment?.deadline), {type: 'datetime-local'}))),
-      el('fieldset', {}, el('legend', {}, '作业题目'), selected,
-        el('div', {className: 'form-row'}, label('搜索可用题目', search),label('知识点',topic),label('难度',difficulty), btn('查找题目', () => searchProblems())), matches)
-    ], data => {
+    const saveAssignment = async (data, publish) => {
       const deadline = data.get('deadline');
       if (deadline && new Date(deadline).getTime() <= Date.now()) {
         throw new Error('截止时间必须晚于当前时间。');
@@ -386,8 +380,19 @@ function editAssignment(classes, assignment, source) {
         deadline: deadline ? new Date(deadline).toISOString().slice(0, -1) : null, problemIds: [...chosen.keys()]};
       if (!json.title) throw new Error('作业标题不能为空。');
       if (!json.problemIds.length) throw new Error('请选择至少一道作业题。');
-      return assignment ? save('/assignments/' + assignment.id, 'PUT', json) : save('/assignments', 'POST', json);
-    }, '草稿作业已保存。', '保存草稿');
+      const saved = assignment
+        ? await save('/assignments/' + assignment.id, 'PUT', json)
+        : await save('/assignments', 'POST', json);
+      return publish ? save('/assignments/' + saved.id + '/publish', 'POST') : saved;
+    };
+    modalForm(assignment ? '编辑草稿作业' : '新建作业', [
+      textField('作业标题', 'title', (assignment||source)?.title, 200), descriptionField((assignment||source)?.description, 5000),
+      el('div', {className: 'form-row'}, label('班级', groupSelect), label('章节', chapterSelect),
+        label('截止时间（浏览器本地时间）', input('deadline', deadlineInput(assignment?.deadline), {type: 'datetime-local'}))),
+      el('fieldset', {}, el('legend', {}, '作业题目'), selected,
+        el('div', {className: 'form-row'}, label('搜索可用题目', search),label('知识点',topic),label('难度',difficulty), btn('查找题目', () => searchProblems())), matches)
+    ], data => saveAssignment(data, false), '草稿作业已保存。', '保存草稿',
+      {label: '发布作业', message: '作业已发布。', save: data => saveAssignment(data, true)});
     renderSelected();
     void searchProblems();
   });

@@ -142,25 +142,43 @@ function openDialog(title, body) {
   if (!staffDialog.open) staffDialog.showModal();
 }
 
-function modalForm(title, fields, save, message, submitLabel = '保存') {
+function modalForm(title, fields, save, message, submitLabel = '保存', alternate = null) {
   const errorBox = el('p', {className: 'error', role: 'alert', hidden: true});
-  const submit = el('button', {className: 'primary'}, submitLabel);
-  const form = el('form', {}, fields, errorBox, el('div', {className: 'actions'}, submit));
-  form.addEventListener('submit', async event => {
-    event.preventDefault();
+  const submit = el('button', {type: 'submit', className: alternate ? '' : 'primary'}, submitLabel);
+  const alternateButton = alternate
+    ? el('button', {type: 'button', className: alternate.className ?? 'primary', textContent: alternate.label})
+    : null;
+  const form = el('form', {}, fields, errorBox,
+    el('div', {className: 'actions'}, submit, alternateButton));
+  let pending = false;
+  const run = async (task, notice) => {
+    if (pending) return;
+    pending = true;
     submit.disabled = true;
+    if (alternateButton) alternateButton.disabled = true;
     errorBox.hidden = true;
     try {
-      await save(new FormData(form));
+      await task(new FormData(form));
       staffDialog.close();
       await refreshStaff();
-      notify(message);
+      notify(notice);
     } catch (error) {
       errorBox.textContent = error.message;
       errorBox.hidden = false;
     } finally {
+      pending = false;
       submit.disabled = false;
+      if (alternateButton) alternateButton.disabled = false;
     }
+  };
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    void run(data => save(data), message);
+  });
+  if (alternateButton) alternateButton.addEventListener('click', event => {
+    event.preventDefault();
+    if (!form.reportValidity()) return;
+    void run(data => alternate.save(data), alternate.message ?? message);
   });
   openDialog(title, form);
 }
