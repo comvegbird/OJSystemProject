@@ -75,6 +75,10 @@ services:
       CORS_ORIGINS: ${OJ_SITE_ORIGIN:?Set OJ_SITE_ORIGIN to the exact browser origin}
       AI_ENABLED: ${AI_ENABLED:-false}
     logging: *rotated-log
+  lsp-gateway:
+    restart: unless-stopped
+    mem_limit: 1024m
+    logging: *rotated-log
   judge-worker:
     mem_limit: 768m
     environment:

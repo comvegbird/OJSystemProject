@@ -101,6 +101,23 @@ services:
       rabbitmq:
         condition: service_healthy
 
+  lsp-gateway:
+    build: ./lsp-gateway
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      BACKEND_URL: http://backend:8080/api
+      LSP_GATEWAY_PORT: 8765
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import socket; s=socket.create_connection(('127.0.0.1',8765),2); s.close()"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
   judge-runtime:
     build: ./judge-worker/judge-image
     image: ${JUDGE_COMPILED_IMAGE:-oj-judge-runtime:1.0}
