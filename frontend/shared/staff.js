@@ -257,10 +257,43 @@ async function refreshStaff() {
   }
 }
 
+function setAccountMenu(open) {
+  const panel = document.querySelector('#account-panel');
+  const toggle = document.querySelector('#account-toggle');
+  if (!panel || !toggle) return;
+  panel.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+}
+
+async function openCourseSwitcher() {
+  try {
+    const courses = await api('/courses', {cache: 'no-store'});
+    const active = Number((location.hash.match(/^#courses\/(\d+)/) || [])[1]) || null;
+    const body = courses.length
+      ? el('div', {className: 'course-picker'}, courses.map(course => {
+          const choice = el('button', {type: 'button', className: 'course-choice' + (course.id === active ? ' current' : '')},
+            el('strong', {}, course.title),
+            el('span', {}, [course.code, course.description].filter(Boolean).join(' · ')));
+          choice.onclick = () => {
+            staffDialog.close();
+            const target = '#courses/' + course.id;
+            if (location.hash === target) void refreshStaff();
+            else location.hash = target;
+          };
+          return choice;
+        }))
+      : el('p', {className: 'empty'}, '暂无可切换的课程。');
+    openDialog('切换课程', body);
+  } catch (error) {
+    notify(error.message, true);
+  }
+}
+
 function showStaffLogin(message = '') {
   staffUser = null;
   ++staffRenderVersion;
   if (staffDialog.open) staffDialog.close();
+  setAccountMenu(false);
   staffView.replaceChildren();
   staffLoading.hidden = true;
   staffNav.hidden = true;
@@ -280,7 +313,11 @@ function showStaff(user) {
   document.querySelector('#staff-workspace').hidden = false;
   staffNav.hidden = false;
   document.querySelector('#identity').hidden = false;
-  document.querySelector('#staff-name').textContent = user.displayName;
+  const name = user.displayName || user.username;
+  document.querySelector('#staff-name').textContent = name;
+  document.querySelector('#account-display-name').textContent = name;
+  document.querySelector('#account-username').textContent = '用户名：' + user.username;
+  setAccountMenu(false);
   notify('');
   void refreshStaff();
 }
@@ -290,18 +327,38 @@ async function startStaff(renderer) {
   const form = document.querySelector('#staff-login-form');
   const submit = form.querySelector('button');
   document.querySelector('#dialog-close').onclick = () => staffDialog.close();
+  const accountToggle = document.querySelector('#account-toggle');
+  const accountPanel = document.querySelector('#account-panel');
+  if (accountToggle && accountPanel) {
+    accountToggle.onclick = event => {
+      event.stopPropagation();
+      setAccountMenu(accountPanel.hidden);
+    };
+    accountPanel.addEventListener('click', event => event.stopPropagation());
+    document.addEventListener('click', () => setAccountMenu(false));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !accountPanel.hidden) {
+        setAccountMenu(false);
+        accountToggle.focus();
+      }
+    });
+  }
   const pwBtn = document.querySelector('#change-password');
-  if (pwBtn) pwBtn.onclick = () => modalForm('修改密码', [
-    label('当前密码', input('currentPassword', '', {type: 'password', required: true, maxLength: 128, autocomplete: 'current-password'})),
-    label('新密码（至少 6 位）', input('newPassword', '', {type: 'password', required: true, minLength: 6, maxLength: 72, autocomplete: 'new-password'})),
-    label('确认新密码', input('confirmPassword', '', {type: 'password', required: true, minLength: 6, maxLength: 72, autocomplete: 'new-password'}))
-  ], async data => {
-    const currentPassword = data.get('currentPassword');
-    const newPassword = data.get('newPassword');
-    if (newPassword !== data.get('confirmPassword')) throw new Error('两次输入的新密码不一致。');
-    await api('/me/password', {method: 'POST', json: {currentPassword, newPassword}});
-  }, '密码已修改。', '确认修改');
+  if (pwBtn) pwBtn.onclick = () => {
+    setAccountMenu(false);
+    modalForm('修改密码', [
+      label('当前密码', input('currentPassword', '', {type: 'password', required: true, maxLength: 128, autocomplete: 'current-password'})),
+      label('新密码（至少 6 位）', input('newPassword', '', {type: 'password', required: true, minLength: 6, maxLength: 72, autocomplete: 'new-password'})),
+      label('确认新密码', input('confirmPassword', '', {type: 'password', required: true, minLength: 6, maxLength: 72, autocomplete: 'new-password'}))
+    ], async data => {
+      const currentPassword = data.get('currentPassword');
+      const newPassword = data.get('newPassword');
+      if (newPassword !== data.get('confirmPassword')) throw new Error('两次输入的新密码不一致。');
+      await api('/me/password', {method: 'POST', json: {currentPassword, newPassword}});
+    }, '密码已修改。', '确认修改');
+  };
   document.querySelector('#logout').onclick = () => {
+    setAccountMenu(false);
     clearSession();
     showStaffLogin();
   };

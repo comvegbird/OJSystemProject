@@ -121,7 +121,7 @@ kbd { font: 11px var(--font-mono); padding: 2px 5px; border-radius: 5px; border:
   .compact main.shell { margin-left: 76px; }
   .compact .topbar-inner { padding: 22px 12px 12px; }
   .compact .brand { padding: 0; justify-content: center; }
-  .compact .brand span + span, .compact .nav-group-label, .compact #user-name, .compact .identity::before,
+  .compact .brand span + span, .compact .nav-group-label, .compact .identity-name, .compact .identity-caret,
   .compact #quick-open kbd { display: none; }
   .compact .workspace-nav a, .compact #quick-open, .compact .theme-toggle, .compact #fold-nav {
     justify-content: center; gap: 0; font-size: 0; padding: 0;
@@ -131,7 +131,7 @@ kbd { font: 11px var(--font-mono); padding: 2px 5px; border-radius: 5px; border:
   .compact .theme-toggle::before { content: '☾'; font-size: 21px; }
   [data-theme=dark] .compact .theme-toggle::before { content: '☼'; }
   .compact .identity { padding-inline: 0; justify-content: center; }
-  .compact .identity button { font-size: 12px; padding: 5px; }
+  .compact .identity-trigger { padding: .25rem; justify-content: center; }
   main.shell:has(.workspace-grid) { padding: 16px 20px; }
   #workspace:has(.workspace-grid) { display: flex; flex-direction: column; height: calc(100dvh - 32px); min-height: 570px; }
   #workspace:has(.workspace-grid) .page-head { margin: 0 0 15px; }

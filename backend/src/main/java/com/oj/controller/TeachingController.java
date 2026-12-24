@@ -77,6 +77,13 @@ public class TeachingController {
         return ApiResponse.ok(teachingService.updateKnowledgePoint(id, request, userId(), role()));
     }
 
+    @DeleteMapping("/knowledge-points/{id}")
+    @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
+    public ApiResponse<Void> deleteKnowledgePoint(@PathVariable Long id) {
+        teachingService.deleteKnowledgePoint(id, userId(), role());
+        return ApiResponse.ok(null);
+    }
+
     @GetMapping("/classes")
     public ApiResponse<List<ClassDto>> classes() {
         return ApiResponse.ok(teachingService.listClasses(userId(), role()));

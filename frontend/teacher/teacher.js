@@ -5,6 +5,22 @@ const textField = (caption, name, value, maxlength, required = true) => label(ca
 const descriptionField = (value, maxLength = 2000) => label('说明', box('description', value, {maxLength}));
 const actions = (...buttons) => el('div', {className: 'actions'}, buttons);
 
+function createKnowledgePoint(chapter) {
+  modalForm('新增知识点', [
+    textField('知识点标题', 'title', '', 200),
+    descriptionField('', 2000)
+  ], data => save('/knowledge-points', 'POST', {
+    chapterId: chapter.id, title: data.get('title'), description: data.get('description')
+  }), '知识点已创建。');
+}
+
+function deleteKnowledgePoint(point) {
+  modalForm('删除知识点', [
+    el('p', {}, '确认删除知识点“' + point.title + '”？'),
+    el('p', {className: 'notice'}, '删除后，该知识点与题目的关联也会同时解除，且不可恢复。')
+  ], () => save('/knowledge-points/' + point.id, 'DELETE'), '知识点已删除。', '确认删除');
+}
+
 async function courseView(courseId) {
   const courses=await api('/courses');
   if (!courseId && courses.length===1) courseId=courses[0].id;
@@ -21,13 +37,18 @@ async function courseView(courseId) {
       el('summary',{},el('span',{className:'outline-chapter-index'},String(i+1).padStart(2,'0')),
         el('span',{className:'outline-chapter-title'},ch.title,hint(points.length+' 个知识点')),
         jump('#problems?chapter='+ch.id,'本章题目','outline-chapter-action')),
-      el('div',{className:'outline-points'},points.map(p=>el('div',{className:'outline-row'},
-        el('div',{className:'outline-point'},el('span',{className:'outline-dot','aria-hidden':'true'}),
-          el('div',{},p.title,p.description?hint(p.description):null)),
-        jump('#problems?chapter='+ch.id+'&point='+p.id,'关联题目','outline-link')))));
+      el('div',{className:'outline-points'},
+        points.length?points.map(p=>el('div',{className:'outline-row'},
+          el('div',{className:'outline-point'},el('span',{className:'outline-dot','aria-hidden':'true'}),
+            el('div',{},p.title,p.description?hint(p.description):null)),
+          el('div',{className:'actions outline-actions'},
+            jump('#problems?chapter='+ch.id+'&point='+p.id,'关联题目','outline-link'),
+            btn('删除',()=>deleteKnowledgePoint(p),'danger')))):
+          hint('暂无知识点。'),
+        actions(btn('新增知识点',()=>createKnowledgePoint(ch),'outline-add'))));
   }));
   return el('div',{className:'course-outline'},
-    titleBar(course.title),
+    titleBar(course.title,btn('切换课程',()=>{void openCourseSwitcher();},'staff-secondary')),
     sections.length?sections:panel(null,hint('课程大纲待管理员配置。')));
 }
 

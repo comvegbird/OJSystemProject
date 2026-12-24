@@ -23,7 +23,26 @@
         <a href="#courses">课程分配</a>
       </nav>
       <button type="button" id="theme-toggle" class="theme-toggle">深色模式</button>
-      <div id="identity" class="identity" hidden><span id="staff-name"></span><button id="change-password" type="button">改密</button><button id="logout" type="button">退出</button></div>
+      <div id="identity" class="identity" hidden>
+        <button type="button" class="identity-trigger" id="account-toggle" aria-expanded="false" aria-controls="account-panel" aria-haspopup="dialog">
+          <span class="identity-avatar" aria-hidden="true">●</span>
+          <span class="identity-name" id="staff-name"></span>
+          <span class="identity-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="account-panel" id="account-panel" role="dialog" aria-label="账号信息" hidden>
+          <div class="account-head">
+            <span class="identity-avatar" aria-hidden="true">●</span>
+            <div class="account-meta">
+              <strong id="account-display-name"></strong>
+              <span class="account-username" id="account-username"></span>
+            </div>
+          </div>
+          <div class="account-actions">
+            <button type="button" id="change-password">修改密码</button>
+            <button type="button" id="logout">退出登录</button>
+          </div>
+        </div>
+      </div>
     </div>
   </header>
   <main class="shell page">

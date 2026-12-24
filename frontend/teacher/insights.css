@@ -318,6 +318,10 @@ summary {cursor:pointer}
 .outline-link:after { content:'↗'; font-size:1rem; }
 .outline-link:hover { border-color:var(--accent); background:var(--accent-soft); }
 .outline-row .outline-link { justify-self:end; }
+.outline-actions { justify-content:flex-end; gap:8px; }
+.outline-actions button { min-height:34px; padding:5px 11px; font-size:.86rem; }
+.outline-points > .actions { padding-top:13px; border-top:1px solid var(--line); }
+.outline-add { min-height:36px; }
 
 /* Teaching analytics */
 #staff-view {

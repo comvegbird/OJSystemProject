@@ -118,6 +118,14 @@ public class TeachingService {
         return toKnowledgeDto(point);
     }
 
+    @Transactional
+    public void deleteKnowledgePoint(Long id, Long userId, String role) {
+        KnowledgePoint point = teachingMapper.findKnowledgePoint(id);
+        if (point == null) throw new AuthService.ApiException(404, "知识点不存在");
+        requireChapterManage(point.getChapterId(), userId, role);
+        teachingMapper.deleteKnowledgePoint(id);
+    }
+
     public List<ClassDto> listClasses(Long userId, String role) {
         return teachingMapper.listClasses(role, userId).stream().map(this::toClassDto).toList();
     }

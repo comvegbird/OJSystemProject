@@ -13,6 +13,14 @@ const byId = (id) => document.getElementById(id);
 const workspace = byId('workspace');
 const state = {user: null, controller: null, submitting: false, rateUntil: 0};
 
+function setAccountMenu(open) {
+  const panel = byId('account-panel');
+  const toggle = byId('account-toggle');
+  if (!panel || !toggle) return;
+  panel.hidden = !open;
+  toggle.setAttribute('aria-expanded', String(open));
+}
+
 function element(tag, props = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(props)) {
@@ -59,10 +67,10 @@ function decorateStudyHeader(name) {
   header.append(svg);
 }
 
-function heading(title, subtitle, back, backText) {
-  return element('header', {class: 'page-head'},
+function heading(title, subtitle, back, backText, extra = null) {
+  return element('header', {class: 'page-head' + (extra ? ' page-head-has-action' : '')},
     back ? element('a', {class: 'crumb', href: back, 'aria-label': backText || '返回上一页', title: backText || '返回上一页'}) : null,
-    element('h1', {}, title), subtitle ? text(subtitle, 'muted text') : null);
+    element('h1', {}, title), subtitle ? text(subtitle, 'muted text') : null, extra);
 }
 
 function badge(label, tone = '') {
@@ -104,6 +112,38 @@ function parseRoute() {
 function positive(value) {
   const id = Number(value);
   return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+async function openCourseSwitcher() {
+  try {
+    const courses = await api('/courses', {cache: 'no-store'});
+    const {path, params} = parseRoute();
+    const [name, idValue] = path.split('/');
+    const active = name === 'course' ? positive(idValue) : name === 'chapter' ? positive(params.get('course')) : null;
+    const dlg = element('dialog', {class: 'jump course-dialog', 'aria-label': '切换课程'});
+    const list = courses.length
+      ? element('div', {class: 'course-picker'}, courses.map((course) => {
+          const choice = element('button', {type: 'button', class: 'course-choice' + (course.id === active ? ' current' : '')},
+            element('strong', {}, course.title),
+            element('span', {}, [course.code, course.description].filter(Boolean).join(' · ')));
+          choice.addEventListener('click', () => {
+            dlg.close();
+            const target = route('course/' + course.id);
+            if (location.hash === target) void render();
+            else location.hash = target;
+          });
+          return choice;
+        }))
+      : empty('暂无可切换的课程。');
+    dlg.append(element('div', {},
+      element('h2', {}, '切换课程'), list,
+      element('div', {class: 'row between'}, action('关闭', () => dlg.close(), 'button plain'))));
+    dlg.addEventListener('close', () => dlg.remove());
+    document.body.append(dlg);
+    dlg.showModal();
+  } catch (error) {
+    alert(describeError(error));
+  }
 }
 
 function table(headers, rows) {
@@ -497,7 +537,8 @@ async function renderCourse(id, get) {
   const outline = chapters.length ? element('ol', {class: 'course-outline'}, chapters.map(chapter =>
     element('li', {}, link(chapter.title, route('chapter/' + chapter.id, {course: id}))))) : empty('暂无章节。');
   return [
-    heading(course.title, null, '#courses', '返回我的课程'),
+    heading(course.title, null, '#courses', '返回我的课程',
+      action('切换课程', () => { void openCourseSwitcher(); }, 'button page-head-action')),
     ...classes.filter(group => group.courseId === id).map(group => panel(
       element('div', {class:'row'}, element('h2', {}, group.name),
         group.semester ? badge(group.semester) : null, group.archived ? badge('已归档') : null),
@@ -527,7 +568,8 @@ async function renderChapter(id, params, get) {
   const cleanTopic = name => String(name || '').replace(/^【演示】\s*/, '');
   const pointLinks = [[null, '全部知识点'], ...points.map(({id: pointId, title}) => [pointId, cleanTopic(title)])];
   return [
-    heading(chapter.title, null, route('course/' + courseId), '返回课程'),
+    heading(chapter.title, null, route('course/' + courseId), '返回课程',
+      action('切换课程', () => { void openCourseSwitcher(); }, 'button page-head-action')),
     panel(element('h2', {}, '知识点'),
       points.length ? element('ul', {class: 'list'}, points.map((item) =>
         element('li', {}, element('strong', {}, cleanTopic(item.title)), text(item.description || '', 'muted text')))) :
@@ -1381,6 +1423,7 @@ function showLogin(message = '') {
   state.controller?.abort();
   state.user = null;
   state.rateUntil = 0;
+  setAccountMenu(false);
   workspace.hidden = true;
   workspace.replaceChildren();
   byId('startup').hidden = true;
@@ -1397,7 +1440,11 @@ function showWorkspace(user) {
   byId('login-view').hidden = true;
   byId('navigation').hidden = false;
   byId('identity').hidden = false;
-  byId('user-name').textContent = user.displayName || user.username;
+  const name = user.displayName || user.username;
+  byId('user-name').textContent = name;
+  byId('account-display-name').textContent = name;
+  byId('account-username').textContent = '用户名：' + user.username;
+  setAccountMenu(false);
   workspace.hidden = false;
   void render();
 }
@@ -1424,6 +1471,7 @@ byId('login-form').addEventListener('submit', async (event) => {
 });
 
 byId('password-button')?.addEventListener('click', () => {
+  setAccountMenu(false);
   const dlg = element('dialog', {class: 'jump', 'aria-label': '修改密码'});
   const err = element('p', {class: 'notice error', role: 'alert', hidden: ''});
   const cur = element('input', {type: 'password', required: '', maxLength: 128, autocomplete: 'current-password', placeholder: '输入当前密码'});
@@ -1466,9 +1514,23 @@ byId('password-button')?.addEventListener('click', () => {
 });
 
 byId('logout-button').addEventListener('click', () => {
+  setAccountMenu(false);
   clearSession();
   history.replaceState(null, '', location.pathname + location.search);
   showLogin();
+});
+byId('account-toggle')?.addEventListener('click', (event) => {
+  event.stopPropagation();
+  setAccountMenu(byId('account-panel').hidden);
+});
+byId('account-panel')?.addEventListener('click', (event) => event.stopPropagation());
+document.addEventListener('click', () => setAccountMenu(false));
+document.addEventListener('keydown', (event) => {
+  const panel = byId('account-panel');
+  if (event.key === 'Escape' && panel && !panel.hidden) {
+    setAccountMenu(false);
+    byId('account-toggle')?.focus();
+  }
 });
 window.addEventListener('oj:session-expired', () => showLogin('登录已过期，请重新登录。'));
 window.addEventListener('hashchange', () => { void render(); });

@@ -38,9 +38,24 @@
       <button type="button" id="theme-toggle" class="theme-toggle">深色模式</button>
       <button type="button" id="fold-nav" hidden>收起导航</button>
       <div class="identity" id="identity" hidden>
-        <span id="user-name"></span>
-        <button type="button" id="password-button" class="button plain">改密</button>
-        <button type="button" id="logout-button" class="button plain">退出</button>
+        <button type="button" class="identity-trigger" id="account-toggle" aria-expanded="false" aria-controls="account-panel" aria-haspopup="dialog">
+          <span class="identity-avatar" aria-hidden="true">●</span>
+          <span class="identity-name" id="user-name"></span>
+          <span class="identity-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="account-panel" id="account-panel" role="dialog" aria-label="账号信息" hidden>
+          <div class="account-head">
+            <span class="identity-avatar" aria-hidden="true">●</span>
+            <div class="account-meta">
+              <strong id="account-display-name"></strong>
+              <span class="account-username" id="account-username"></span>
+            </div>
+          </div>
+          <div class="account-actions">
+            <button type="button" id="password-button">修改密码</button>
+            <button type="button" id="logout-button">退出登录</button>
+          </div>
+        </div>
       </div>
     </div>
   </header>

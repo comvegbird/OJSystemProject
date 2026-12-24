@@ -66,6 +66,9 @@ public interface TeachingMapper {
     @Update("UPDATE knowledge_point SET title=#{title}, description=#{description} WHERE id=#{id}")
     int updateKnowledgePoint(KnowledgePoint knowledgePoint);
 
+    @Delete("DELETE FROM knowledge_point WHERE id = #{id}")
+    int deleteKnowledgePoint(@Param("id") Long id);
+
     @Select("<script>" +
             "SELECT * FROM class_group WHERE 1=1 " +
             "<if test='role == \"TEACHER\"'>AND teacher_id = #{userId}</if>" +

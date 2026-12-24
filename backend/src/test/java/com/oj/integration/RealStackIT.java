@@ -253,6 +253,24 @@ class RealStackIT {
         assertThat(studentReport.has("jobId")).isFalse();
         assertThat(studentReport.path("testCases").size()).isEqualTo(1);
         assertThat(getData(diagnosticPath, login("admin")).path("diagnostics").has("internalTrace")).isTrue();
+        long extraPoint = data(postJson("/api/knowledge-points", teacher,
+                Map.of("chapterId", chapter, "title", "待删除知识点-" + tag))).path("id").asLong();
+        response(mvc.perform(put("/api/problems/" + problem + "/knowledge-points")
+                .header("Authorization", bearer(teacher)).contentType("application/json")
+                .content(json.writeValueAsString(Map.of("knowledgePointIds", List.of(point, extraPoint))))), 200);
+        response(mvc.perform(delete("/api/knowledge-points/" + extraPoint)
+                .header("Authorization", bearer(studentToken))), 403);
+        response(mvc.perform(delete("/api/knowledge-points/" + extraPoint)
+                .header("Authorization", bearer(strangerToken))), 403);
+        response(mvc.perform(delete("/api/knowledge-points/" + extraPoint)
+                .header("Authorization", bearer(teacher))), 200);
+        response(mvc.perform(delete("/api/knowledge-points/" + extraPoint)
+                .header("Authorization", bearer(teacher))), 404);
+        assertThat(getData("/api/chapters/" + chapter + "/knowledge-points", teacher).findValues("id"))
+                .extracting(JsonNode::asLong).containsExactly(point);
+        JsonNode remainingPoints = getData("/api/problems/" + problem + "/knowledge-points", teacher);
+        assertThat(remainingPoints.size()).isEqualTo(1);
+        assertThat(remainingPoints.get(0).asLong()).isEqualTo(point);
         System.out.println("PASS diagnostics keep historical internal fields scoped to admins");
         Files.writeString(Path.of("target/stage6-smoke.json"), json.writeValueAsString(
                 Map.of("student", learner.username(), "assignment", assignment, "WA", wrong, "AC", correct)));
