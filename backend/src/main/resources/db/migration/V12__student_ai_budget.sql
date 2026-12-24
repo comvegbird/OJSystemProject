@@ -1,0 +1,2 @@
+ALTER TABLE ai_call_budget
+    MODIFY COLUMN scope VARCHAR(64) NOT NULL;

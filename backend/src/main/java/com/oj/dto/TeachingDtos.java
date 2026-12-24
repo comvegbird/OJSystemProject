@@ -1,6 +1,7 @@
 package com.oj.dto;
 
 import com.oj.dto.ApiDtos.ProblemDto;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,14 +16,33 @@ public final class TeachingDtos {
     public record ClassDto(Long id, Long courseId, String name, Long teacherId, LocalDateTime createdAt,
                            String description, String semester, String announcement, boolean archived) {}
     public record StudentDto(Long id, String username, String displayName) {}
+    public record AssignmentProblemScore(Long problemId, Integer score) {}
+    public record AssignmentProblemScoreRequest(
+            @NotNull @Positive Long problemId,
+            @NotNull @Min(1) @Max(1000) Integer score
+    ) {}
     public record AssignmentDto(Long id, Long classId, Long chapterId, String title, String description,
                                 String status, LocalDateTime deadline, Long createdBy,
-                                LocalDateTime createdAt, List<ProblemDto> problems, Map<Long, String> problemProgress) {}
+                                LocalDateTime createdAt, List<ProblemDto> problems, Map<Long, String> problemProgress,
+                                Map<Long, Integer> problemScores, Integer totalScore) {
+        public AssignmentDto(Long id, Long classId, Long chapterId, String title, String description,
+                             String status, LocalDateTime deadline, Long createdBy,
+                             LocalDateTime createdAt, List<ProblemDto> problems, Map<Long, String> problemProgress) {
+            this(id, classId, chapterId, title, description, status, deadline, createdBy, createdAt, problems, progressOrNull(problemProgress), Map.of(), 0);
+        }
+        private static Map<Long, String> progressOrNull(Map<Long, String> p) { return p; }
+    }
     public record AssignmentProblemProgress(Long problemId, String status) {}
     public record AssignmentStatisticsDto(Long assignmentId, long studentCount, long submissionCount,
                                            long acceptedStudents, double acceptanceRate) {}
     public record AssignmentStudentProgress(Long studentId, String username, String displayName,
-                                            long acceptedProblems, long totalProblems) {}
+                                            long acceptedProblems, long totalProblems,
+                                            long earnedScore, long totalScore) {
+        public AssignmentStudentProgress(Long studentId, String username, String displayName,
+                                         long acceptedProblems, long totalProblems) {
+            this(studentId, username, displayName, acceptedProblems, totalProblems, 0L, 0L);
+        }
+    }
 
     public record ChapterUpdateRequest(@NotBlank @Size(max = 200) String title, Integer sortOrder) {}
     public record KnowledgePointUpdateRequest(@NotBlank @Size(max = 200) String title,
@@ -35,8 +55,16 @@ public final class TeachingDtos {
             @NotBlank @Size(max = 200) String title,
             @Size(max = 5000) String description,
             LocalDateTime deadline,
-            @NotEmpty List<@NotNull @Positive Long> problemIds
-    ) {}
+            @NotEmpty List<@NotNull @Positive Long> problemIds,
+            List<@NotNull @Valid AssignmentProblemScoreRequest> problemScores
+    ) {
+        public AssignmentUpdateRequest(Long chapterId, String title, String description,
+                                       LocalDateTime deadline, List<Long> problemIds) {
+            this(chapterId, title, description, deadline, problemIds, null);
+        }
+    }
+
+    public record AssignmentDeadlineRequest(LocalDateTime deadline) {}
 
     public record CreateChapterRequest(
             @NotNull Long courseId,
@@ -69,6 +97,12 @@ public final class TeachingDtos {
             @NotBlank @Size(max = 200) String title,
             @Size(max = 5000) String description,
             LocalDateTime deadline,
-            @NotEmpty List<@NotNull @Positive Long> problemIds
-    ) {}
+            @NotEmpty List<@NotNull @Positive Long> problemIds,
+            List<@NotNull @Valid AssignmentProblemScoreRequest> problemScores
+    ) {
+        public CreateAssignmentRequest(Long classId, Long chapterId, String title, String description,
+                                       LocalDateTime deadline, List<Long> problemIds) {
+            this(classId, chapterId, title, description, deadline, problemIds, null);
+        }
+    }
 }

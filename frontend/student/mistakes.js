@@ -451,14 +451,20 @@ async function mistakeAnalysis(container, selectedState, id, mistake, back, get,
       if (signal.aborted) return;
       selectedState.textContent = ANALYSIS_STATES[data.state];
       const button = (label) => action(label, () => void run(true), 'button primary');
+      const hasQuotaInfo = typeof data.remainingCalls === 'number' && typeof data.callLimit === 'number';
+      const quotaExhausted = hasQuotaInfo && data.remainingCalls <= 0;
+      const quotaNote = hasQuotaInfo
+        ? text(`个人 AI 错题分析剩余额度：${data.remainingCalls} / ${data.callLimit} 次`, 'muted small')
+        : null;
       if (data.state === 'READY') {
         container.replaceChildren(renderMistakeReport(data, mistake, back),
-          data.available ? action('分析当前记录', () => void run(true)) : '');
+          quotaNote,
+          data.available && !quotaExhausted ? action('分析当前记录', () => void run(true)) : '');
       } else if (!data.available) {
         container.replaceChildren(empty('AI 服务暂不可用。错题、订正和判题记录可照常查看。'));
       } else if (data.state === 'UNAVAILABLE') {
         const errors = {
-          BUDGET_EXHAUSTED: '本轮 AI 调用额度已用完。',
+          BUDGET_EXHAUSTED: '你的个人 AI 错题分析额度已用完。',
           HTTP_402: 'AI 服务余额不足。',
           HTTP_429: 'AI 服务请求过多，请稍后再试。',
           TIMEOUT: 'AI 分析超时。',
@@ -466,11 +472,17 @@ async function mistakeAnalysis(container, selectedState, id, mistake, back, get,
           INPUT_CHANGED: '判题资料已更新，可以重新分析。',
           INPUT_REJECTED: '当前资料超出分析范围或含疑似敏感信息。'
         };
-        const message = errors[data.failureCode] || '分析暂未完成，请稍后重试。';
-        container.replaceChildren(text(message, 'notice error'),
-          data.failureCode !== 'BUDGET_EXHAUSTED' ? button('重试分析') : '');
+        const canRetry = !quotaExhausted && (data.failureCode !== 'BUDGET_EXHAUSTED' || (hasQuotaInfo && data.remainingCalls > 0));
+        const message = (data.failureCode === 'BUDGET_EXHAUSTED' && canRetry)
+          ? '此前因额度不足未完成分析，当前已有可用个人额度，可重新分析。'
+          : (errors[data.failureCode] || '分析暂未完成，请稍后重试。');
+        container.replaceChildren(text(message, 'notice error'), quotaNote,
+          canRetry ? button('重试分析') : '');
       } else {
-        container.replaceChildren(text('按需复盘这次错误提交及其同题记录。', 'muted'), button('AI 分析'));
+        container.replaceChildren(
+          text(quotaExhausted ? '你的个人 AI 错题分析额度已用完。' : '按需复盘这次错误提交及其同题记录。', 'muted'),
+          quotaNote,
+          quotaExhausted ? '' : button('AI 分析'));
       }
     } catch (error) {
       if (signal.aborted) return;

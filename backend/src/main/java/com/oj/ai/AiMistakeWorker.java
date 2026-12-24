@@ -64,8 +64,8 @@ public class AiMistakeWorker {
             }
             String status = "BUDGET_EXHAUSTED";
             for (int i = 0; i <= settings.maxRetries(); i++) {
-                // 每次重试也会消耗预算，必须先预留额度才能调用模型。
-                var call = store.reserveCall(job, settings);
+                // 每次重试也会消耗预算，必须先预留该学生的独立额度才能调用模型。
+                var call = store.reserveCall(job, user.getId(), settings);
                 if (call == null) {
                     status = "BUDGET_EXHAUSTED";
                     break;
@@ -74,6 +74,7 @@ public class AiMistakeWorker {
                 var reply = model.call(prepared.input());
                 long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
                 var result = reply.content() != null && !context.containsPrivateText(reply.content())
+                        && !context.containsLocalSecret(reply.content())
                         ? contract.validatedReply(reply.content(), prepared) : null;
                 status = reply.content() != null && result == null ? "SCHEMA_REJECTED" : reply.status();
                 var cost = reply.usage().estimate(settings);

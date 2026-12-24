@@ -16,9 +16,11 @@ import java.util.ArrayList;
 
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 @Service
@@ -275,7 +277,7 @@ public class TeachingService {
         assignment.setCreatedAt(now);
         assignment.setUpdatedAt(now);
         teachingMapper.insertAssignment(assignment);
-        addAssignmentProblems(assignment.getId(), request.problemIds());
+        addAssignmentProblems(assignment.getId(), request.problemIds(), request.problemScores());
         return toAssignmentDto(assignment, userId, role);
     }
 
@@ -283,15 +285,36 @@ public class TeachingService {
     public AssignmentDto updateAssignment(Long id, AssignmentUpdateRequest request, Long userId, String role) {
         Assignment assignment = lockAssignment(id);
         ClassGroup group = requireActiveClass(assignment.getClassId(), userId, role);
-        if (!"DRAFT".equals(assignment.getStatus())) throw new AuthService.ApiException(409, "只有草稿作业可编辑");
+        if ("CLOSED".equals(assignment.getStatus())) {
+            throw new AuthService.ApiException(409, "作业已关闭，无法编辑");
+        }
         validateAssignmentContent(group, request.chapterId(), request.problemIds(), userId, role);
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        LocalDateTime nextDeadline = request.deadline();
+        boolean deadlineChanged = !Objects.equals(assignment.getDeadline(), nextDeadline);
+        if ("PUBLISHED".equals(assignment.getStatus()) && deadlineChanged) {
+            if (nextDeadline != null) {
+                if (nextDeadline.getYear() < 1000 || nextDeadline.getYear() > 9999) {
+                    throw new AuthService.ApiException(400, "截止时间超出支持的范围");
+                }
+                if (!nextDeadline.isAfter(now)) {
+                    throw new AuthService.ApiException(400, "新的截止时间必须晚于当前时间");
+                }
+            } else if (teachingMapper.countDeadlineDependents(id) > 0) {
+                throw new AuthService.ApiException(409, "已有班级题解或投稿依赖截止时间，无法清除，请设置新的截止时间");
+            }
+        }
         assignment.setChapterId(request.chapterId());
         assignment.setTitle(request.title().trim());
         assignment.setDescription(request.description());
-        assignment.setDeadline(request.deadline());
+        assignment.setDeadline(nextDeadline);
+        assignment.setUpdatedAt(now);
         teachingMapper.updateAssignment(assignment);
         teachingMapper.removeAssignmentProblems(id);
-        addAssignmentProblems(id, request.problemIds());
+        addAssignmentProblems(id, request.problemIds(), request.problemScores());
+        if ("PUBLISHED".equals(assignment.getStatus()) && deadlineChanged && nextDeadline != null) {
+            teachingMapper.pushForwardSolutionAvailability(id, nextDeadline);
+        }
         return toAssignmentDto(assignment, userId, role);
     }
 
@@ -315,10 +338,22 @@ public class TeachingService {
         }
     }
 
-    private void addAssignmentProblems(Long id, List<Long> problemIds) {
+    private void addAssignmentProblems(Long id, List<Long> problemIds, List<AssignmentProblemScoreRequest> scoreRequests) {
+        Map<Long, Integer> customScores = new LinkedHashMap<>();
+        if (scoreRequests != null) {
+            for (AssignmentProblemScoreRequest item : scoreRequests) {
+                if (item.problemId() != null && item.score() != null) {
+                    customScores.put(item.problemId(), item.score());
+                }
+            }
+        }
+        int total = problemIds.size();
         int order = 1;
         for (Long problemId : problemIds) {
-            teachingMapper.addAssignmentProblem(id, problemId, order++);
+            int defaultScore = total >= 100 ? 1
+                    : (order > total - (100 % total) ? (100 / total) + 1 : (100 / total));
+            int score = customScores.getOrDefault(problemId, defaultScore);
+            teachingMapper.addAssignmentProblem(id, problemId, order++, score);
         }
     }
 
@@ -334,8 +369,36 @@ public class TeachingService {
             throw new AuthService.ApiException(400, "作业须包含可见题目");
         }
         assignment.setStatus("PUBLISHED");
-        assignment.setUpdatedAt(LocalDateTime.now());
+        assignment.setUpdatedAt(LocalDateTime.now(ZoneOffset.UTC));
         teachingMapper.updateAssignment(assignment);
+        return toAssignmentDto(assignment, userId, role);
+    }
+
+    @Transactional
+    public AssignmentDto updateAssignmentDeadline(Long id, AssignmentDeadlineRequest request, Long userId, String role) {
+        Assignment assignment = lockAssignment(id);
+        requireActiveClass(assignment.getClassId(), userId, role);
+        if ("CLOSED".equals(assignment.getStatus())) {
+            throw new AuthService.ApiException(409, "作业已关闭，无法修改截止时间");
+        }
+        LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
+        LocalDateTime nextDeadline = request.deadline();
+        if (nextDeadline != null) {
+            if (nextDeadline.getYear() < 1000 || nextDeadline.getYear() > 9999) {
+                throw new AuthService.ApiException(400, "截止时间超出支持的范围");
+            }
+            if (!nextDeadline.isAfter(now)) {
+                throw new AuthService.ApiException(400, "新的截止时间必须晚于当前时间");
+            }
+        } else if (teachingMapper.countDeadlineDependents(id) > 0) {
+            throw new AuthService.ApiException(409, "已有班级题解或投稿依赖截止时间，无法清除，请设置新的截止时间");
+        }
+        assignment.setDeadline(nextDeadline);
+        assignment.setUpdatedAt(now);
+        teachingMapper.updateAssignment(assignment);
+        if (nextDeadline != null) {
+            teachingMapper.pushForwardSolutionAvailability(id, nextDeadline);
+        }
         return toAssignmentDto(assignment, userId, role);
     }
 
@@ -417,11 +480,26 @@ public class TeachingService {
         List<ProblemDto> problems = teachingMapper.listAssignmentProblems(assignment.getId()).stream()
                 .filter(p -> visibleInAssignment(p, role))
                 .map(p -> problemService.detail(p, userId, role)).toList();
+        Map<Long, Integer> rawScores = new LinkedHashMap<>();
+        List<AssignmentProblemScore> scoreRows = teachingMapper.listAssignmentProblemScores(assignment.getId());
+        if (scoreRows != null) {
+            for (AssignmentProblemScore row : scoreRows) {
+                rawScores.put(row.problemId(), row.score());
+            }
+        }
+        Map<Long, Integer> visibleScores = new LinkedHashMap<>();
+        int totalScore = 0;
+        for (ProblemDto p : problems) {
+            int s = rawScores.getOrDefault(p.id(), 10);
+            visibleScores.put(p.id(), s);
+            totalScore += s;
+        }
         Map<Long, String> progress = "STUDENT".equals(role) ? teachingMapper.assignmentProgress(assignment.getId(), userId)
                 .stream().collect(Collectors.toMap(AssignmentProblemProgress::problemId, AssignmentProblemProgress::status)) : null;
         return new AssignmentDto(assignment.getId(), assignment.getClassId(), assignment.getChapterId(),
                 assignment.getTitle(), assignment.getDescription(), assignment.getStatus(),
-                assignment.getDeadline(), assignment.getCreatedBy(), assignment.getCreatedAt(), problems, progress);
+                assignment.getDeadline(), assignment.getCreatedBy(), assignment.getCreatedAt(),
+                problems, progress, visibleScores, totalScore);
     }
 
     private boolean visibleInAssignment(Problem problem, String role) {

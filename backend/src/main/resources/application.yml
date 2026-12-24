@@ -76,6 +76,7 @@ app:
     temperature: ${AI_TEMPERATURE:0.3}
     max-retries: ${AI_MAX_RETRIES:1}
     call-limit: ${AI_CALL_LIMIT:10}
+    student-call-limit: ${AI_STUDENT_CALL_LIMIT:5}
 
 logging:
   level:

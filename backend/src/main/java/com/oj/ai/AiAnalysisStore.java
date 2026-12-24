@@ -106,11 +106,20 @@ public class AiAnalysisStore {
                 .param("failure", failureCode).param("id", job.id()).param("token", job.leaseToken()).update();
     }
 
+    int studentUsedCalls(long userId, AiProperties properties) {
+        return db.sql("SELECT attempts FROM ai_call_budget WHERE scope = :scope")
+                .param("scope", properties.studentScope(userId))
+                .query(Integer.class).optional().orElse(0);
+    }
+
     @Transactional
-    public Long reserveCall(Job job, AiProperties properties) {
+    public Long reserveCall(Job job, long userId, AiProperties properties) {
+        String budgetScope = properties.studentScope(userId);
+        db.sql("INSERT IGNORE INTO ai_call_budget(scope, attempts) VALUES (:scope, 0)")
+                .param("scope", budgetScope).update();
         int updated = db.sql("""
                 UPDATE ai_call_budget SET attempts = attempts + 1 WHERE scope = :scope AND attempts < :limit
-                """).param("scope", properties.scope()).param("limit", properties.callLimit()).update();
+                """).param("scope", budgetScope).param("limit", properties.studentQuota()).update();
         if (updated == 0) return null;
         var key = new org.springframework.jdbc.support.GeneratedKeyHolder();
         db.sql("""

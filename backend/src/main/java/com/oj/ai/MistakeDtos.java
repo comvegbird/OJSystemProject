@@ -25,7 +25,13 @@ public final class MistakeDtos {
                                  List<Attempt> feedback) {}
 
     public record Analysis(String state, boolean available, String failureCode, JsonNode analysis,
-                           JsonNode knowledgeLabels, List<Recommendation> recommendations, LocalDateTime readyAt) {}
+                           JsonNode knowledgeLabels, List<Recommendation> recommendations, LocalDateTime readyAt,
+                           Integer remainingCalls, Integer callLimit) {
+        public Analysis(String state, boolean available, String failureCode, JsonNode analysis,
+                        JsonNode knowledgeLabels, List<Recommendation> recommendations, LocalDateTime readyAt) {
+            this(state, available, failureCode, analysis, knowledgeLabels, recommendations, readyAt, null, null);
+        }
+    }
 
     public record Totals(long mistakes, long open, long corrected, long knowledgePoints, long failures, long submissions) {}
 
