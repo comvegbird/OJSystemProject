@@ -90,8 +90,8 @@ async function classView(classId,section) {
     data => save(path, 'POST', {username: data.get('username')}), '学生已加入班级。', '添加');
   return el('div', {}, trail,archiveHint,tabs,group.archived ? null : el('div',{className:'actions member-actions'},btn('添加学生',add,'primary'),
     btn('Excel 导入', () => importStudents(path, group.name))),
-    panel('班级成员', table(['编号', '姓名', '用户名', '学情','操作'], students.map(student => [
-      '#' + student.id, student.displayName, student.username, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), group.archived ? '—' : moreActions(btn('移除', () => {
+    panel('班级成员', table(['编号', '姓名', '学情','操作'], students.map(student => [
+      '#' + student.id, student.displayName, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), group.archived ? '—' : moreActions(btn('移除', () => {
         modalForm('移除班级成员', [el('p', {}, '将 ' + student.displayName + ' 移出本班？')],
           () => save(path + '/' + student.id, 'DELETE'), '已移除班级成员。', '确认移除');
       }, 'danger'))
