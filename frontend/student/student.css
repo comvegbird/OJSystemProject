@@ -662,6 +662,7 @@ progress { accent-color: var(--accent); }
 .mistake-codes .panel { display: flex; flex-direction: column; }
 .mistake-codes .panel > div { flex: 1; }
 .mistake-codes pre { min-height: 14rem; max-height: 25rem; }
+.mistake-code-action { align-self: flex-start; margin-top: auto; }
 .ai-panel { border-color: #C7D2FE; }
 .ai-panel > h2 { color: var(--accent); }
 .ai-panel .analysis-note { border-color: var(--ai); background: #F5F3FF; color: #514A88; border-radius: 0 8px 8px 0; }

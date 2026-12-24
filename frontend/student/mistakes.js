@@ -310,10 +310,11 @@ async function renderMistake(id, params, get, signal) {
   ]);
   const path = 'mistake/' + id;
   const back = route(path, {attempt});
+  const problemHref = route('problem/' + id, {assignment: mistake.assignmentId, back});
   const title = heading(mistake.title, null, '#mistakes', '返回错题本');
   title.append(element('div', {class: 'row meta'}, mistakeState(mistake.state),
     mistake.knowledgePoints.map(({title: name}) => badge(cleanTopicTitle(name))),
-    link('查看题目', route('problem/' + id, {assignment: mistake.assignmentId, back}))));
+    link('查看题目', problemHref)));
   const selectedState = element('span');
   const history = table(['提交编号', '正式判题', '时间', 'AI 分析'], detail.attempts.map((item) => [
     MISTAKE_VERDICTS.includes(item.status)
@@ -327,10 +328,12 @@ async function renderMistake(id, params, get, signal) {
   void mistakeAnalysis(report, selectedState, selectedFailureId, mistake, back, get, signal);
   const compare = wrong.code != null && correction?.code != null &&
     wrong.code.length + correction.code.length <= 30_000;
-  const [before, after] = compare ? diffCodeLines(wrong.code, correction.code) : [];
+  const [before] = compare ? diffCodeLines(wrong.code, correction.code) : [];
   return [title,
     element('div', {class: 'grid mistake-codes'}, mistakeCode('错误代码', wrong, before),
-      mistakeCode('订正代码', correction, after)),
+      panel(element('h2', {}, '订正代码'),
+        text('前往题目页面重新编写并提交代码，提交通过后会更新订正状态。', 'muted'),
+        link('去提交代码', problemHref, 'button primary mistake-code-action'))),
     mistakeQuiz(wrong.status, mistake.knowledgePoints),
     panel(element('details', {}, element('summary', {}, '历史提交'), history, pagination(detail, path, {attempt}))),
     element('section', {class: 'panel ai-panel'}, element('h2', {}, '✦ AI 错误分析'), text('AI 分析仅供复盘参考，正式判题结果以提交记录为准。', 'analysis-note'), report)];
