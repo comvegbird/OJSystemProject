@@ -90,8 +90,8 @@ async function classView(classId,section) {
     data => save(path, 'POST', {username: data.get('username')}), '学生已加入班级。', '添加');
   return el('div', {}, trail,archiveHint,tabs,group.archived ? null : el('div',{className:'actions member-actions'},btn('添加学生',add,'primary'),
     btn('Excel 导入', () => importStudents(path, group.name))),
-    panel('班级成员', table(['编号', '姓名', '用户名', '学情','操作'], students.map(student => [
-      '#' + student.id, student.displayName, student.username, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), group.archived ? '—' : moreActions(btn('移除', () => {
+    panel('班级成员', table(['编号', '姓名', '学情','操作'], students.map(student => [
+      '#' + student.id, student.displayName, btn('个人学情',()=>operateDialog(()=>studentHistory(classId,student))), group.archived ? '—' : moreActions(btn('移除', () => {
         modalForm('移除班级成员', [el('p', {}, '将 ' + student.displayName + ' 移出本班？')],
           () => save(path + '/' + student.id, 'DELETE'), '已移除班级成员。', '确认移除');
       }, 'danger'))
@@ -408,14 +408,7 @@ function editAssignment(classes, assignment, source) {
     });
     const isPublished = assignment && assignment.status === 'PUBLISHED';
     const initialDeadlineStr = deadlineInput(assignment?.deadline);
-    modalForm(assignment ? (isPublished ? '修改作业信息' : '编辑草稿作业') : '新建作业', [
-      isPublished ? el('p', {className: 'notice'}, '支持调整作业基本信息、截止时间、增减题目及各题分值；保存后学生成绩与班级统计将即时重算。') : null,
-      textField('作业标题', 'title', src?.title, 200), descriptionField(src?.description, 5000),
-      el('div', {className: 'form-row'}, label('班级', groupSelect), label('章节', chapterSelect),
-        label('截止时间（浏览器本地时间）', input('deadline', initialDeadlineStr, {type: 'datetime-local'}))),
-      el('fieldset', {}, el('legend', {}, '作业题目与分值'), scoreSummary, selected,
-        el('div', {className: 'form-row'}, label('搜索可用题目', search),label('知识点',topic),label('难度',difficulty), btn('查找题目', () => searchProblems())), matches)
-    ], data => {
+    const saveAssignment = async (data, publish) => {
       const deadline = data.get('deadline');
       const deadlineChanged = !assignment || deadline !== initialDeadlineStr;
       if (deadlineChanged && deadline && new Date(deadline).getTime() <= Date.now()) {
@@ -434,8 +427,20 @@ function editAssignment(classes, assignment, source) {
         deadline: resolvedDeadline, problemIds: [...chosen.keys()], problemScores};
       if (!json.title) throw new Error('作业标题不能为空。');
       if (!json.problemIds.length) throw new Error('请选择至少一道作业题。');
-      return assignment ? save('/assignments/' + assignment.id, 'PUT', json) : save('/assignments', 'POST', json);
-    }, isPublished ? '作业信息已更新。' : '草稿作业已保存。', isPublished ? '保存修改' : '保存草稿');
+      const saved = assignment
+        ? await save('/assignments/' + assignment.id, 'PUT', json)
+        : await save('/assignments', 'POST', json);
+      return publish ? save('/assignments/' + saved.id + '/publish', 'POST') : saved;
+    };
+    modalForm(assignment ? (isPublished ? '修改作业信息' : '编辑草稿作业') : '新建作业', [
+      isPublished ? el('p', {className: 'notice'}, '支持调整作业基本信息、截止时间、增减题目及各题分值；保存后学生成绩与班级统计将即时重算。') : null,
+      textField('作业标题', 'title', src?.title, 200), descriptionField(src?.description, 5000),
+      el('div', {className: 'form-row'}, label('班级', groupSelect), label('章节', chapterSelect),
+        label('截止时间（浏览器本地时间）', input('deadline', initialDeadlineStr, {type: 'datetime-local'}))),
+      el('fieldset', {}, el('legend', {}, '作业题目与分值'), scoreSummary, selected,
+        el('div', {className: 'form-row'}, label('搜索可用题目', search),label('知识点',topic),label('难度',difficulty), btn('查找题目', () => searchProblems())), matches)
+    ], data => saveAssignment(data, false), isPublished ? '作业信息已更新。' : '草稿作业已保存。', isPublished ? '保存修改' : '保存草稿',
+      isPublished ? null : {label: '发布作业', message: '作业已发布。', save: data => saveAssignment(data, true)});
     renderSelected();
     void searchProblems();
   });
