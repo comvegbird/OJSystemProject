@@ -106,7 +106,7 @@ kbd { font: 11px var(--font-mono); padding: 2px 5px; border-radius: 5px; border:
 .studio-toolbar { padding: 12px 16px; margin: 0; }
 .studio-toolbar h2 span { font: 12px var(--font-mono); }
 .studio-toolbar .button { min-height: 34px; padding: 6px 16px; font-size: 14px; }
-.coding.panel { padding: 0; overflow: hidden; }
+.coding.panel { padding: 0; overflow: hidden; animation: none; }
 .studio-shell { position: relative; min-width: 0; border-block: 1px solid var(--line); height: 48vh; }
 .studio-code { position: absolute; inset: 0; }
 .studio-shell .code-editor, .studio-shell .code-editor textarea { margin: 0; height: 100%; resize: none; border: none; border-radius: 0; }
