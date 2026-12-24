@@ -3,6 +3,7 @@
 // Load the local Monaco editor only on desktop problem pages.
 let editorReady;
 let monacoLanguagesReady = false;
+let activeLspSession = null;
 
 function loadEditor() {
   if (!editorReady) editorReady = new Promise((resolve, reject) => {
@@ -105,6 +106,14 @@ function configureMonaco(monaco) {
         };
       }
     });
+    monaco.languages.registerCompletionItemProvider(meta.monaco, {
+      triggerCharacters: ['.', '(', '[', ' ', '_', '#', '<', ':'],
+      provideCompletionItems(model, position) {
+        const session = activeLspSession;
+        if (!session || session.language !== meta.id || session.model !== model) return {suggestions: []};
+        return session.complete(model, position);
+      }
+    });
   }
 }
 
@@ -115,12 +124,22 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
   const shell = element('div', {class: 'studio-shell'}, fallback, host);
   let currentLanguage = startLanguage;
   let activeMonaco = null;
+  let monacoLib = null;
+  const connectLsp = (monaco, editor) => {
+    activeLspSession?.dispose();
+    activeLspSession = null;
+    if (!window.OjLsp || !monaco || !editor) return;
+    activeLspSession = window.OjLsp.connect(monaco, editor.getModel(), currentLanguage, state => {
+      if (typeof shell.onLspState === 'function') shell.onLspState(state, currentLanguage);
+    });
+  };
 
   shell.setLanguage = (next) => {
     currentLanguage = normalizeLanguage(next);
     if (typeof fallback.setLanguage === 'function') fallback.setLanguage(currentLanguage);
     if (activeMonaco) {
       monaco.editor.setModelLanguage(activeMonaco.getModel(), languageMeta(currentLanguage).monaco);
+      connectLsp(monacoLib, activeMonaco);
     }
   };
   shell.setValue = (value) => {
@@ -147,6 +166,7 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
   }
   loadEditor().then(async monaco => {
     configureMonaco(monaco);
+    monacoLib = monaco;
     // A cached Monaco can resolve before render() attaches the next problem page.
     if (!shell.isConnected) await new Promise(requestAnimationFrame);
     if (signal.aborted || !shell.isConnected) return;
@@ -191,6 +211,7 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
     activeMonaco = editor;
     const model = editor.getModel();
     fallback.remove();
+    connectLsp(monaco, editor);
     if (wasFocused) {
       editor.setPosition(model.getPositionAt(Math.min(caretOffset, model.getValueLength())));
       editor.focus();
@@ -200,11 +221,14 @@ function studioEditor(input, form, signal, saveDraft, initialLanguage = 'python'
     editor.onDidChangeModelContent(() => {
       input.value = editor.getValue();
       saveDraft();
+      activeLspSession?.scheduleChange();
     });
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => form.requestSubmit());
     editor.addCommand(monaco.KeyMod.Alt | monaco.KeyCode.KeyH,
       () => editor.trigger('code-hint', 'editor.action.triggerSuggest', {}));
     signal.addEventListener('abort', () => {
+      activeLspSession?.dispose();
+      activeLspSession = null;
       activeMonaco = null;
       observer.disconnect();
       editor.dispose();

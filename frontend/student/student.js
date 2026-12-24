@@ -1105,10 +1105,18 @@ async function renderProblem(id, params, get, signal) {
     saveDraft();
     if (typeof studio.focusEditor === 'function') studio.focusEditor();
   }, 'button plain');
+  const lspStatus = element('span', {class: 'lsp-status muted small', role: 'status', hidden: ''}, '');
   const toolbar = element('div', {class: 'row between studio-toolbar'},
     element('h2', {}, languageTitle, languageFile),
-    element('div', {class: 'row editor-actions'}, languagePicker, templateButton, saved, focusButton, button));
+    element('div', {class: 'row editor-actions'}, languagePicker, lspStatus, templateButton, saved, focusButton, button));
   const studio = studioEditor(input, form, signal, saveDraft, language);
+  studio.onLspState = (lspState, lspLanguage) => {
+    lspStatus.hidden = false;
+    lspStatus.dataset.state = lspState;
+    const label = languageMeta(lspLanguage).label;
+    lspStatus.textContent = lspState === 'ready' ? `LSP 已连接 · ${label}`
+      : lspState === 'connecting' ? `LSP 连接中 · ${label}` : 'LSP 不可用 · 使用内置提示';
+  };
   function applyLanguage(next, swapDraft = false) {
     if (swapDraft) saveDraft();
     language = normalizeLanguage(next);

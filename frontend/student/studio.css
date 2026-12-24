@@ -203,6 +203,9 @@ kbd { font: 11px var(--font-mono); padding: 2px 5px; border-radius: 5px; border:
 .language-select:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .studio-toolbar { flex-wrap: wrap; gap: 8px; }
 .studio-toolbar h2 { white-space: nowrap; }
+.lsp-status { padding: 3px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-subtle); font-size: .78rem; white-space: nowrap; }
+.lsp-status[data-state="ready"] { color: var(--success); border-color: color-mix(in srgb, var(--success) 35%, var(--line)); }
+.lsp-status[data-state="error"] { color: var(--muted); }
 @media (max-width: 780px) {
   .editor-actions { justify-content: flex-start; }
 }
