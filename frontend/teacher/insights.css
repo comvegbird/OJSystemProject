@@ -563,14 +563,20 @@ summary {cursor:pointer}
   .assignment-panel .pager {justify-content:space-between}
 }
 .assignment-deadline-bar {margin:-8px 0 14px;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums;}
-.chosen-summary {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;font-size:.9rem;font-weight:600;color:var(--accent-soft-ink);background:var(--accent-soft);padding:7px 11px;border-radius:8px;font-variant-numeric:tabular-nums;}
+.chosen-summary {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin-bottom:8px;font-size:.9rem;font-weight:600;color:var(--accent-soft-ink);background:var(--accent-soft);padding:7px 11px;border-radius:8px;font-variant-numeric:tabular-nums;}
+.chosen-summary-actions {display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .chosen-summary button {min-height:30px;padding:3px 10px;font-size:.82rem;}
+.score-notice {margin:0 0 8px;padding:7px 10px;font-size:.84rem;}
 .chosen-problems {display:grid;gap:6px;margin-bottom:12px;max-height:220px;overflow:auto;}
-.chosen-problem-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg-subtle);}
+.chosen-problem-row {display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg-subtle);transition:border-color var(--fast) var(--ease);}
+.chosen-problem-row.is-locked {border-color:color-mix(in srgb,var(--accent) 45%,var(--line));}
 .chosen-problem-title {font-weight:500;overflow-wrap:anywhere;}
+.score-lock {min-height:28px;padding:2px 8px;font-size:.78rem;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;white-space:nowrap;}
+.score-lock:hover {border-color:var(--accent);color:var(--accent);}
+.score-lock.locked {color:var(--accent-soft-ink);background:var(--accent-soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent);}
 .score-field {display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:.88rem;color:var(--muted);}
 .score-input {width:76px;min-height:32px;padding:3px 8px;text-align:right;font-variant-numeric:tabular-nums;}
-.chosen-problem-row button {min-height:32px;padding:3px 10px;font-size:.84rem;}
+.chosen-problem-row > button:last-child {min-height:32px;padding:3px 10px;font-size:.84rem;}
 .score-badge {display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--accent-soft);color:var(--accent-soft-ink);vertical-align:middle;}
 .student-score {white-space:nowrap;font-variant-numeric:tabular-nums;}
 .student-score strong {font-size:1rem;color:var(--accent);}

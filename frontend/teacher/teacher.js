@@ -333,10 +333,12 @@ function editAssignment(classes, assignment, source) {
     const initialScores = src?.problemScores || {};
     const chosen = new Map((src?.problems ?? []).map(problem => [problem.id, {
       title: problem.title,
-      score: Number(initialScores[problem.id] ?? initialScores[String(problem.id)] ?? 10)
+      score: Number(initialScores[problem.id] ?? initialScores[String(problem.id)] ?? 10),
+      locked: false
     }]));
     const selected = el('div', {className: 'chosen-problems'});
     const scoreSummary = el('div', {className: 'chosen-summary'});
+    const scoreNotice = el('p', {className: 'score-notice error', role: 'alert', hidden: true});
     const matches = el('div');
     const topic=select('topic',[['','全部知识点']]);
     const updateTopics=async()=>{
@@ -353,19 +355,83 @@ function editAssignment(classes, assignment, source) {
     };
     const difficulty=select('difficulty',[['','全部难度'],...difficultyNames.map((n,i)=>[i+1,n])]);
     const search = input('problemSearch', '', {type: 'search', maxLength: 100});
+    const setScoreNotice = msg => {
+      scoreNotice.textContent = msg || '';
+      scoreNotice.hidden = !msg;
+    };
+    const distributePoints = (ids, budget) => {
+      const n = ids.length;
+      if (!n) return;
+      if (budget < n) {
+        ids.forEach(pid => { chosen.get(pid).score = 1; });
+        return;
+      }
+      const base = Math.floor(budget / n);
+      const rem = budget % n;
+      ids.forEach((pid, idx) => {
+        chosen.get(pid).score = idx >= n - rem ? base + 1 : base;
+      });
+    };
     const totalScoreOf = () => [...chosen.values()].reduce((sum, item) => sum + (Number(item.score) || 0), 0);
+    const applyEvenAll = () => {
+      setScoreNotice('');
+      const ids = [...chosen.keys()];
+      ids.forEach(pid => { chosen.get(pid).locked = false; });
+      if (ids.length > 100) {
+        distributePoints(ids, ids.length);
+        setScoreNotice(`当前共 ${ids.length} 题（超过 100 题），每题已设为最低 1 分。`);
+      } else {
+        distributePoints(ids, 100);
+      }
+      renderSelected();
+    };
+    const applyRemainder = () => {
+      setScoreNotice('');
+      const lockedEntries = [...chosen.entries()].filter(([, item]) => item.locked);
+      const unlockedIds = [...chosen.entries()].filter(([, item]) => !item.locked).map(([pid]) => pid);
+      if (!unlockedIds.length) {
+        setScoreNotice('所有题目均已固定。可点击任意题目的「已固定」解锁，或点击「全部均分 100」。');
+        return;
+      }
+      if (lockedEntries.some(([, item]) => !Number.isInteger(Number(item.score)) || Number(item.score) < 1)) {
+        setScoreNotice('请先为已固定的题目填写 1 至 1000 的整数分值。');
+        return;
+      }
+      const lockedSum = lockedEntries.reduce((sum, [, item]) => sum + Number(item.score), 0);
+      const remaining = 100 - lockedSum;
+      if (remaining < unlockedIds.length) {
+        setScoreNotice(remaining <= 0
+          ? `已固定题目共 ${lockedSum} 分，已达到或超过 100 分，无法为其余 ${unlockedIds.length} 题分配余分。请调低分值、解锁部分题目或点击「全部均分」。`
+          : `已固定题目共 ${lockedSum} 分，剩余 ${remaining} 分不足以分给其余 ${unlockedIds.length} 题（每题至少 1 分）。请调低分值、解锁部分题目或点击「全部均分」。`);
+        return;
+      }
+      distributePoints(unlockedIds, remaining);
+      renderSelected();
+    };
     const updateSummary = () => {
       const sum = totalScoreOf();
-      const equalBtn = chosen.size ? btn('均分 100 分', () => {
-        const ids = [...chosen.keys()];
-        const n = ids.length;
-        ids.forEach((pid, idx) => {
-          const score = n >= 100 ? 1 : (idx + 1 > n - (100 % n) ? Math.floor(100 / n) + 1 : Math.floor(100 / n));
-          chosen.get(pid).score = score;
-        });
-        renderSelected();
-      }, 'staff-secondary') : null;
-      scoreSummary.replaceChildren(el('span', {}, `已选 ${chosen.size} 题 · 总分 ${sum} 分`), equalBtn);
+      const lockedItems = [...chosen.values()].filter(item => item.locked);
+      const lockedCount = lockedItems.length;
+      const unlockedCount = chosen.size - lockedCount;
+      const lockedSum = lockedItems.reduce((acc, item) => acc + (Number(item.score) || 0), 0);
+      const summaryText = lockedCount > 0
+        ? `已选 ${chosen.size} 题 · 总分 ${sum} 分（已固定 ${lockedCount} 题 ${lockedSum} 分）`
+        : `已选 ${chosen.size} 题 · 总分 ${sum} 分`;
+      const summaryActions = el('div', {className: 'chosen-summary-actions'});
+      if (chosen.size) {
+        if (lockedCount > 0 && unlockedCount > 0) {
+          const remBtn = btn('余分均摊至 100', applyRemainder, 'primary');
+          remBtn.title = `保留已固定 ${lockedCount} 题（${lockedSum} 分），将其余 ${100 - lockedSum} 分均摊给剩余 ${unlockedCount} 题`;
+          const allBtn = btn('全部均分', applyEvenAll, 'staff-secondary');
+          allBtn.title = '解锁全部题目，按题数平均分配 100 分';
+          summaryActions.append(remBtn, allBtn);
+        } else {
+          const allBtn = btn(lockedCount > 0 ? '全部均分 100' : '均分 100 分', applyEvenAll, 'staff-secondary');
+          allBtn.title = '解锁全部题目，按题数平均分配 100 分';
+          summaryActions.append(allBtn);
+        }
+      }
+      scoreSummary.replaceChildren(el('span', {}, summaryText), summaryActions);
       const footer=staffDialog.querySelector('form > .actions:last-child');
       if(footer){
         let count=footer.querySelector('output');
@@ -378,19 +444,40 @@ function editAssignment(classes, assignment, source) {
         selected.replaceChildren(hint('尚未选择题目，请在下方筛选并选用。'));
       } else {
         selected.replaceChildren(...Array.from(chosen, ([id, item], index) => {
-          const scoreInput = input('score_' + id, String(item.score), {
+          const scoreInput = input('score_' + id, item.score == null ? '' : String(item.score), {
             type: 'number', min: 1, max: 1000, step: 1, required: true,
             className: 'score-input', 'aria-label': item.title + ' 分值'
           });
+          const lockBtn = btn(item.locked ? '已固定' : '自动', () => {
+            item.locked = !item.locked;
+            setScoreNotice('');
+            renderSelected();
+          }, 'score-lock' + (item.locked ? ' locked' : ''));
+          lockBtn.title = item.locked ? '点击解锁，允许参与余分均摊' : '点击固定当前分值，不参与余分均摊';
+          lockBtn.setAttribute('aria-pressed', String(item.locked));
+          const row = el('div', {className: 'chosen-problem-row' + (item.locked ? ' is-locked' : '')},
+            el('span', {className: 'chosen-problem-title'}, `${index + 1}. ${item.title}`),
+            lockBtn,
+            el('span', {className: 'score-field'}, scoreInput, el('span', {}, '分')),
+            btn('移除', () => { chosen.delete(id); setScoreNotice(''); renderSelected(); }));
           scoreInput.addEventListener('input', () => {
-            const val = Number(scoreInput.value);
-            if (Number.isFinite(val) && val > 0) item.score = Math.round(val);
+            setScoreNotice('');
+            const raw = scoreInput.value.trim();
+            if (!raw) {
+              item.score = null;
+              item.locked = false;
+            } else {
+              const val = Number(raw);
+              item.score = Number.isFinite(val) ? Math.round(val) : null;
+              item.locked = true;
+            }
+            row.classList.toggle('is-locked', item.locked);
+            lockBtn.className = 'score-lock' + (item.locked ? ' locked' : '');
+            lockBtn.textContent = item.locked ? '已固定' : '自动';
+            lockBtn.setAttribute('aria-pressed', String(item.locked));
             updateSummary();
           });
-          return el('div', {className: 'chosen-problem-row'},
-            el('span', {className: 'chosen-problem-title'}, `${index + 1}. ${item.title}`),
-            el('span', {className: 'score-field'}, scoreInput, el('span', {}, '分')),
-            btn('移除', () => { chosen.delete(id); renderSelected(); }));
+          return row;
         }));
       }
       updateSummary();
@@ -409,7 +496,8 @@ function editAssignment(classes, assignment, source) {
         if (version !== searchVersion) return;
         const items = data.items.filter(item => item.visibility !== 'hidden');
         matches.replaceChildren(table(['题目', '操作'], items.map(item => [item.title, el('button',{type:'button','aria-label':'选用 '+item.title,'data-choose':item.id,onclick:() => {
-          chosen.set(item.id, {title: item.title, score: 10});
+          chosen.set(item.id, {title: item.title, score: 10, locked: false});
+          setScoreNotice('');
           renderSelected();
         }},'选用')])), pager(data, searchProblems));
         renderSelected();
@@ -458,7 +546,7 @@ function editAssignment(classes, assignment, source) {
       textField('作业标题', 'title', src?.title, 200), descriptionField(src?.description, 5000),
       el('div', {className: 'form-row'}, label('班级', groupSelect), label('章节', chapterSelect),
         label('截止时间（浏览器本地时间）', input('deadline', initialDeadlineStr, {type: 'datetime-local'}))),
-      el('fieldset', {}, el('legend', {}, '作业题目与分值'), scoreSummary, selected,
+      el('fieldset', {}, el('legend', {}, '作业题目与分值'), scoreSummary, scoreNotice, selected,
         el('div', {className: 'form-row'}, label('搜索可用题目', search),label('知识点',topic),label('难度',difficulty), btn('查找题目', () => searchProblems())), matches)
     ], data => saveAssignment(data, false), isPublished ? '作业信息已更新。' : '草稿作业已保存。', isPublished ? '保存修改' : '保存草稿',
       isPublished ? null : {label: '发布作业', message: '作业已发布。', save: data => saveAssignment(data, true)});
