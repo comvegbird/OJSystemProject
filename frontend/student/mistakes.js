@@ -384,34 +384,60 @@ function mistakeQuiz(status, points) {
   const topic = topicQuestions.find(([pattern]) => points.some(p => pattern.test(p.title)));
   if (topic) questions[2] = topic.slice(1);
   const form = element('form', {class: 'mistake-quiz'});
-  const result = element('p', {role: 'status'});
+  const result = element('div', {class: 'quiz-summary', role: 'status', hidden: ''});
   const submit = element('button', {type: 'submit', class: 'button primary'}, '提交答案');
   function reset() {
-    result.textContent = '';
+    result.replaceChildren();
+    result.className = 'quiz-summary';
+    result.hidden = true;
     form.replaceChildren(...questions.map(([prompt, ...options], i) => {
       const order = [0, 1, 2];
       for (let j = 2; j > 0; j--) {
         const k = Math.floor(Math.random() * (j + 1));
         [order[j], order[k]] = [order[k], order[j]];
       }
-      return element('fieldset', {}, element('legend', {}, (i + 1) + '. ' + prompt),
-        order.map(index => element('label', {},
-          element('input', {type: 'radio', required: '', name: 'q' + i, value: index}), options[index])));
+      return element('div', {class: 'quiz-item'},
+        element('fieldset', {}, element('legend', {}, (i + 1) + '. ' + prompt),
+          order.map(index => element('label', {class: 'quiz-option', 'data-option': String(index)},
+            element('input', {type: 'radio', required: '', name: 'q' + i, value: index}),
+            element('span', {class: 'quiz-option-text'}, options[index])))));
     }), result, submit);
   }
   form.onsubmit = event => {
     event.preventDefault();
     const answers = new FormData(form);
     let score = 0;
-    form.querySelectorAll('fieldset').forEach((field, i) => {
-      const correct = answers.get('q' + i) === '0';
+    form.querySelectorAll('.quiz-item').forEach((item, i) => {
+      const field = item.querySelector('fieldset');
+      const chosen = answers.get('q' + i);
+      const correct = chosen === '0';
       if (correct) score++;
       field.disabled = true;
-      field.append(text((correct ? '答对了。' : '答错了。正确答案为「' + questions[i][1] + '」。') +
-        questions[i][4], correct ? 'muted' : 'notice error'));
+      item.classList.add(correct ? 'is-correct' : 'is-wrong');
+      field.querySelectorAll('.quiz-option').forEach(opt => {
+        const idx = opt.dataset.option;
+        if (idx === '0') {
+          opt.classList.add('option-correct');
+          opt.append(element('span', {class: 'option-tag correct'}, correct ? '✓ 你的选择' : '✓ 正确答案'));
+        } else if (idx === chosen) {
+          opt.classList.add('option-wrong');
+          opt.append(element('span', {class: 'option-tag wrong'}, '× 你的选择'));
+        }
+      });
+      const feedback = element('div', {class: 'quiz-feedback ' + (correct ? 'correct' : 'wrong')},
+        element('div', {class: 'quiz-feedback-head'},
+          element('span', {class: 'quiz-feedback-badge'}, correct ? '✓ 回答正确' : '× 回答错误'),
+          correct ? null : element('span', {class: 'quiz-feedback-answer'}, '正确答案：' + questions[i][1])),
+        element('p', {class: 'quiz-feedback-text'}, '解析：' + questions[i][4]));
+      item.append(feedback);
     });
-    result.textContent = score + '/3 · ' + (score === 3 ? '本次自测通过，试试独立重写原题。' : '请看解析，复习后再试。');
-    submit.replaceWith(action('重新自测', reset));
+    const passed = score === questions.length;
+    result.className = 'quiz-summary ' + (passed ? 'pass' : 'fail');
+    result.replaceChildren(
+      element('strong', {}, (passed ? '✓ ' : '') + score + ' / ' + questions.length),
+      element('span', {}, passed ? '本次自测全对通过，试试独立重写原题。' : '请查看上方红框解析，复习后再试。'));
+    result.hidden = false;
+    submit.replaceWith(action('重新自测', reset, 'button'));
   };
   reset();
   return panel(element('h2', {}, '错题自测 · ' + status),
