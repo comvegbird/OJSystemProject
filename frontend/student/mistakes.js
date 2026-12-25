@@ -328,12 +328,14 @@ async function renderMistake(id, params, get, signal) {
   void mistakeAnalysis(report, selectedState, selectedFailureId, mistake, back, get, signal);
   const compare = wrong.code != null && correction?.code != null &&
     wrong.code.length + correction.code.length <= 30_000;
-  const [before] = compare ? diffCodeLines(wrong.code, correction.code) : [];
+  const [before, after] = compare ? diffCodeLines(wrong.code, correction.code) : [];
+  const correctionPanel = correction
+    ? mistakeCode('订正代码', correction, after, back, link('重新提交', problemHref))
+    : panel(element('h2', {}, '订正代码'),
+      text('前往题目页面重新编写并提交代码，提交通过后会更新订正状态。', 'muted'),
+      link('去提交代码', problemHref, 'button primary mistake-code-action'));
   return [title,
-    element('div', {class: 'grid mistake-codes'}, mistakeCode('错误代码', wrong, before),
-      panel(element('h2', {}, '订正代码'),
-        text('前往题目页面重新编写并提交代码，提交通过后会更新订正状态。', 'muted'),
-        link('去提交代码', problemHref, 'button primary mistake-code-action'))),
+    element('div', {class: 'grid mistake-codes'}, mistakeCode('错误代码', wrong, before, back), correctionPanel),
     mistakeQuiz(wrong.status, mistake.knowledgePoints),
     panel(element('details', {}, element('summary', {}, '历史提交'), history, pagination(detail, path, {attempt}))),
     element('section', {class: 'panel ai-panel'}, element('h2', {}, '✦ AI 错误分析'), text('AI 分析仅供复盘参考，正式判题结果以提交记录为准。', 'analysis-note'), report)];
@@ -443,7 +445,7 @@ function mistakeQuiz(status, points) {
     text('共 3 道单选题，全对即通过。自测不改变订正状态。', 'muted'), form);
 }
 
-function mistakeCode(title, submission, diff) {
+function mistakeCode(title, submission, diff, back = null, extraAction = null) {
   let block = null;
   if (submission) {
     if (diff) {
@@ -456,7 +458,7 @@ function mistakeCode(title, submission, diff) {
   }
   return panel(element('h2', {}, title), submission
     ? element('div', {}, element('div', {class: 'row meta'}, verdictBadge(submission.status, true),
-      link('查看提交详情 #' + submission.id, route('submission/' + submission.id))),
+      link('查看提交详情 #' + submission.id, route('submission/' + submission.id, back ? {back} : {})), extraAction),
       block)
     : empty('此错误提交之后暂无 AC 记录。'));
 }
